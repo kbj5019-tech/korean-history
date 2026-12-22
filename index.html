@@ -13,11 +13,21 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <script>
-  /* [088] 이미 앱(PWA)으로 설치해 연 화면이면 설치 버튼·안내 카드를 처음부터 숨깁니다 */
+  /* [089] 앱(PWA)으로 설치해 연 화면이면 설치 버튼·안내 카드를 처음부터 숨깁니다.
+     standalone / fullscreen / minimal-ui / window-controls-overlay · iOS standalone · android-app referrer · 설치 기록 */
   try {
-    if (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true)) {
-      document.documentElement.classList.add('pwa-standalone');
-    }
+    var __stand89 = false;
+    try {
+      if (window.matchMedia) {
+        ['(display-mode: standalone)', '(display-mode: fullscreen)', '(display-mode: minimal-ui)', '(display-mode: window-controls-overlay)'].forEach(function (q) {
+          try { if (matchMedia(q).matches) __stand89 = true; } catch (e) {}
+        });
+      }
+      if (navigator.standalone === true) __stand89 = true;
+      if (document.referrer && document.referrer.indexOf('android-app://') === 0) __stand89 = true;
+      if (localStorage.getItem('khist_pwa_installed_89_v1') === '1') __stand89 = true;
+    } catch (e) {}
+    if (__stand89) document.documentElement.classList.add('pwa-standalone');
   } catch (e) {}
   </script>
   <script>
@@ -45,8 +55,6 @@
   }
 })();
 </script>
-<script src="vendor/tailwind.js"></script>
-  <script defer src="vendor/lucide.js"></script>
   <style id="app-base-styles">
     :root {
       --bg-paper: #faf8f3;
@@ -1379,7 +1387,7 @@
     }
 
   </style>
-<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.left-3\.5{left:0.875rem}.right-2\.5{right:0.625rem}.top-0{top:0px}.top-1\/2{top:50%}.bottom-4{bottom:1rem}.right-4{right:1rem}.z-30{z-index:30}.z-50{z-index:50}.z-\[60\]{z-index:60}.z-\[65\]{z-index:65}.z-\[70\]{z-index:70}.z-\[80\]{z-index:80}.z-\[90\]{z-index:90}.z-40{z-index:40}.mx-auto{margin-left:auto;margin-right:auto}.ml-1{margin-left:0.25rem}.mr-1{margin-right:0.25rem}.ml-auto{margin-left:auto}.mt-1{margin-top:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-6{height:1.5rem}.h-8{height:2rem}.h-1\.5{height:0.375rem}.h-5{height:1.25rem}.h-7{height:1.75rem}.h-\[460px\]{height:460px}.max-h-20{max-height:5rem}.max-h-24{max-height:6rem}.max-h-60{max-height:15rem}.max-h-\[80vh\]{max-height:80vh}.max-h-\[90vh\]{max-height:90vh}.max-h-full{max-height:100%}.min-h-screen{min-height:100vh}.min-h-\[380px\]{min-height:380px}.min-h-\[240px\]{min-height:240px}.w-20{width:5rem}.w-3\.5{width:0.875rem}.w-36{width:9rem}.w-4{width:1rem}.w-6{width:1.5rem}.w-8{width:2rem}.w-full{width:100%}.w-1\.5{width:0.375rem}.w-10{width:2.5rem}.w-44{width:11rem}.w-7{width:1.75rem}.w-72{width:18rem}.w-auto{width:auto}.max-w-7xl{max-width:80rem}.max-w-3xl{max-width:48rem}.max-w-4xl{max-width:56rem}.max-w-\[50\%\]{max-width:50%}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.translate-x-0{--tw-translate-x:0px;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.grid-cols-\[auto_1fr_1fr_1fr\]{grid-template-columns:auto 1fr 1fr 1fr}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-0\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.125rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.125rem * var(--tw-space-y-reverse))}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-stone-100 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(245 245 244 / var(--tw-divide-opacity, 1))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.whitespace-pre-line{white-space:pre-line}.whitespace-pre-wrap{white-space:pre-wrap}.break-words{overflow-wrap:break-word}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.rounded{border-radius:0.25rem}.rounded-none{border-radius:0px}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-\[\#14968c\]{--tw-border-opacity:1;border-color:rgb(20 150 140 / var(--tw-border-opacity, 1))}.border-\[\#1e3a8a\]\/80{border-color:rgb(30 58 138 / 0.8)}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-blue-200{--tw-border-opacity:1;border-color:rgb(191 219 254 / var(--tw-border-opacity, 1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-emerald-300{--tw-border-opacity:1;border-color:rgb(110 231 183 / var(--tw-border-opacity, 1))}.border-stone-100{--tw-border-opacity:1;border-color:rgb(245 245 244 / var(--tw-border-opacity, 1))}.border-stone-200{--tw-border-opacity:1;border-color:rgb(231 229 228 / var(--tw-border-opacity, 1))}.border-stone-300{--tw-border-opacity:1;border-color:rgb(214 211 209 / var(--tw-border-opacity, 1))}.border-teal-200{--tw-border-opacity:1;border-color:rgb(153 246 228 / var(--tw-border-opacity, 1))}.border-transparent{border-color:transparent}.border-\[\#4d826b\]{--tw-border-opacity:1;border-color:rgb(77 130 107 / var(--tw-border-opacity, 1))}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77 / var(--tw-border-opacity, 1))}.border-sky-300{--tw-border-opacity:1;border-color:rgb(125 211 252 / var(--tw-border-opacity, 1))}.border-white\/20{border-color:rgb(255 255 255 / 0.2)}.border-white\/25{border-color:rgb(255 255 255 / 0.25)}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211 / var(--tw-border-opacity, 1))}.border-stone-600{--tw-border-opacity:1;border-color:rgb(87 83 78 / var(--tw-border-opacity, 1))}.border-stone-700\/80{border-color:rgb(68 64 60 / 0.8)}.border-teal-300{--tw-border-opacity:1;border-color:rgb(94 234 212 / var(--tw-border-opacity, 1))}.border-\[\#b7dcc8\]{--tw-border-opacity:1;border-color:rgb(183 220 200 / var(--tw-border-opacity, 1))}.border-emerald-400{--tw-border-opacity:1;border-color:rgb(52 211 153 / var(--tw-border-opacity, 1))}.border-emerald-500{--tw-border-opacity:1;border-color:rgb(16 185 129 / var(--tw-border-opacity, 1))}.border-rose-400{--tw-border-opacity:1;border-color:rgb(251 113 133 / var(--tw-border-opacity, 1))}.border-emerald-600{--tw-border-opacity:1;border-color:rgb(5 150 105 / var(--tw-border-opacity, 1))}.bg-\[\#0f766e\]{--tw-bg-opacity:1;background-color:rgb(15 118 110 / var(--tw-bg-opacity, 1))}.bg-\[\#1e3a8a\]{--tw-bg-opacity:1;background-color:rgb(30 58 138 / var(--tw-bg-opacity, 1))}.bg-\[\#dcf2ef\]{--tw-bg-opacity:1;background-color:rgb(220 242 239 / var(--tw-bg-opacity, 1))}.bg-\[\#e8f3ed\]{--tw-bg-opacity:1;background-color:rgb(232 243 237 / var(--tw-bg-opacity, 1))}.bg-\[\#eef9f8\]{--tw-bg-opacity:1;background-color:rgb(238 249 248 / var(--tw-bg-opacity, 1))}.bg-\[\#fcfbf8\]{--tw-bg-opacity:1;background-color:rgb(252 251 248 / var(--tw-bg-opacity, 1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-blue-50{--tw-bg-opacity:1;background-color:rgb(239 246 255 / var(--tw-bg-opacity, 1))}.bg-blue-50\/90{background-color:rgb(239 246 255 / 0.9)}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-rose-500{--tw-bg-opacity:1;background-color:rgb(244 63 94 / var(--tw-bg-opacity, 1))}.bg-stone-100{--tw-bg-opacity:1;background-color:rgb(245 245 244 / var(--tw-bg-opacity, 1))}.bg-stone-200{--tw-bg-opacity:1;background-color:rgb(231 229 228 / var(--tw-bg-opacity, 1))}.bg-stone-50{--tw-bg-opacity:1;background-color:rgb(250 250 249 / var(--tw-bg-opacity, 1))}.bg-teal-50\/90{background-color:rgb(240 253 250 / 0.9)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-\[\#2d6a4f\]{--tw-bg-opacity:1;background-color:rgb(45 106 79 / var(--tw-bg-opacity, 1))}.bg-\[\#4d826b\]{--tw-bg-opacity:1;background-color:rgb(77 130 107 / var(--tw-bg-opacity, 1))}.bg-\[\#f7f5ef\]{--tw-bg-opacity:1;background-color:rgb(247 245 239 / var(--tw-bg-opacity, 1))}.bg-amber-300{--tw-bg-opacity:1;background-color:rgb(252 211 77 / var(--tw-bg-opacity, 1))}.bg-blue-100{--tw-bg-opacity:1;background-color:rgb(219 234 254 / var(--tw-bg-opacity, 1))}.bg-purple-100{--tw-bg-opacity:1;background-color:rgb(243 232 255 / var(--tw-bg-opacity, 1))}.bg-sky-50{--tw-bg-opacity:1;background-color:rgb(240 249 255 / var(--tw-bg-opacity, 1))}.bg-white\/15{background-color:rgb(255 255 255 / 0.15)}.bg-white\/25{background-color:rgb(255 255 255 / 0.25)}.bg-stone-800{--tw-bg-opacity:1;background-color:rgb(41 37 36 / var(--tw-bg-opacity, 1))}.bg-\[\#03c75a\]\/10{background-color:rgb(3 199 90 / 0.1)}.bg-\[\#8ad1ca\]{--tw-bg-opacity:1;background-color:rgb(138 209 202 / var(--tw-bg-opacity, 1))}.bg-\[\#f4f4f5\]{--tw-bg-opacity:1;background-color:rgb(244 244 245 / var(--tw-bg-opacity, 1))}.bg-\[\#faf8f3\]{--tw-bg-opacity:1;background-color:rgb(250 248 243 / var(--tw-bg-opacity, 1))}.bg-\[\#fcfbf8\]\/50{background-color:rgb(252 251 248 / 0.5)}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-black\/40{background-color:rgb(0 0 0 / 0.4)}.bg-black\/45{background-color:rgb(0 0 0 / 0.45)}.bg-black\/50{background-color:rgb(0 0 0 / 0.5)}.bg-black\/55{background-color:rgb(0 0 0 / 0.55)}.bg-black\/80{background-color:rgb(0 0 0 / 0.8)}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-emerald-50\/30{background-color:rgb(236 253 245 / 0.3)}.bg-emerald-50\/40{background-color:rgb(236 253 245 / 0.4)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.bg-stone-100\/80{background-color:rgb(245 245 244 / 0.8)}.bg-stone-50\/50{background-color:rgb(250 250 249 / 0.5)}.bg-stone-50\/70{background-color:rgb(250 250 249 / 0.7)}.bg-stone-600{--tw-bg-opacity:1;background-color:rgb(87 83 78 / var(--tw-bg-opacity, 1))}.bg-stone-700{--tw-bg-opacity:1;background-color:rgb(68 64 60 / var(--tw-bg-opacity, 1))}.bg-stone-900{--tw-bg-opacity:1;background-color:rgb(28 25 23 / var(--tw-bg-opacity, 1))}.bg-stone-900\/95{background-color:rgb(28 25 23 / 0.95)}.bg-teal-50\/40{background-color:rgb(240 253 250 / 0.4)}.bg-teal-50\/60{background-color:rgb(240 253 250 / 0.6)}.bg-teal-600{--tw-bg-opacity:1;background-color:rgb(13 148 136 / var(--tw-bg-opacity, 1))}.bg-white\/80{background-color:rgb(255 255 255 / 0.8)}.bg-\[\#e8f3ed\]\/80{background-color:rgb(232 243 237 / 0.8)}.bg-teal-50{--tw-bg-opacity:1;background-color:rgb(240 253 250 / var(--tw-bg-opacity, 1))}.bg-emerald-50\/80{background-color:rgb(236 253 245 / 0.8)}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.bg-gradient-to-b{background-image:linear-gradient(to bottom, var(--tw-gradient-stops))}.from-\[\#f0fdfa\]{--tw-gradient-from:#f0fdfa var(--tw-gradient-from-position);--tw-gradient-to:rgb(240 253 250 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-\[\#1b4332\]{--tw-gradient-from:#1b4332 var(--tw-gradient-from-position);--tw-gradient-to:rgb(27 67 50 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-\[\#f4fbfa\]{--tw-gradient-from:#f4fbfa var(--tw-gradient-from-position);--tw-gradient-to:rgb(244 251 250 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.to-white{--tw-gradient-to:#fff var(--tw-gradient-to-position)}.to-\[\#2d6a4f\]{--tw-gradient-to:#2d6a4f var(--tw-gradient-to-position)}.p-0\.5{padding:0.125rem}.p-1{padding:0.25rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-0{padding:0px}.p-2{padding:0.5rem}.p-3{padding:0.75rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-2\.5{padding:0.625rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-12{padding-top:3rem;padding-bottom:3rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-10{padding-top:2.5rem;padding-bottom:2.5rem}.pb-0{padding-bottom:0px}.pl-10{padding-left:2.5rem}.pr-9{padding-right:2.25rem}.pt-0\.5{padding-top:0.125rem}.pt-1{padding-top:0.25rem}.pt-2\.5{padding-top:0.625rem}.pb-3{padding-bottom:0.75rem}.pt-1\.5{padding-top:0.375rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.pt-4{padding-top:1rem}.text-left{text-align:left}.text-center{text-align:center}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.font-serif{font-family:ui-serif, Georgia, Cambria, "Times New Roman", Times, serif}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.italic{font-style:italic}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.text-\[\#083e39\]{--tw-text-opacity:1;color:rgb(8 62 57 / var(--tw-text-opacity, 1))}.text-\[\#0f766e\]{--tw-text-opacity:1;color:rgb(15 118 110 / var(--tw-text-opacity, 1))}.text-\[\#14968c\]{--tw-text-opacity:1;color:rgb(20 150 140 / var(--tw-text-opacity, 1))}.text-\[\#1d7a72\]{--tw-text-opacity:1;color:rgb(29 122 114 / var(--tw-text-opacity, 1))}.text-\[\#2d6a4f\]{--tw-text-opacity:1;color:rgb(45 106 79 / var(--tw-text-opacity, 1))}.text-\[\#3b7a5e\]{--tw-text-opacity:1;color:rgb(59 122 94 / var(--tw-text-opacity, 1))}.text-amber-500{--tw-text-opacity:1;color:rgb(245 158 11 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.text-blue-700{--tw-text-opacity:1;color:rgb(29 78 216 / var(--tw-text-opacity, 1))}.text-blue-800{--tw-text-opacity:1;color:rgb(30 64 175 / var(--tw-text-opacity, 1))}.text-blue-950{--tw-text-opacity:1;color:rgb(23 37 84 / var(--tw-text-opacity, 1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70 / var(--tw-text-opacity, 1))}.text-stone-400{--tw-text-opacity:1;color:rgb(168 162 158 / var(--tw-text-opacity, 1))}.text-stone-500{--tw-text-opacity:1;color:rgb(120 113 108 / var(--tw-text-opacity, 1))}.text-stone-600{--tw-text-opacity:1;color:rgb(87 83 78 / var(--tw-text-opacity, 1))}.text-stone-700{--tw-text-opacity:1;color:rgb(68 64 60 / var(--tw-text-opacity, 1))}.text-stone-800{--tw-text-opacity:1;color:rgb(41 37 36 / var(--tw-text-opacity, 1))}.text-stone-900{--tw-text-opacity:1;color:rgb(28 25 23 / var(--tw-text-opacity, 1))}.text-teal-950{--tw-text-opacity:1;color:rgb(4 47 46 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59 / var(--tw-text-opacity, 1))}.text-purple-800{--tw-text-opacity:1;color:rgb(107 33 168 / var(--tw-text-opacity, 1))}.text-sky-800{--tw-text-opacity:1;color:rgb(7 89 133 / var(--tw-text-opacity, 1))}.text-\[\#178a4b\]{--tw-text-opacity:1;color:rgb(23 138 75 / var(--tw-text-opacity, 1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60 / var(--tw-text-opacity, 1))}.text-stone-100{--tw-text-opacity:1;color:rgb(245 245 244 / var(--tw-text-opacity, 1))}.text-stone-300{--tw-text-opacity:1;color:rgb(214 211 209 / var(--tw-text-opacity, 1))}.text-teal-700{--tw-text-opacity:1;color:rgb(15 118 110 / var(--tw-text-opacity, 1))}.text-teal-800{--tw-text-opacity:1;color:rgb(17 94 89 / var(--tw-text-opacity, 1))}.text-\[\#1b4332\]{--tw-text-opacity:1;color:rgb(27 67 50 / var(--tw-text-opacity, 1))}.text-emerald-950{--tw-text-opacity:1;color:rgb(2 44 34 / var(--tw-text-opacity, 1))}.text-rose-900{--tw-text-opacity:1;color:rgb(136 19 55 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.line-through{-webkit-text-decoration-line:line-through;text-decoration-line:line-through}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.outline-none{outline:2px solid transparent;outline-offset:2px}.backdrop-blur-\[1px\]{--tw-backdrop-blur:blur(1px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:border-\[\#14968c\]:hover{--tw-border-opacity:1;border-color:rgb(20 150 140 / var(--tw-border-opacity, 1))}.hover\:border-\[\#1e3a8a\]:hover{--tw-border-opacity:1;border-color:rgb(30 58 138 / var(--tw-border-opacity, 1))}.hover\:bg-amber-100:hover{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-200:hover{--tw-bg-opacity:1;background-color:rgb(253 230 138 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-900:hover{--tw-bg-opacity:1;background-color:rgb(30 58 138 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-100:hover{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-50:hover{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-600:hover{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.hover\:bg-stone-100:hover{--tw-bg-opacity:1;background-color:rgb(245 245 244 / var(--tw-bg-opacity, 1))}.hover\:bg-stone-200:hover{--tw-bg-opacity:1;background-color:rgb(231 229 228 / var(--tw-bg-opacity, 1))}.hover\:bg-stone-300:hover{--tw-bg-opacity:1;background-color:rgb(214 211 209 / var(--tw-bg-opacity, 1))}.hover\:bg-stone-50:hover{--tw-bg-opacity:1;background-color:rgb(250 250 249 / var(--tw-bg-opacity, 1))}.hover\:bg-teal-800:hover{--tw-bg-opacity:1;background-color:rgb(17 94 89 / var(--tw-bg-opacity, 1))}.hover\:bg-sky-100:hover{--tw-bg-opacity:1;background-color:rgb(224 242 254 / var(--tw-bg-opacity, 1))}.hover\:bg-white\/25:hover{background-color:rgb(255 255 255 / 0.25)}.hover\:bg-white\/35:hover{background-color:rgb(255 255 255 / 0.35)}.hover\:bg-\[\#1e4d38\]:hover{--tw-bg-opacity:1;background-color:rgb(30 77 56 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-600:hover{--tw-bg-opacity:1;background-color:rgb(217 119 6 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.hover\:bg-stone-500:hover{--tw-bg-opacity:1;background-color:rgb(120 113 108 / var(--tw-bg-opacity, 1))}.hover\:bg-stone-800:hover{--tw-bg-opacity:1;background-color:rgb(41 37 36 / var(--tw-bg-opacity, 1))}.hover\:bg-teal-50:hover{--tw-bg-opacity:1;background-color:rgb(240 253 250 / var(--tw-bg-opacity, 1))}.hover\:bg-teal-500:hover{--tw-bg-opacity:1;background-color:rgb(20 184 166 / var(--tw-bg-opacity, 1))}.hover\:bg-teal-100:hover{--tw-bg-opacity:1;background-color:rgb(204 251 241 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-100:hover{--tw-bg-opacity:1;background-color:rgb(219 234 254 / var(--tw-bg-opacity, 1))}.hover\:bg-stone-100\/80:hover{background-color:rgb(245 245 244 / 0.8)}.hover\:bg-amber-400:hover{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.hover\:text-stone-800:hover{--tw-text-opacity:1;color:rgb(41 37 36 / var(--tw-text-opacity, 1))}.hover\:text-stone-900:hover{--tw-text-opacity:1;color:rgb(28 25 23 / var(--tw-text-opacity, 1))}.hover\:text-\[\#2d6a4f\]:hover{--tw-text-opacity:1;color:rgb(45 106 79 / var(--tw-text-opacity, 1))}.hover\:text-rose-600:hover{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.hover\:text-stone-700:hover{--tw-text-opacity:1;color:rgb(68 64 60 / var(--tw-text-opacity, 1))}.hover\:text-\[\#0f766e\]:hover{--tw-text-opacity:1;color:rgb(15 118 110 / var(--tw-text-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.focus\:bg-white:focus{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-1:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-blue-500\/30:focus{--tw-ring-color:rgb(59 130 246 / 0.3)}.focus\:ring-blue-700:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(29 78 216 / var(--tw-ring-opacity, 1))}.disabled\:bg-stone-300:disabled{--tw-bg-opacity:1;background-color:rgb(214 211 209 / var(--tw-bg-opacity, 1))}.disabled\:opacity-40:disabled{opacity:0.4}@media (min-width: 640px){.sm\:col-span-2{grid-column:span 2 / span 2}.sm\:col-span-3{grid-column:span 3 / span 3}.sm\:col-span-4{grid-column:span 4 / span 4}.sm\:col-span-5{grid-column:span 5 / span 5}.sm\:inline{display:inline}.sm\:w-44{width:11rem}.sm\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:p-5{padding:1.25rem}.sm\:p-4{padding:1rem}.sm\:p-6{padding:1.5rem}.sm\:px-4{padding-left:1rem;padding-right:1rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 768px){.md\:inline{display:inline}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}}@media (min-width: 1024px){.lg\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}</style>
+<link rel="stylesheet" href="./vendor/app-tw.css">
 <style id="app-dark-mode-11">
 /* ═══════════════════════════════════════════════════════════════════════
    [수정11] 다크 모드 전체 색상·가독성 정비
@@ -2996,6 +3004,9 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
     /* ══ [088] 웹에서 바로 설치(PWA): 상단 📲 앱 설치 버튼 · 첫 방문 설치 카드 · 설치 안내 창 ══ */
     .pwa-standalone #btn-pwa-install,
     .pwa-standalone #pwa-install-banner { display: none !important; }
+    html.pwa-standalone #btn-pwa-install,
+    html.pwa-standalone #pwa-install-banner,
+    html.pwa-standalone #pwa-install-banner.pwa-banner-show { display: none !important; }
     #btn-pwa-install {
       display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 9px;
       font-size: 12px; font-weight: 700; line-height: 1.2; color: #fff;
@@ -3071,7 +3082,7 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
           <div>
             <div class="flex items-center gap-1.5 flex-wrap">
               <h1 class="text-sm sm:text-base font-bold tracking-tight text-stone-900">한국사 학습 자료(검색/수정/삭제)</h1>
-              <span id="app-version-badge-88" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">✅ 버전 2026-12-22 · 웹주소용 · 앱 설치(PWA)</span>
+              <span id="app-version-badge-88" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">✅ v089 · 2026-12-22 · 웹주소용 · 앱 설치(PWA)</span>
               <span id="app-last-modified-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200">(최종 수정된 날짜 : 26.12.22)</span>
             </div>
           </div>
@@ -4360,15 +4371,28 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
     //   패널 안쪽(.overflow-y-auto)이 스크롤 주체가 되므로 둘 다 처리합니다.
     function resetScreenScrollTop(tabId) {
       try {
-        const se = document.scrollingElement || document.documentElement;
-        if (se) se.scrollTop = 0;
-        if (document.documentElement) document.documentElement.scrollTop = 0;
-        if (document.body) document.body.scrollTop = 0;
-        window.scrollTo(0, 0);
+        /* [089] 스크롤 위치를 미리 기억해 두고(스크롤 이벤트에서 갱신), 탭 전환 때는 레이아웃을 읽지 않아 빠릅니다. */
+        if (window.__lastScrollY89) {
+          window.__lastScrollY89 = 0;
+          if (window.scrollY) window.scrollTo(0, 0);
+        }
       } catch (e) {}
-      const panel = document.getElementById('panel-' + tabId);
-      if (!panel) return;
-      panel.querySelectorAll('.overflow-y-auto').forEach(el => { if (el.scrollTop) el.scrollTop = 0; });
+      /* [089] 안쪽 스크롤 주체는 전체화면·창 높이 고정·관리 목록에만 있습니다. 그때만 되돌립니다. */
+      try {
+        const targets = [];
+        if (tabId === 'out-docs') targets.push(document.getElementById('results-container'));
+        else if (tabId === 'out-timeline') targets.push(document.getElementById('tl-results-pane'));
+        else if (tabId === 'out-quiz') targets.push(document.getElementById('quiz-container'));
+        else if (tabId === 'mng-docs') targets.push(document.getElementById('rich-editor'));
+        else if (tabId === 'mng-timeline') targets.push(document.getElementById('tl-edit-items-list'));
+        else if (tabId === 'mng-quiz') targets.push(document.getElementById('custom-quiz-list'), document.getElementById('file-quiz-preview-list'));
+        targets.forEach(el => {
+          if (!el) return;
+          if (el.classList && !el.classList.contains('overflow-y-auto')) return;  // 일반 모드는 페이지 스크롤만
+          if (el.scrollTop) el.scrollTop = 0;
+        });
+      } catch (e) {}
+
     }
 
     function switchCTab(tabId) {
@@ -4382,56 +4406,29 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
         panel.classList.toggle('hidden', panel.id !== 'panel-' + tabId);
       });
       if (window.__panelFullscreenExiters) window.__panelFullscreenExiters.forEach(fn => fn());
-      /* [084-3] 문제 탭에 들어올 때, 화면에 그려 둔 조건(유형·시기·키워드·검색어)과
-         지금 조건이 다르면 곧바로 다시 그려도록 표시합니다. 탭을 다시 열었을 때
-         유형 건수·목록이 예전 값으로 남아 있던 경우를 없앱니다. */
-      if (tabId === 'out-quiz' && typeof quizFilterSig84 === 'function') {
-        try {
-          if (quizFilterSig84() !== window.__quizRenderedSig84) {
-            window.__windowNeedsRedraw = window.__windowNeedsRedraw || {};
-            window.__windowNeedsRedraw['out-quiz'] = true;
-          }
-        } catch (e) {}
-      }
-      if (tabId === 'out-timeline') {
-        renderTimelineMain();
-        // [수정9] 창을 떠날 때 초기화한 상태를 다시 들어올 때 상황판 문구에도 반영
-        try { if (typeof window.updateContextStatus === 'function') window.updateContextStatus(); } catch (e) {}
-      }
-      // [수정9] 본 자료 창을 떠날 때 북마크 필터를 껐다면, 다시 들어올 때 전체 목록으로 다시 그립니다.
-      let docsAlreadyRedrawn = false;
-      if (tabId === 'out-docs' && window.__docsFilterResetNeeded) {
-        window.__docsFilterResetNeeded = false;
-        try { runIntegratedSearch(); } catch (e) {}
-        docsAlreadyRedrawn = true;
-      }
-      // [수정10] 어느 경로로 창을 떠났든(탭 버튼·뒤로가기·창 안 이동 버튼) 초기화된 창은
-      //   다시 들어올 때 버튼만이 아니라 목록·문구까지 기본값으로 다시 그립니다.
-      if (window.__windowNeedsRedraw && window.__windowNeedsRedraw[tabId]) {
-        window.__windowNeedsRedraw[tabId] = false;
-        try {
-          if (tabId === 'out-quiz' && typeof renderQuizSection === 'function') {
-            renderQuizSection((document.getElementById('search-input')?.value || '').trim(),
-              document.getElementById('search-mode')?.value || 'and');
-          } else if (tabId === 'out-docs' && !docsAlreadyRedrawn && typeof runIntegratedSearch === 'function') {
-            runIntegratedSearch();
-          }
-          // out-timeline 은 바로 위에서 renderTimelineMain() 이 항상 다시 그립니다.
-        } catch (e) {}
-      }
-      if (tabId === 'mng-timeline') {
-        // [수정16] 연표 관리로 들어오면 지금 상단 검색어를 목록 검색창에 넣어 바로 필터된 목록을 보여 줍니다.
-        try {
+      /* [089] 탭 전환 초고속: 이미 그려 둔 탭은 DOM 을 그대로 두고 보여 주기만 합니다.
+         검색어·필터·데이터가 실제로 바뀐 탭만 다시 그리고, 큰 목록은 첫 묶음만 바로 +
+         나머지는 스크롤이 가까워질 때 이어 붙입니다(각 render* 함수의 서명 비교가 판단). */
+      try {
+        if (tabId === 'out-timeline') {
+          if (typeof renderTimelineMain === 'function') renderTimelineMain();
+        } else if (tabId === 'out-docs') {
+          if (typeof window.__ensureDocsOnEnter89 === 'function') window.__ensureDocsOnEnter89();
+        } else if (tabId === 'out-quiz') {
+          if (typeof window.__ensureQuizOnEnter89 === 'function') window.__ensureQuizOnEnter89();
+        } else if (tabId === 'out-stats') {
+          if (typeof window.__statsOnEnter === 'function') window.__statsOnEnter();
+        } else if (tabId === 'mng-timeline') {
           if (typeof window.__syncTlFilterMirror === 'function') window.__syncTlFilterMirror();
-          else syncTlEditPanelUI();
-        } catch (e) { try { syncTlEditPanelUI(); } catch (e2) {} }
-      }
-      if (tabId === 'mng-quiz') renderCustomQuizList();
+          else if (typeof syncTlEditPanelUI === 'function') syncTlEditPanelUI();
+        } else if (tabId === 'mng-quiz') {
+          if (typeof renderCustomQuizList === 'function') renderCustomQuizList();
+        }
+      } catch (e) {}
       resetScreenScrollTop(tabId);
-      // [수정14] 창을 옮기면 '입력 중 화면 고정'은 곧바로 풉니다(숨은 창 목록이 늘어나 있지 않게).
       try { if (typeof window.releaseSearchLayout === 'function') window.releaseSearchLayout(true); } catch (e) {}
-      // [수정21] 학습통계 창에 들어오면 지금 기록으로 통계를 다시 그립니다.
-      if (tabId === 'out-stats') { try { if (typeof window.__statsOnEnter === 'function') window.__statsOnEnter(); } catch (e) {} }
+      try { if (typeof window.updateContextStatus === 'function') window.updateContextStatus(); } catch (e) {}
+
     }
 
     /* ── [수정80] 본자료 검색 조건(시기·영역)을 연표·문제 창으로 그대로 이어 줍니다 ──────
@@ -4502,7 +4499,7 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
           if (target === 'out-quiz') {
             const moved = syncQuizToDocsFilter80();
             switchCTab(target);
-            runIntegratedSearch();
+            /* [089] switchCTab 안에서 바뀐 조건만 다시 그립니다(전체 재검색 호출 제거). */
             if (moved.era !== 'all' || moved.type !== 'all') {
               const shown = (document.getElementById('c-badge-quiz') || {}).textContent || '';
               const label = [moved.era !== 'all' ? moved.era : '', moved.type !== 'all' ? moved.type : ''].filter(Boolean).join(' · ');
@@ -4939,27 +4936,27 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
         const snap = (EMBEDDED_STATE && EMBEDDED_STATE.localState && typeof EMBEDDED_STATE.localState === 'object')
           ? EMBEDDED_STATE.localState : null;
         if (!snap) return;   // 예전 파일(사본 없음)은 지금까지처럼 동작합니다.
-        // 큰 값(본자료·서식·문제·연표·풀이 기록)은 파일 위쪽 기본 항목에 한 번만 담겨 있으므로 여기서 맞춰 줍니다.
-        const fromBase = {};
-        if (typeof EMBEDDED_STATE.defaultRawText === 'string' && EMBEDDED_STATE.defaultRawText) fromBase[STORAGE_KEY] = EMBEDDED_STATE.defaultRawText;
-        if (typeof EMBEDDED_STATE.richHtml === 'string' && EMBEDDED_STATE.richHtml) fromBase[RICH_HTML_KEY] = EMBEDDED_STATE.richHtml;
-        // [수정73] 파일 안 문제 사본에는 공무원 기출(gongmuwonQuizzes)도 함께 넣습니다.
-        //   예전에는 기본 문제만 넣어서, 새 기기·새 브라우저에서 2,456제가 1,435제로 줄어 보였습니다.
-        if (Array.isArray(EMBEDDED_STATE.baseQuizzes) && EMBEDDED_STATE.baseQuizzes.length) {
-          const extraGm73 = Array.isArray(EMBEDDED_STATE.gongmuwonQuizzes) ? EMBEDDED_STATE.gongmuwonQuizzes : [];
-          fromBase[CUSTOM_QUIZ_KEY] = JSON.stringify(__mergeQuizLists73(EMBEDDED_STATE.baseQuizzes, extraGm73));
-        }
-        if (typeof EMBEDDED_STATE.defaultTimelineRaw === 'string' && EMBEDDED_STATE.defaultTimelineRaw) fromBase[TL_RAW_KEY] = EMBEDDED_STATE.defaultTimelineRaw;
-        if (EMBEDDED_STATE.quizAnswers && typeof EMBEDDED_STATE.quizAnswers === 'object') fromBase[QUIZ_STATE_KEY] = JSON.stringify(EMBEDDED_STATE.quizAnswers);
-        const merged = Object.assign({}, fromBase, snap);
+        /* [089] 시작 속도: 큰 JSON(문제 2,456제 등)을 만들기 전에 키 목록만 먼저 보고,
+           이미 같은 사본이 저장돼 있으면 만들기·다시 쓰기를 전부 건너뜁니다. */
+        const baseKeys = [];
+        if (typeof EMBEDDED_STATE.defaultRawText === 'string' && EMBEDDED_STATE.defaultRawText) baseKeys.push(STORAGE_KEY);
+        if (typeof EMBEDDED_STATE.richHtml === 'string' && EMBEDDED_STATE.richHtml) baseKeys.push(RICH_HTML_KEY);
+        if (Array.isArray(EMBEDDED_STATE.baseQuizzes) && EMBEDDED_STATE.baseQuizzes.length) baseKeys.push(CUSTOM_QUIZ_KEY);
+        if (typeof EMBEDDED_STATE.defaultTimelineRaw === 'string' && EMBEDDED_STATE.defaultTimelineRaw) baseKeys.push(TL_RAW_KEY);
+        if (EMBEDDED_STATE.quizAnswers && typeof EMBEDDED_STATE.quizAnswers === 'object') baseKeys.push(QUIZ_STATE_KEY);
+        const snapKeys = Object.keys(snap).filter(k => k.indexOf('khist_') === 0 && typeof snap[k] === 'string');
         // [수정61] 사용자가 직접 전체 삭제한 연표(빈 값 + 삭제 표시)는 파일 사본으로 되살리지 않습니다.
         const tlCleared61 = (function () {
           try { return lsGet(TL_CLEARED_KEY) === '1' && lsGet(TL_RAW_KEY) === ''; }
           catch (e) { return false; }
         })();
-        const keys = Object.keys(merged).filter(k => k.indexOf('khist_') === 0 && typeof merged[k] === 'string'
-          && !(tlCleared61 && k === TL_RAW_KEY));
-        if (!keys.length) return;
+        const allKeys = [];
+        baseKeys.concat(snapKeys).forEach(k => {
+          if (allKeys.indexOf(k) >= 0) return;
+          if (tlCleared61 && k === TL_RAW_KEY) return;
+          allKeys.push(k);
+        });
+        if (!allKeys.length) return;
         const embAt = Date.parse(EMBEDDED_STATE.savedAt || '') || 0;
         let localNewest = Date.parse(lsGet(STORAGE_SAVED_AT_KEY) || '') || 0;
         try {
@@ -4971,11 +4968,26 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
             if (Array.isArray(r.attempts)) r.attempts.forEach(a => { if (a && a.at) localNewest = Math.max(localNewest, Date.parse(a.at) || 0); });
           });
         } catch (e) {}
-        let hasLocal = false;
-        keys.forEach(k => { try { if (lsGet(k) !== null) hasLocal = true; } catch (e) {} });
+        let hasLocal = false, missingAny = false;
+        allKeys.forEach(k => { try { if (lsGet(k) !== null) hasLocal = true; else missingAny = true; } catch (e) { missingAny = true; } });
         const useEmbedded = !hasLocal || embAt >= localNewest;
         if (!useEmbedded) return;   // 이 브라우저 기록이 더 최근 → 그대로 둡니다.
-        keys.forEach(k => { try { lsSet(k, merged[k]); } catch (e) {} });
+        const stamp89 = String(EMBEDDED_STATE.savedAt || '') + '|' + allKeys.length;
+        if (hasLocal && !missingAny) { try { if (lsGet('khist_emb_restored_89') === stamp89) return; } catch (e) {} }
+        // 큰 값(본자료·서식·문제·연표·풀이 기록)은 파일 위쪽 기본 항목에 한 번만 담겨 있으므로 여기서 맞춰 줍니다.
+        const fromBase = {};
+        if (baseKeys.indexOf(STORAGE_KEY) >= 0) fromBase[STORAGE_KEY] = EMBEDDED_STATE.defaultRawText;
+        if (baseKeys.indexOf(RICH_HTML_KEY) >= 0) fromBase[RICH_HTML_KEY] = EMBEDDED_STATE.richHtml;
+        // [수정73] 파일 안 문제 사본에는 공무원 기출(gongmuwonQuizzes)도 함께 넣습니다.
+        if (baseKeys.indexOf(CUSTOM_QUIZ_KEY) >= 0) {
+          const extraGm73 = Array.isArray(EMBEDDED_STATE.gongmuwonQuizzes) ? EMBEDDED_STATE.gongmuwonQuizzes : [];
+          fromBase[CUSTOM_QUIZ_KEY] = JSON.stringify(__mergeQuizLists73(EMBEDDED_STATE.baseQuizzes, extraGm73));
+        }
+        if (baseKeys.indexOf(TL_RAW_KEY) >= 0) fromBase[TL_RAW_KEY] = EMBEDDED_STATE.defaultTimelineRaw;
+        if (baseKeys.indexOf(QUIZ_STATE_KEY) >= 0) fromBase[QUIZ_STATE_KEY] = JSON.stringify(EMBEDDED_STATE.quizAnswers);
+        const merged = Object.assign({}, fromBase, snap);
+        allKeys.forEach(k => { try { lsSet(k, merged[k]); } catch (e) {} });
+        try { lsSet('khist_emb_restored_89', stamp89); } catch (e) {}
       } catch (e) { console.warn('내장 저장소 사본 복원 실패:', e); }
     })();
 
@@ -5090,6 +5102,7 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
           persisted = !!back && back.length === json.length;
         } catch (e) { console.warn('[수정64] 공무원 문제를 저장소에 담지 못했습니다(용량):', e); }
         QUIZ_DATA = merged;
+        window.__quizDataRev89 = (window.__quizDataRev89 || 0) + 1;
         // 저장까지 확인된 뒤에만 '병합 완료' 표시를 남깁니다(용량 부족이면 다음 실행에서 한 번 더 시도).
         if (persisted) markGongmuwonMergeDone69();
       } catch (e) { console.warn('[수정64] 공무원 문제 병합 실패:', e); }
@@ -5110,6 +5123,7 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
         if (!pool73.length) pool73 = [...DEFAULT_QUIZZES];
         if (!pool73.length) return;
         QUIZ_DATA = pool73;
+        window.__quizDataRev89 = (window.__quizDataRev89 || 0) + 1;
         window.__quizBankRestored73 = {
           count: pool73.length,
           byType: pool73.reduce((m, q) => { const t = normalizeQuizTypeRaw73(q.qType) || '예상'; m[t] = (m[t] || 0) + 1; return m; }, {}),
@@ -5237,6 +5251,22 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
     function escapeHtml(str) {
       return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
+
+    /* ══ [089] 아이콘 SVG 직접 넣기 — lucide.js(356KB) 없이 카드·버튼 아이콘을 그립니다 ══ */
+    const KHIST_ICON_INNER_89 = {
+      'bookmark': '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>',
+      'fold-vertical': '<path d="M12 22v-6"/><path d="M12 8V2"/><path d="M4 12H2"/><path d="M10 12H8"/><path d="M16 12h-2"/><path d="M22 12h-2"/><path d="m15 19-3-3-3 3"/><path d="m15 5-3 3-3-3"/>',
+      'unfold-vertical': '<path d="M12 22v-6"/><path d="M12 8V2"/><path d="M4 12H2"/><path d="M10 12H8"/><path d="M16 12h-2"/><path d="M22 12h-2"/><path d="m15 19-3 3-3-3"/><path d="m15 5-3-3-3 3"/>',
+      'maximize-2': '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/>',
+      'minimize-2': '<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" x2="21" y1="10" y2="3"/><line x1="3" x2="10" y1="21" y2="14"/>'
+    };
+    function khistIconSvg89(name, cls) {
+      const inner = KHIST_ICON_INNER_89[name] || '';
+      if (!inner) return '';
+      const c = ('lucide lucide-' + name + ' ' + (cls || '')).trim();
+      return '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="' + name + '" class="' + c + '">' + inner + '</svg>';
+    }
+    window.__icon89 = khistIconSvg89;
 
     let toastTimer = null;
     let lastToastTimestamp = 0;
@@ -6024,7 +6054,7 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
                 <div class="flex items-center gap-1 shrink-0">
                   <button type="button" class="tts71-mini btn-tts71-docs-item" data-tts-key="${escapeHtml(item.id)}" title="이 항목 읽어주기" aria-label="이 항목 읽어주기">🔊</button>
                   <button type="button" class="btn-bookmark p-1 rounded hover:bg-stone-100" data-id="${escapeHtml(item.id)}">
-                    <i data-lucide="bookmark" class="w-3.5 h-3.5 ${isBm ? 'text-amber-500 fill-amber-400' : 'text-stone-300'}"></i>
+                    ${khistIconSvg89('bookmark', 'w-3.5 h-3.5 ' + (isBm ? 'text-amber-500 fill-amber-400' : 'text-stone-300'))}
                   </button>
                 </div>
               </div>
@@ -6043,7 +6073,6 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
       c.appendChild(frag);
       job.rendered = to;
       observeLazyImgs87(c);
-      if (window.lucide) { try { lucide.createIcons(); } catch (e) {} }
     }
 
     function cancelDocsRender87() {
@@ -6064,6 +6093,9 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
       const job = docsRenderJob87;
       if (!job || job.seq !== docsRenderSeq87) return;
       if (!document.body.contains(job.container)) { docsRenderJob87 = null; return; }
+      // [089] 본자료 탭이 숨겨져 있으면 잠시 멈춥니다(다른 탭 조작을 방해하지 않게). 돌아오면 __resumeDocsRender89.
+      const dp89 = document.getElementById('panel-out-docs');
+      if (dp89 && dp89.classList.contains('hidden')) return;
       appendDocsCards87(job, job.rendered, Math.min(job.items.length, job.rendered + DOCS_RENDER_BATCH87));
       if (job.rendered < job.items.length) {
         docsRenderRaf87 = requestAnimationFrame(docsRenderStep87);
@@ -6074,7 +6106,7 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
 
     function scheduleDocsRender87(job) {
       docsRenderJob87 = job;
-      docsRenderRaf87 = requestAnimationFrame(docsRenderStep87);
+      /* [089] 뒤에서 자동으로 485장을 다 붙이지 않고, 스크롤이 가까워질 때 이어 붙입니다. */
     }
 
     /* 남은 카드를 기다리지 않고 바로 붙입니다. upToIdx 를 주면 '그 카드까지' 먼저 붙입니다.
@@ -6086,13 +6118,36 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
       const end = (upToIdx == null || upToIdx < 0) ? job.items.length : Math.min(job.items.length, Math.max(job.rendered, Math.floor(Number(upToIdx)) + 1));
       appendDocsCards87(job, job.rendered, end);
       if (job.rendered < job.items.length) {
-        docsRenderRaf87 = requestAnimationFrame(docsRenderStep87);
+        try { if (window.__tts71 && window.__tts71.onDocsRendered) window.__tts71.onDocsRendered(); } catch (e) {}
       } else {
         finishDocsRender87(job);
       }
       return job.rendered;
     }
+    /* [089] 본자료 스크롤이 끝 근처에 오면 다음 묶음(50장)을 이어 붙입니다. */
+    window.__docsMaybeMore89 = function (force) {
+      const job = docsRenderJob87;
+      if (!job) return 0;
+      if (!document.body.contains(job.container)) { docsRenderJob87 = null; return 0; }
+      const dp = document.getElementById('panel-out-docs');
+      if (dp && dp.classList.contains('hidden')) return 0;
+      const c = job.container;
+      let near = false;
+      if (c.clientHeight > 0 && c.scrollHeight > c.clientHeight + 20) near = (c.scrollTop + c.clientHeight) >= (c.scrollHeight - 900);
+      else { const r = c.getBoundingClientRect(); near = r.top < (window.innerHeight || 800) + 1400 && r.bottom <= (window.innerHeight || 800) + 900; }
+      if (!near && !force) return 0;
+      const step = force ? (job.items.length - job.rendered) : DOCS_RENDER_BATCH87;
+      appendDocsCards87(job, job.rendered, Math.min(job.items.length, job.rendered + step));
+      if (job.rendered >= job.items.length) finishDocsRender87(job);
+      else { try { if (window.__tts71 && window.__tts71.onDocsRendered) window.__tts71.onDocsRendered(); } catch (e) {} }
+      return job.rendered;
+    };
     window.__flushDocsRender87 = flushDocsRender87;
+    /* [089] 본자료 탭으로 돌아오면 멈춰 둔 나눠 그리기를 이어서 시작합니다. */
+    window.__resumeDocsRender89 = function () {
+      /* [089] 클릭 처리(탭 전환)는 바로 끝내고, 화면에 붙는 다음 프레임에 이어붙이기 검사를 합니다. */
+      try { requestAnimationFrame(function () { try { window.__docsMaybeMore89(); } catch (e) {} }); } catch (e) {}
+    };
     window.__docsRenderState87 = function () {
       const rendered = document.querySelectorAll('#results-container article.result-card').length;
       return {
@@ -6117,10 +6172,370 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
           } else if (t.scrollHeight && typeof t.scrollTop === 'number') {
             nearBottom = (t.scrollTop + t.clientHeight) >= (t.scrollHeight - 800);
           }
-          if (nearBottom) flushDocsRender87(job.rendered + 150);
+          if (nearBottom) window.__docsMaybeMore89();
         } catch (err) {}
       };
       try { window.addEventListener('scroll', onScroll87, { passive: true, capture: true }); } catch (e) {}
+    })();
+
+
+    /* ═══════════════════════════════════════════════════════════════════════
+       [089] 탭 전환 초고속 도우미
+       · 탭을 바꿀 때마다 485/733/2,456장을 다시 그리지 않습니다.
+       · 조건 서명이 그대로면 즉시 돌아가고, 바뀐 목록만 첫 묶음을 바로 +
+         스크롤이 가까워지면 다음 묶음을 이어 붙입니다.
+       ═══════════════════════════════════════════════════════════════════════ */
+    function __bookmarksSig89() {
+      try { return Array.from(bookmarks).join(','); } catch (e) { return ''; }
+    }
+    function __docsSigNow89() {
+      const rawQuery = (document.getElementById('search-input')?.value || '').trim();
+      const searchMode = document.getElementById('search-mode')?.value || 'and';
+      const unitMode = (document.getElementById('unit-mode')?.value || 'section');
+      const cat = (document.getElementById('category-filter')?.value || 'all');
+      const era = (document.getElementById('docs-era-filter')?.value || 'all');
+      return [rawQuery, searchMode, unitMode, cat, era, showBookmarksOnly ? 1 : 0, quizMode ? 1 : 0, fontSize,
+        __bookmarksSig89(), (Array.isArray(parsedBlocks) ? parsedBlocks.length : 0), window.__docsDataRev89 || 0].join('\u0001');
+    }
+    window.__ensureDocsOnEnter89 = function () {
+      try {
+        const need = window.__docsNeedsRender89 === true || __docsSigNow89() !== window.__docsRenderedSig89;
+        if (need && typeof runIntegratedSearch === 'function') runIntegratedSearch();
+        else if (typeof window.__resumeDocsRender89 === 'function') window.__resumeDocsRender89();
+      } catch (e) {}
+    };
+
+    /* ── [089] 문제 목록: 조건 서명 캐시 + 나눠 그리기 + 카드 한 장만 다시 그리기 ── */
+    const QUIZ_RENDER_FIRST89 = 20;
+    const QUIZ_RENDER_BATCH89 = 40;
+    let quizRenderSeq89 = 0;
+    window.__quizRenderJob89 = null;
+    window.__quizRenderedSig89 = '';
+    window.__quizNeedsRender89 = false;
+    window.__quizMatched89 = [];
+    window.__quizOrdered89 = [];
+    window.__quizLastCtx89 = { rawQuery: '', searchMode: 'and' };
+
+    function quizAnsSig89() {
+      let h = 0, n = 0;
+      try {
+        const ua = userQuizAnswers || {};
+        for (const k in ua) {
+          if (!Object.prototype.hasOwnProperty.call(ua, k)) continue;
+          const r = ua[k] || {};
+          n++;
+          const ch = r.selected ? String(r.selected).charCodeAt(0) : 0;
+          const fl = (r.isCorrect === true ? 1 : r.isCorrect === false ? 2 : 0) + (r.retryOpen ? 4 : 0) + (r.revealed ? 8 : 0)
+            + ((Number(r.wrongCount) || 0) & 15) * 16 + (r.reviewed ? 1 : 0) * 4096 + (Array.isArray(r.attempts) ? r.attempts.length : 0) * 65536;
+          h = ((h * 31) ^ (Number(k) || 0) ^ (ch << 2) ^ (fl << 5)) | 0;
+        }
+      } catch (e) {}
+      return n + ':' + h;
+    }
+    function quizBmSig89() {
+      try { return Array.from(quizBookmarks).sort((a, b) => a - b).join(','); } catch (e) { return ''; }
+    }
+    function quizSig89Now(rawQuery, searchMode) {
+      let sf = '';
+      try {
+        const f = window.__statsQuizFilter;
+        if (f) sf = (f.label || '') + '|' + Array.from(f.ids).join(',') + '|' + (Array.isArray(f.order) ? f.order.join(',') : '');
+      } catch (e) {}
+      let kept = '', folded = '';
+      try { if (window.__quizSessionKeptIds) kept = Array.from(window.__quizSessionKeptIds).join(','); } catch (e) {}
+      try { folded = Array.from(quizRevealFoldedIds).join(','); } catch (e) {}
+      const wrongChk = document.getElementById('chk-quiz-wrong-only');
+      let sig84 = '';
+      try { sig84 = quizFilterSig84(); } catch (e) {}
+      return [
+        rawQuery || '', searchMode || 'and', sig84, quizTypeMode, quizSortOrder, quizKwQuery || '',
+        showQuizBookmarksOnly ? 1 : 0, window.__statsQuizFilter ? 1 : 0, sf,
+        quizAnsSig89(), quizBmSig89(),
+        (Array.isArray(QUIZ_DATA) ? QUIZ_DATA.length : 0), window.__quizDataRev89 || 0,
+        quizRevealUnsolved ? 1 : 0, folded,
+        window.__quizSolveFilter || 'all', (wrongChk && wrongChk.checked) ? 1 : 0, kept
+      ].join('\u0001');
+    }
+    function quizCardHtml89(q) {
+      const syms = ['①', '②', '③', '④', '⑤'];
+      const st = userQuizAnswers[q.id] || {};
+      // [수정21] '다시 풀기'는 풀이 기록을 남긴 채 화면 선택만 풀어 줍니다.
+      const retryOpen = Boolean(st.retryOpen);
+      const sel = retryOpen ? '' : st.selected;
+      // [수정56] 미풀이 문제는 화면 토글(일괄 펼치기)만 따르고, 푼 문제는 저장된 채점·해설 상태 그대로 보입니다.
+      const revealed = (typeof window.__quizCardRevealed === 'function')
+        ? window.__quizCardRevealed(q, st, sel)
+        : (Boolean(sel) || Boolean(st.revealed));
+      const isCorrect = sel === q.answer;
+      const isBm = quizBookmarks.has(Number(q.id));
+      return `
+          <article class="bg-white rounded-xl border ${sel ? (isCorrect ? 'border-emerald-400' : 'border-rose-400') : 'border-stone-200'} p-4 space-y-3 shadow-2xs">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1.5">
+                ${quizTypeBadgeHtml(q)}
+                <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-50 text-emerald-900 border border-emerald-200">${escapeHtml(getQuizEra(q))}</span>
+                <span class="text-xs font-bold text-stone-500">${q.id}번</span>
+              </div>
+              <div class="flex items-center gap-2">
+                ${!revealed ? `<button type="button" class="btn-peek-answer text-xs text-stone-500 hover:text-[#2d6a4f]" data-qid="${q.id}">정답 보기</button>` : ''}
+                <button type="button" class="btn-hint75 px-2 py-0.5 rounded border border-amber-200 bg-amber-50 text-amber-900 text-xs font-bold" data-qid="${q.id}" aria-expanded="false" title="이 문제의 3단 힌트 보기 (사전 핵심어·중요 낱말·연관 사건)" aria-label="3단 힌트">💡 힌트</button>
+                <button type="button" class="btn-quiz-bookmark px-2 py-0.5 rounded border text-xs font-bold ${isBm ? 'bg-amber-100 border-amber-300 text-amber-900' : 'bg-stone-50 border-stone-200 text-stone-600'}" data-qid="${q.id}">${isBm ? '★ 북마크됨' : '☆ 북마크'}</button>
+              </div>
+            </div>
+            <h3 class="text-sm sm:text-base font-bold text-stone-900 whitespace-pre-line"><span class="text-[#2d6a4f] mr-1">문 ${q.id}.</span>${formatQuizText86(q.stem, 'stem', true)}</h3>
+            ${(Array.isArray(q.imgs) && q.imgs.length) ? `<div class="quiz-img-wrap"><span class="quiz-img-cap">📷 문제 자료(그림·표)</span>${q.imgs.map(src => `<img ${lazyImgAttrs87(src, ' alt="문제 자료"')}>`).join('')}</div>` : ''}
+            <div class="space-y-1.5">
+              ${(q.choices || []).map((ch, i) => {
+                const sym = syms[i] || `${i + 1}.`;
+                let cls = 'border-stone-200 bg-white hover:bg-stone-50';
+                if (revealed) {
+                  if (sym === q.answer) cls = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-bold';
+                  else if (sym === sel) cls = 'border-rose-400 bg-rose-50 text-rose-900 line-through';
+                }
+                return `<button type="button" class="quiz-choice-btn w-full text-left px-3 py-2 rounded-xl border text-xs sm:text-sm flex gap-2 ${cls}" data-qid="${q.id}" data-choice="${sym}"><span class="font-bold shrink-0">${sym}</span><span class="quiz-choice-body">${formatQuizText86(ch, 'choice', true)}</span></button>`;
+              }).join('')}
+            </div>
+            ${revealed ? `
+              <div class="p-3 rounded-xl bg-[#e8f3ed]/80 border border-[#b7dcc8] text-xs sm:text-sm space-y-1">
+                <div class="flex justify-between font-bold text-[#1b4332]">
+                  <span>정답: ${escapeHtml(q.answer)}</span>
+                  <button type="button" class="btn-retry-single text-xs underline text-stone-600" data-qid="${q.id}">다시 풀기</button>
+                </div>
+                <p class="text-stone-800 whitespace-pre-line">${escapeHtml(q.explanation)}</p>
+              </div>
+            ` : ''}
+          </article>
+        `;
+    }
+    function quizAppendCards89(job, to) {
+      if (!job || to <= job.rendered) return;
+      const end = Math.min(job.ordered.length, to);
+      const tmp = document.createElement('div');
+      tmp.innerHTML = job.ordered.slice(job.rendered, end).map(q => quizCardHtml89(q)).join('');
+      const frag = document.createDocumentFragment();
+      while (tmp.firstChild) frag.appendChild(tmp.firstChild);
+      job.container.appendChild(frag);
+      job.rendered = end;
+      try { observeLazyImgs87(job.container); } catch (e) {}
+    }
+    window.__quizMaybeMore89 = function (force) {
+      const job = window.__quizRenderJob89;
+      if (!job) return 0;
+      if (!document.body.contains(job.container)) { window.__quizRenderJob89 = null; return 0; }
+      const panel = document.getElementById('panel-out-quiz');
+      if (panel && panel.classList.contains('hidden')) return 0;
+      const c = job.container;
+      let near = false;
+      if (c.clientHeight > 0 && c.scrollHeight > c.clientHeight + 20) {
+        near = (c.scrollTop + c.clientHeight) >= (c.scrollHeight - 900);
+      } else {
+        const r = c.getBoundingClientRect();
+        near = r.top < (window.innerHeight || 800) + 1400 && r.bottom <= (window.innerHeight || 800) + 900;
+      }
+      if (!near && !force) return 0;
+      const step = force ? job.ordered.length : QUIZ_RENDER_BATCH89;
+      quizAppendCards89(job, job.rendered + step);
+      if (job.rendered >= job.ordered.length) window.__quizRenderJob89 = null;
+      return job.rendered;
+    };
+    window.__flushQuizRender89 = function (upToIdx) {
+      const job = window.__quizRenderJob89;
+      if (!job) return 0;
+      const end = (upToIdx == null || upToIdx < 0) ? job.ordered.length
+        : Math.min(job.ordered.length, Math.max(job.rendered, Math.floor(Number(upToIdx)) + 1));
+      quizAppendCards89(job, end);
+      if (job.rendered >= job.ordered.length) window.__quizRenderJob89 = null;
+      return job.rendered;
+    };
+    window.__quizRenderState89 = function () {
+      const job = window.__quizRenderJob89;
+      const ordered = window.__quizOrdered89 || [];
+      const domN = document.querySelectorAll('#quiz-container > article').length;
+      return { total: ordered.length, rendered: job ? job.rendered : domN, pending: job ? Math.max(0, job.ordered.length - job.rendered) : 0 };
+    };
+    window.__quizEnsureRendered89 = function (qid) {
+      const job = window.__quizRenderJob89;
+      if (!job) return -1;
+      const idx = job.ordered.findIndex(q => Number(q.id) === Number(qid));
+      if (idx < 0) return -1;
+      if (idx >= job.rendered) quizAppendCards89(job, idx + 1);
+      if (job.rendered >= job.ordered.length) window.__quizRenderJob89 = null;
+      return idx;
+    };
+    window.__quizPatchCard89 = function (qid) {
+      try {
+        const q = (Array.isArray(QUIZ_DATA) ? QUIZ_DATA : []).find(x => Number(x.id) === Number(qid));
+        if (!q) return false;
+        const btn = document.querySelector('#quiz-container [data-qid="' + Number(qid) + '"]');
+        const art = btn ? btn.closest('article') : null;
+        if (art) {
+          const tmp = document.createElement('div');
+          tmp.innerHTML = quizCardHtml89(q);
+          const fresh = tmp.firstElementChild;
+          if (fresh) {
+            try { cleanupLazyImgs87(art); } catch (e) {}
+            art.parentNode.replaceChild(fresh, art);
+            try { observeLazyImgs87(fresh, true); } catch (e) {}
+          }
+        }
+        const ctx = window.__quizLastCtx89 || { rawQuery: '', searchMode: 'and' };
+        updateQuizMeta89(window.__quizMatched89 || [], ctx.rawQuery, ctx.searchMode);
+        window.__quizRenderedSig89 = quizSig89Now(ctx.rawQuery, ctx.searchMode);
+        window.__quizNeedsRender89 = false;
+        return true;
+      } catch (e) {
+        try { renderQuizSection((document.getElementById('search-input')?.value || '').trim(), (document.getElementById('search-mode')?.value || 'and')); } catch (e2) {}
+        return false;
+      }
+    };
+    window.__ensureQuizOnEnter89 = function () {
+      try {
+        const rawQuery = (document.getElementById('search-input')?.value || '').trim();
+        const searchMode = (document.getElementById('search-mode')?.value || 'and');
+        if (window.__quizNeedsRender89 || window.__quizRenderedSig89 !== quizSig89Now(rawQuery, searchMode)) {
+          window.__quizNeedsRender89 = false;
+          renderQuizSection(rawQuery, searchMode);
+        } else {
+          try { requestAnimationFrame(function () { try { window.__quizMaybeMore89(); } catch (e) {} }); } catch (e) {}
+        }
+      } catch (e) {}
+    };
+
+    /* ── [089] 연표 목록: 서명 캐시 + 나눠 그리기 ── */
+    const TL_RENDER_FIRST89 = 30;
+    const TL_RENDER_BATCH89 = 40;
+    let tlRenderJob89 = null;
+    let tlRenderSeq89 = 0;
+    let tlRenderedSig89 = '';
+    let tlRenderedRaw89 = null;
+    let tlParsedRaw89 = null;
+
+    function tlSig89Now() {
+      const rawQuery = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      const sortOrder = document.getElementById('tl-sort-order').value;
+      const baseYearVal = document.getElementById('tl-base-year').value;
+      const rangeVal = document.getElementById('tl-range-year').value || '0';
+      let studiedSig = '';
+      try { studiedSig = Array.from(tlStudiedSet).sort().join(','); } catch (e) {}
+      return [rawQuery, tlActiveEra || 'all', tlShowStudiedOnly ? 1 : 0, sortOrder, baseYearVal, rangeVal,
+        tlRangeAutoMovePending ? 1 : 0, tlRangeHintMode || '', studiedSig,
+        (TIMELINE_REGISTERED_RAW || '').length, Array.isArray(tlParsedItems) ? tlParsedItems.length : 0,
+        window.__tlDataRev89 || 0].join('\u0001');
+    }
+    function tlCardHtml89(item, idx) {
+      const studied = tlStudiedSet.has(item.id);
+      const chips = item.detail ? item.detail.split(/[,·]/).map(s => s.trim()).filter(Boolean) : [];
+      return `
+          <div data-tl-idx="${idx}" class="tl-row-card ${studied ? 'tl-row-studied' : 'bg-white'} rounded-xl border border-stone-200 hover:border-[#14968c] p-3.5 flex flex-col sm:flex-row sm:items-center gap-2.5 cursor-pointer transition-all">
+            <div class="flex items-center gap-2 shrink-0 sm:w-44">
+              <span class="px-2.5 py-1 rounded-lg bg-[#dcf2ef] text-[#083e39] font-extrabold text-xs">${escapeHtml(item.yearStr)}</span>
+              <span class="text-[11px] text-stone-500 truncate">${escapeHtml(item.era)}</span>
+            </div>
+            <div class="flex-1 space-y-1.5">
+              <div class="font-bold text-sm text-stone-900 flex items-center gap-1.5">
+                ${studied ? '<span class="text-emerald-600">✔</span>' : ''}
+                <span>${escapeHtml(item.title)}</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${chips.map(c => `<span class="tl-pill">${escapeHtml(c)}</span>`).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+    }
+    function tlAppendCards89(job, to) {
+      if (!job || to <= job.rendered) return;
+      const end = Math.min(job.items.length, to);
+      const tmp = document.createElement('div');
+      tmp.innerHTML = job.items.slice(job.rendered, end).map((item, k) => tlCardHtml89(item, job.rendered + k)).join('');
+      const frag = document.createDocumentFragment();
+      while (tmp.firstChild) frag.appendChild(tmp.firstChild);
+      job.container.appendChild(frag);
+      job.rendered = end;
+    }
+    function tlMaybeMore89(force) {
+      const job = tlRenderJob89;
+      if (!job) return 0;
+      if (!document.body.contains(job.container)) { tlRenderJob89 = null; return 0; }
+      const panel = document.getElementById('panel-out-timeline');
+      if (panel && panel.classList.contains('hidden')) return 0;
+      const c = job.container;
+      let near = false;
+      if (c.clientHeight > 0 && c.scrollHeight > c.clientHeight + 20) {
+        near = (c.scrollTop + c.clientHeight) >= (c.scrollHeight - 900);
+      } else {
+        const r = c.getBoundingClientRect();
+        near = r.top < (window.innerHeight || 800) + 1400 && r.bottom <= (window.innerHeight || 800) + 900;
+      }
+      if (!near && !force) return 0;
+      const step = force ? job.items.length : TL_RENDER_BATCH89;
+      tlAppendCards89(job, job.rendered + step);
+      if (job.rendered >= job.items.length) tlRenderJob89 = null;
+      return job.rendered;
+    }
+    function flushTlRender89(upToIdx) {
+      const job = tlRenderJob89;
+      if (!job) return 0;
+      const end = (upToIdx == null || upToIdx < 0) ? job.items.length
+        : Math.min(job.items.length, Math.max(job.rendered, Math.floor(Number(upToIdx)) + 1));
+      tlAppendCards89(job, end);
+      if (job.rendered >= job.items.length) tlRenderJob89 = null;
+      return job.rendered;
+    }
+    window.__flushTlRender89 = flushTlRender89;
+    window.__tlRenderState89 = function () {
+      const job = tlRenderJob89;
+      const total = Array.isArray(tlFilteredItems) ? tlFilteredItems.length : 0;
+      const domN = document.querySelectorAll('#tl-results-container > .tl-row-card').length;
+      return { total: total, rendered: job ? job.rendered : domN, pending: job ? Math.max(0, job.items.length - job.rendered) : 0 };
+    };
+
+    /* ── [089] 학습통계: 서명 캐시(같은 기록·같은 설정이면 다시 그리지 않음) ── */
+    function statsSig89Now() {
+      try { return window.__statsSig89Now ? window.__statsSig89Now() : ''; } catch (e) { return ''; }
+    }
+
+    /* ── [089] 관리 탭 목록(문제 관리·연표 관리)도 나눠 그립니다 ── */
+    const MNG_FIRST89 = 30;
+    const MNG_BATCH89 = 40;
+    window.__mngJobs89 = { quiz: null, tl: null };
+    function mngAppend89(key) {
+      const job = window.__mngJobs89[key];
+      if (!job) return;
+      if (!document.body.contains(job.container)) { window.__mngJobs89[key] = null; return; }
+      const panel = job.container.closest('.c-panel');
+      if (panel && panel.classList.contains('hidden')) return;
+      const c = job.container;
+      let near = false;
+      if (c.clientHeight > 0 && c.scrollHeight > c.clientHeight + 5) near = (c.scrollTop + c.clientHeight) >= (c.scrollHeight - 120);
+      else near = true;
+      if (!near) return;
+      const end = Math.min(job.items.length, job.rendered + MNG_BATCH89);
+      const tmp = document.createElement('div');
+      tmp.innerHTML = job.items.slice(job.rendered, end).map((it, k) => job.htmlOf(it, job.rendered + k)).join('');
+      const frag = document.createDocumentFragment();
+      while (tmp.firstChild) frag.appendChild(tmp.firstChild);
+      c.appendChild(frag);
+      job.rendered = end;
+      if (job.rendered >= job.items.length) window.__mngJobs89[key] = null;
+    }
+
+    /* ── [089] 스크롤이 목록 끝 근처에 오면 다음 묶음 이어 붙이기 ── */
+    (function setupLazyScroll89() {
+      let ticking89 = false;
+      const on89 = function () {
+        if (ticking89) return;
+        ticking89 = true;
+        requestAnimationFrame(function () {
+          ticking89 = false;
+          try { if (tlRenderJob89) tlMaybeMore89(); } catch (e) {}
+          try { if (window.__quizRenderJob89) window.__quizMaybeMore89(); } catch (e) {}
+          try { mngAppend89('quiz'); mngAppend89('tl'); } catch (e) {}
+        });
+      };
+      try { window.__lastScrollY89 = window.scrollY || 0; } catch (e) {}
+      try { window.addEventListener('scroll', function () { try { window.__lastScrollY89 = window.scrollY || 0; } catch (e) {} }, { passive: true }); } catch (e) {}
+      try { window.addEventListener('scroll', on89, { passive: true, capture: true }); } catch (e) {}
     })();
 
     function runIntegratedSearch() {
@@ -6227,41 +6642,47 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
       container.classList.toggle('quiz-blur', quizMode);
       const fontClass = fontSize === 'sm' ? 'text-xs leading-relaxed' : fontSize === 'lg' ? 'text-base leading-loose' : 'text-sm leading-relaxed';
 
-      // [087] 목록 나눠 그리기 — 첫 묶음(25건)을 바로 그리고 나머지는 rAF 묶음으로 이어 붙입니다.
-      //   검색어·필터가 바뀌면 남아 있던 작업은 취소하고 처음부터 다시 그립니다.
-      cancelDocsRender87();
-      cleanupLazyImgs87(container);   // [087] 곧 사라질 카드의 사진 감시를 먼저 풉니다.
-      if (items.length === 0) {
-        container.innerHTML = `<div class="text-center py-12 text-sm text-stone-500">일치하는 본자료가 없습니다. 상단 [본자료 관리] 탭에서 새 자료를 추가하거나 다른 검색어를 입력해 보세요.</div>`;
-        observeLazyImgs87(container);
-      } else {
-        const firstN87 = Math.min(items.length, DOCS_RENDER_FIRST87);
-        container.innerHTML = items.slice(0, firstN87).map((item, idx) => docsCardHtml87(item, idx, queryTerms, fontClass)).join('');
-        observeLazyImgs87(container, true);   // 첫 화면에 보이는 사진은 즉시
-        if (firstN87 < items.length) {
-          scheduleDocsRender87({ seq: docsRenderSeq87, items: items, rendered: firstN87, queryTerms: queryTerms, fontClass: fontClass, container: container });
+      /* [089] 본자료 탭이 숨겨져 있거나 같은 조건으로 이미 그려 둔 목록이면 DOM 을 다시 만들지 않습니다.
+         (탭을 열 때 __ensureDocsOnEnter89 가 필요할 때만 다시 그립니다.) */
+      const docsSig89 = __docsSigNow89();
+      const docsPanelNow89 = document.getElementById('panel-out-docs');
+      const docsVisible89 = !docsPanelNow89 || !docsPanelNow89.classList.contains('hidden');
+      if (!docsVisible89) {
+        window.__docsNeedsRender89 = true;
+      } else if (docsSig89 !== window.__docsRenderedSig89 || window.__docsNeedsRender89) {
+        // [087] 목록 나눠 그리기 — 첫 묶음(25건)을 바로 그리고 나머지는 rAF 묶음으로 이어 붙입니다.
+        //   검색어·필터가 바뀌면 남아 있던 작업은 취소하고 처음부터 다시 그립니다.
+        cancelDocsRender87();
+        cleanupLazyImgs87(container);   // [087] 곧 사라질 카드의 사진 감시를 먼저 풉니다.
+        if (items.length === 0) {
+          container.innerHTML = `<div class="text-center py-12 text-sm text-stone-500">일치하는 본자료가 없습니다. 상단 [본자료 관리] 탭에서 새 자료를 추가하거나 다른 검색어를 입력해 보세요.</div>`;
+          observeLazyImgs87(container);
+        } else {
+          const firstN87 = Math.min(items.length, DOCS_RENDER_FIRST87);
+          container.innerHTML = items.slice(0, firstN87).map((item, idx) => docsCardHtml87(item, idx, queryTerms, fontClass)).join('');
+          observeLazyImgs87(container);   // [089] IntersectionObserver 가 화면에 보이는 사진만 바로 붙입니다(동기 레이아웃 측정 생략)
+          if (firstN87 < items.length) {
+            scheduleDocsRender87({ seq: docsRenderSeq87, items: items, rendered: firstN87, queryTerms: queryTerms, fontClass: fontClass, container: container });
+          }
         }
+        window.__docsRenderedSig89 = docsSig89;
+        window.__docsNeedsRender89 = false;
       }
       try { window.__lastDocsFirstPaint87 = { total: items.length, firstBatch: Math.min(items.length, DOCS_RENDER_FIRST87) }; } catch (e) {}
 
-      // Performance: do not rebuild invisible timeline and quiz lists on every document search.
-      // Both lists are rebuilt on entry, preserving current search and edit state.
+      // [089] 보이는 탭만, 서명이 바뀌었을 때만 다시 그립니다(숨은 탭은 열 때 __ensure... 가 처리).
       const tlPanelNow = document.getElementById('panel-out-timeline');
       const quizPanelNow = document.getElementById('panel-out-quiz');
       if (tlPanelNow && !tlPanelNow.classList.contains('hidden')) {
-        renderTimelineMain();
+        try { renderTimelineMain(); } catch (e) {}
       }
       if (quizPanelNow && !quizPanelNow.classList.contains('hidden')) {
-        renderQuizSection(rawQuery, searchMode);
-      } else {
-        window.__windowNeedsRedraw = window.__windowNeedsRedraw || {};
-        window.__windowNeedsRedraw['out-quiz'] = true;
+        try { renderQuizSection(rawQuery, searchMode); } catch (e) {}
       }
       // [수정16] 상단 검색어가 어느 경로로 바뀌든(입력·Enter·X·추천/최근 검색어·서브창 점프·팝업)
       //   연표 관리 목록 검색창과 목록 필터를 같은 검색어로 맞춥니다.
       try { if (typeof window.__syncTlFilterMirror === 'function') window.__syncTlFilterMirror(rawQuery); } catch (e) {}
       try { updateSideBadgesCheap(); } catch (e) {}
-      if (window.lucide) lucide.createIcons();
       try { if (window.__tts71 && window.__tts71.onDocsRendered) window.__tts71.onDocsRendered(); } catch (e) {}
     }
 
@@ -6612,7 +7033,17 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
     }
 
     function renderTimelineMain() {
-      tlParsedItems = parseTimelineText(TIMELINE_REGISTERED_RAW);
+      /* [089] 조건·자료가 그대로면 다시 그리지 않고 즉시 끝냅니다(탭 전환 초고속). */
+      const tlSigNow89v = tlSig89Now();
+      const tlContainer0 = document.getElementById('tl-results-container');
+      if (tlContainer0 && tlRenderedSig89 && tlSigNow89v === tlRenderedSig89 && tlRenderedRaw89 === TIMELINE_REGISTERED_RAW) {
+        tlContainer0.classList.toggle('tl-quiz-blur', tlQuizBlur);
+        return;
+      }
+      if (!Array.isArray(tlParsedItems) || !tlParsedItems.length || tlParsedRaw89 !== TIMELINE_REGISTERED_RAW) {
+        tlParsedItems = parseTimelineText(TIMELINE_REGISTERED_RAW);
+        tlParsedRaw89 = TIMELINE_REGISTERED_RAW;
+      }
       tlParsedCount = tlParsedItems.length;
       pruneInvalidTlStudied();
       const rawQuery = document.getElementById('search-input').value.trim().toLowerCase();
@@ -6698,30 +7129,18 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
 
       if (tlFilteredItems.length === 0) {
         container.innerHTML = `<div class="text-center py-10 text-sm text-stone-500">조건에 해당하는 연표 항목이 없습니다.</div>`;
+        tlRenderJob89 = null;
+        tlRenderedSig89 = tlSig89Now();
+        tlRenderedRaw89 = TIMELINE_REGISTERED_RAW;
         return;
       }
-
-      container.innerHTML = tlFilteredItems.map((item, idx) => {
-        const studied = tlStudiedSet.has(item.id);
-        const chips = item.detail ? item.detail.split(/[,·]/).map(s => s.trim()).filter(Boolean) : [];
-        return `
-          <div data-tl-idx="${idx}" class="tl-row-card ${studied ? 'tl-row-studied' : 'bg-white'} rounded-xl border border-stone-200 hover:border-[#14968c] p-3.5 flex flex-col sm:flex-row sm:items-center gap-2.5 cursor-pointer transition-all">
-            <div class="flex items-center gap-2 shrink-0 sm:w-44">
-              <span class="px-2.5 py-1 rounded-lg bg-[#dcf2ef] text-[#083e39] font-extrabold text-xs">${escapeHtml(item.yearStr)}</span>
-              <span class="text-[11px] text-stone-500 truncate">${escapeHtml(item.era)}</span>
-            </div>
-            <div class="flex-1 space-y-1.5">
-              <div class="font-bold text-sm text-stone-900 flex items-center gap-1.5">
-                ${studied ? '<span class="text-emerald-600">✔</span>' : ''}
-                <span>${escapeHtml(item.title)}</span>
-              </div>
-              <div class="flex flex-wrap gap-1.5">
-                ${chips.map(c => `<span class="tl-pill">${escapeHtml(c)}</span>`).join('')}
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
+      /* [089] 첫 묶음(30개)만 바로 그리고 나머지는 스크롤이 가까워질 때 이어 붙입니다. */
+      const tlFirst89 = Math.min(tlFilteredItems.length, TL_RENDER_FIRST89);
+      container.innerHTML = tlFilteredItems.slice(0, tlFirst89).map((item, idx) => tlCardHtml89(item, idx)).join('');
+      tlRenderJob89 = tlFirst89 < tlFilteredItems.length
+        ? { seq: ++tlRenderSeq89, items: tlFilteredItems, rendered: tlFirst89, container: container } : null;
+      tlRenderedSig89 = tlSig89Now();
+      tlRenderedRaw89 = TIMELINE_REGISTERED_RAW;
     }
 
     function openTimelineDetail(idx) {
@@ -7227,17 +7646,27 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
     ];
 
     // 시대 이름 표기를 표준 8개 시대로 맞춥니다. (예: '일제강점기'→'개항기 일제강점기')
+    const ERA_LABEL_CACHE89 = new Map();
     function normalizeEraLabel(value) {
       const raw = String(value == null ? '' : value).trim();
-      if (!raw || raw === 'auto' || raw === '자동' || raw === '자동판별') return '';
-      const plain = raw.replace(/\s+/g, '');
-      for (const era of ERA_ORDER) {
-        if (era.replace(/\s+/g, '') === plain) return era;
+      const hit89 = ERA_LABEL_CACHE89.get(raw);
+      if (hit89 !== undefined) return hit89;
+      let out89 = '';
+      if (!raw || raw === 'auto' || raw === '자동' || raw === '자동판별') out89 = '';
+      else {
+        const plain = raw.replace(/\s+/g, '');
+        out89 = '';
+        for (const era of ERA_ORDER) {
+          if (era.replace(/\s+/g, '') === plain) { out89 = era; break; }
+        }
+        if (!out89) {
+          for (const rule of ERA_ALIAS_RULES) {
+            if (rule[0].test(raw)) { out89 = rule[1]; break; }
+          }
+        }
       }
-      for (const rule of ERA_ALIAS_RULES) {
-        if (rule[0].test(raw)) return rule[1];
-      }
-      return '';
+      ERA_LABEL_CACHE89.set(raw, out89);
+      return out89;
     }
 
     // 해설에서 '오답 풀이·선지 나열' 부분을 잘라내고, 앞 두 문장(정답 근거)과 나머지를 나눕니다.
@@ -8070,6 +8499,7 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
 
       if (newItems.length > 0) {
         QUIZ_DATA = QUIZ_DATA.concat(newItems).sort((a, b) => Number(a.id) - Number(b.id));
+        window.__quizDataRev89 = (window.__quizDataRev89 || 0) + 1;
         try {
           lsSet(CUSTOM_QUIZ_KEY, JSON.stringify(QUIZ_DATA));
         } catch (err) {
@@ -8091,17 +8521,20 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
       return idx < 0 ? ERA_ORDER.length : idx;
     }
     function sortQuizListByEra(list, order) {
-      const arr = Array.isArray(list) ? list.slice() : [];
-      arr.sort((a, b) => {
-        const ra = quizEraRank(a);
-        const rb = quizEraRank(b);
-        if (ra !== rb) return ra - rb;
-        const ia = Number(a.id) || 0;
-        const ib = Number(b.id) || 0;
-        if (ia !== ib) return ia - ib;
-        return String(a.stem || '').localeCompare(String(b.stem || ''));
+      const src = Array.isArray(list) ? list : [];
+      /* [089] 비교할 때마다 시대 라벨을 다시 읽지 않게, 시대 순위·번호를 미리 붙여 정렬합니다. */
+      const dec = new Array(src.length);
+      for (let i = 0; i < src.length; i++) {
+        const q = src[i];
+        dec[i] = [quizEraRank(q), Number(q.id) || 0, q];
+      }
+      dec.sort((a, b) => {
+        if (a[0] !== b[0]) return a[0] - b[0];
+        if (a[1] !== b[1]) return a[1] - b[1];
+        return String(a[2].stem || '').localeCompare(String(b[2].stem || ''));
       });
-      return order === 'desc' ? arr.reverse() : arr;
+      const out = dec.map(x => x[2]);
+      return order === 'desc' ? out.reverse() : out;
     }
     window.sortQuizListByEra = sortQuizListByEra;
 
@@ -8226,14 +8659,30 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
       if (modeT) { modeT.classList.toggle('on', quizTypeMode === 'format'); modeT.setAttribute('aria-pressed', quizTypeMode === 'format' ? 'true' : 'false'); }
     }
 
+    let __kwCandCache89 = { key: '', res: null };
     function quizKeywordCandidates(pool) {
+      /* [089] 같은 조건이면 키워드 칩 계산(2,456제 훑기+정렬)을 다시 하지 않습니다. */
+      let ckey89 = '';
+      try {
+        const sf89 = window.__statsQuizFilter;
+        ckey89 = [pool.length, pool[0] ? pool[0].id : '', pool[pool.length - 1] ? pool[pool.length - 1].id : '',
+          quizEraFilter, quizTypeKey, quizTypeMode, quizTypeFilterValue84(), quizIgnoreSearch ? 1 : 0,
+          showQuizBookmarksOnly ? 1 : 0, window.__quizSolveFilter || 'all',
+          (document.getElementById('chk-quiz-wrong-only')?.checked) ? 1 : 0, quizKwQuery || '',
+          sf89 ? (sf89.label || '') + ':' + sf89.ids.size : '', (document.getElementById('search-input')?.value || '').trim(),
+          document.getElementById('search-mode')?.value || 'and', QUIZ_DATA.length, window.__quizDataRev89 || 0,
+          quizAnsSig89(), quizBmSig89()].join('|');
+        if (__kwCandCache89.key === ckey89) return __kwCandCache89.res;
+      } catch (e) {}
       const m = new Map();
       pool.forEach(q => quizKeywordsOf(q).forEach(k => m.set(k, (m.get(k) || 0) + 1)));
       const qq = String(quizKwQuery || '').trim().toLowerCase();
       let arr = Array.from(m.entries()).map(e => ({ k: e[0], n: e[1] }));
       if (qq) arr = arr.filter(o => String(o.k).toLowerCase().indexOf(qq) >= 0);
-      arr.sort((a, b) => (b.n - a.n) || String(a.k).localeCompare(String(b.k)));
-      return { list: arr, total: m.size };
+      arr.sort((a, b) => (b.n - a.n) || (a.k < b.k ? -1 : a.k > b.k ? 1 : 0));
+      const out89 = { list: arr, total: m.size };
+      __kwCandCache89 = { key: ckey89, res: out89 };
+      return out89;
     }
 
     function renderQuizKwChips(pool) {
@@ -8399,6 +8848,8 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
     window.__quizAnsweredKeysAmong = quizAnsweredKeysAmong;
 
     function renderQuizSection(rawQuery, searchMode) {
+      /* [089] 같은 조건·같은 자료로 이미 그려 둔 목록이면 즉시 돌아갑니다(탭 전환 초고속). */
+      try { if (window.__quizRenderedSig89 && window.__quizRenderedSig89 === quizSig89Now(rawQuery, searchMode)) return; } catch (e) {}
       const btnScopeAll = document.getElementById('btn-era-scope-all');
       const btnScopeSearch = document.getElementById('btn-era-scope-search');
       const scopeDesc = document.getElementById('quiz-era-scope-desc');
@@ -8434,9 +8885,12 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
           '삼국시대': '삼국시대', '남북국시대': '남북국시대', '고려시대': '고려시대',
           '조선시대': '조선시대', '개항기 일제강점기': '개항·일제', '현대': '현대', '한국사 공통': '한국사 공통'
         };
+        /* [089] 시대 옵션마다 전체를 다시 세지 않고, 한 번만 훑어 개수를 모읍니다. */
+        const _eraCnt89 = {};
+        for (let _i = 0; _i < poolForEra.length; _i++) { const _e = getQuizEra(poolForEra[_i]); _eraCnt89[_e] = (_eraCnt89[_e] || 0) + 1; }
         Array.from(_eraSel.options).forEach(opt => {
           const era = opt.value;
-          const cnt = era === 'all' ? poolForEra.length : poolForEra.filter(q => getQuizEra(q) === era).length;
+          const cnt = era === 'all' ? poolForEra.length : (_eraCnt89[era] || 0);
           const baseLbl = _eraLabelMap[era] || era;
           opt.textContent = `${baseLbl} (${cnt})`;
         });
@@ -8475,6 +8929,39 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
       }
       syncQuizOrderButtons();
 
+      window.__quizMatched89 = matched;
+      window.__quizOrdered89 = ordered;
+      window.__quizLastCtx89 = { rawQuery: rawQuery, searchMode: searchMode };
+      updateQuizMeta89(matched, rawQuery, searchMode);
+
+      // [089] 문제 탭이 숨겨져 있으면 목록 DOM 은 여기서 그리지 않습니다(탭을 열 때 한 번에 그립니다).
+      const quizPanelNow89 = document.getElementById('panel-out-quiz');
+      if (quizPanelNow89 && quizPanelNow89.classList.contains('hidden')) {
+        window.__quizNeedsRender89 = true;
+        return;
+      }
+      const container = document.getElementById('quiz-container');
+      cleanupLazyImgs87(container);   // [087] 곧 사라질 문제 카드의 사진 감시를 먼저 풉니다.
+      window.__quizRenderJob89 = null;
+      if (matched.length === 0) {
+        container.innerHTML = `<div class="text-center py-10 text-sm text-stone-500">조건에 일치하는 문제가 없습니다.</div>`;
+        window.__quizRenderedSig89 = quizSig89Now(rawQuery, searchMode);
+        window.__quizNeedsRender89 = false;
+        return;
+      }
+      /* [089] 첫 묶음(20장)만 바로 그리고 나머지는 스크롤이 가까워질 때 이어 붙입니다. */
+      const quizFirstN89 = Math.min(ordered.length, QUIZ_RENDER_FIRST89);
+      container.innerHTML = ordered.slice(0, quizFirstN89).map(q => quizCardHtml89(q)).join('');
+      if (quizFirstN89 < ordered.length) {
+        window.__quizRenderJob89 = { seq: ++quizRenderSeq89, ordered: ordered, rendered: quizFirstN89, container: container };
+      }
+      observeLazyImgs87(container);
+      window.__quizRenderedSig89 = quizSig89Now(rawQuery, searchMode);
+      window.__quizNeedsRender89 = false;
+    }
+
+    /* [089] 문제 목록의 머리 숫자·버튼 상태(배지·정답 수·풀이 초기화 건수 등)만 갱신합니다. */
+    function updateQuizMeta89(matched, rawQuery, searchMode) {
       document.getElementById('c-badge-quiz').textContent = matched.length;
       document.getElementById('quiz-match-count').textContent = `${matched.length}문제`;
       document.getElementById('badge-quiz-jump').textContent = `연동 문제 ${matched.length}제 →`;
@@ -8536,68 +9023,6 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
 
       // [084-3] 지금 그린 조건을 기억해 둡니다(문제 탭 재진입 때 다시 그릴지 판단).
       try { window.__quizRenderedSig84 = quizFilterSig84(); } catch (e) {}
-
-      const container = document.getElementById('quiz-container');
-      cleanupLazyImgs87(container);   // [087] 곧 사라질 문제 카드의 사진 감시를 먼저 풉니다.
-      if (matched.length === 0) {
-        container.innerHTML = `<div class="text-center py-10 text-sm text-stone-500">조건에 일치하는 문제가 없습니다.</div>`;
-        return;
-      }
-
-      const syms = ['①', '②', '③', '④', '⑤'];
-      container.innerHTML = ordered.map(q => {
-        const st = userQuizAnswers[q.id] || {};
-        // [수정21] '다시 풀기'는 풀이 기록을 남긴 채 화면 선택만 풀어 줍니다.
-        const retryOpen = Boolean(st.retryOpen);
-        const sel = retryOpen ? '' : st.selected;
-        // [수정56] 미풀이 문제는 화면 토글(일괄 펼치기)만 따르고, 푼 문제는 저장된 채점·해설 상태 그대로 보입니다.
-        const revealed = (typeof window.__quizCardRevealed === 'function')
-          ? window.__quizCardRevealed(q, st, sel)
-          : (Boolean(sel) || Boolean(st.revealed));
-        const isCorrect = sel === q.answer;
-        const isBm = quizBookmarks.has(Number(q.id));
-
-        return `
-          <article class="bg-white rounded-xl border ${sel ? (isCorrect ? 'border-emerald-400' : 'border-rose-400') : 'border-stone-200'} p-4 space-y-3 shadow-2xs">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <div class="flex items-center gap-1.5">
-                ${quizTypeBadgeHtml(q)}
-                <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-50 text-emerald-900 border border-emerald-200">${escapeHtml(getQuizEra(q))}</span>
-                <span class="text-xs font-bold text-stone-500">${q.id}번</span>
-              </div>
-              <div class="flex items-center gap-2">
-                ${!revealed ? `<button type="button" class="btn-peek-answer text-xs text-stone-500 hover:text-[#2d6a4f]" data-qid="${q.id}">정답 보기</button>` : ''}
-                <button type="button" class="btn-hint75 px-2 py-0.5 rounded border border-amber-200 bg-amber-50 text-amber-900 text-xs font-bold" data-qid="${q.id}" aria-expanded="false" title="이 문제의 3단 힌트 보기 (사전 핵심어·중요 낱말·연관 사건)" aria-label="3단 힌트">💡 힌트</button>
-                <button type="button" class="btn-quiz-bookmark px-2 py-0.5 rounded border text-xs font-bold ${isBm ? 'bg-amber-100 border-amber-300 text-amber-900' : 'bg-stone-50 border-stone-200 text-stone-600'}" data-qid="${q.id}">${isBm ? '★ 북마크됨' : '☆ 북마크'}</button>
-              </div>
-            </div>
-            <h3 class="text-sm sm:text-base font-bold text-stone-900 whitespace-pre-line"><span class="text-[#2d6a4f] mr-1">문 ${q.id}.</span>${formatQuizText86(q.stem, 'stem', true)}</h3>
-            ${(Array.isArray(q.imgs) && q.imgs.length) ? `<div class="quiz-img-wrap"><span class="quiz-img-cap">📷 문제 자료(그림·표)</span>${q.imgs.map(src => `<img ${lazyImgAttrs87(src, ' alt="문제 자료"')}>`).join('')}</div>` : ''}
-            <div class="space-y-1.5">
-              ${(q.choices || []).map((ch, i) => {
-                const sym = syms[i] || `${i + 1}.`;
-                let cls = 'border-stone-200 bg-white hover:bg-stone-50';
-                if (revealed) {
-                  if (sym === q.answer) cls = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-bold';
-                  else if (sym === sel) cls = 'border-rose-400 bg-rose-50 text-rose-900 line-through';
-                }
-                return `<button type="button" class="quiz-choice-btn w-full text-left px-3 py-2 rounded-xl border text-xs sm:text-sm flex gap-2 ${cls}" data-qid="${q.id}" data-choice="${sym}"><span class="font-bold shrink-0">${sym}</span><span class="quiz-choice-body">${formatQuizText86(ch, 'choice', true)}</span></button>`;
-              }).join('')}
-            </div>
-            ${revealed ? `
-              <div class="p-3 rounded-xl bg-[#e8f3ed]/80 border border-[#b7dcc8] text-xs sm:text-sm space-y-1">
-                <div class="flex justify-between font-bold text-[#1b4332]">
-                  <span>정답: ${escapeHtml(q.answer)}</span>
-                  <button type="button" class="btn-retry-single text-xs underline text-stone-600" data-qid="${q.id}">다시 풀기</button>
-                </div>
-                <p class="text-stone-800 whitespace-pre-line">${escapeHtml(q.explanation)}</p>
-              </div>
-            ` : ''}
-          </article>
-        `;
-      }).join('');
-      // [087] 문제 카드 사진도 화면에 다가올 때 붙입니다.
-      observeLazyImgs87(container);
     }
 
     /* [수정73] 첫 화면을 준비하다 한 곳에서 오류가 나도 문제 목록만은 반드시 보이게 합니다.
@@ -8628,20 +9053,31 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
     document.addEventListener('DOMContentLoaded', () => {
       try {
       parsedBlocks = parseDocument(rawText);
+      window.__docsDataRev89 = (window.__docsDataRev89 || 0) + 1;
       try { rebuildDocsSearchIndex87(); } catch (e) {}   // [087] 검색 색인 준비
       document.getElementById('source-editor').value = rawText;
       const richEl = document.getElementById('rich-editor');
-      // 내보낸 백업 파일에 포함된 서식/이미지를 우선 복원합니다.
-      const savedRich = USE_EMBEDDED_RAW
-        ? (typeof EMBEDDED_STATE.richHtml === 'string' ? EMBEDDED_STATE.richHtml : '')
-        : lsGet(RICH_HTML_KEY);
-      if (savedRich) richEl.innerHTML = savedRich;
-      else richEl.innerHTML = rawText.split(/\r?\n/).map(l => `<div>${l ? escapeHtml(l) : '<br>'}</div>`).join('');
-
-      // 서식 HTML이 비어 있거나 본문과 맞지 않으면 본자료 텍스트로 편집기를 다시 만듭니다.
-      if (rawText.trim() && !richEl.innerText.trim()) {
-        richEl.innerHTML = rawText.split(/\r?\n/).map(l => `<div>${l ? escapeHtml(l) : '<br>'}</div>`).join('');
-      }
+      /* [089] 편집기(본자료 관리) HTML 은 화면에 보일 때 만들도록 미룹니다(첫 화면·첫 페인트를 막지 않게). */
+      window.__ensureRichEditor89 = function khistBuildRichEditor89() {
+        if (window.__richBuilt89) return;
+        window.__richBuilt89 = true;
+        try {
+          const savedRich = USE_EMBEDDED_RAW
+            ? (typeof EMBEDDED_STATE.richHtml === 'string' ? EMBEDDED_STATE.richHtml : '')
+            : lsGet(RICH_HTML_KEY);
+          if (savedRich) richEl.innerHTML = savedRich;
+          else richEl.innerHTML = rawText.split(/\r?\n/).map(l => `<div>${l ? escapeHtml(l) : '<br>'}</div>`).join('');
+          // 서식 HTML이 비어 있거나 본문과 맞지 않으면 본자료 텍스트로 편집기를 다시 만듭니다.
+          if (rawText.trim() && !richEl.innerText.trim()) {
+            richEl.innerHTML = rawText.split(/\r?\n/).map(l => `<div>${l ? escapeHtml(l) : '<br>'}</div>`).join('');
+          }
+        } catch (e) {}
+      };
+      (function kickRich89() {
+        const go = function () { try { window.__ensureRichEditor89(); } catch (e) {} };
+        if (typeof window.requestIdleCallback === 'function') { try { window.requestIdleCallback(go, { timeout: 2500 }); return; } catch (e) {} }
+        setTimeout(go, 900);
+      })();
 
       const updateStats = () => {
         const val = document.getElementById('source-editor').value;
@@ -9057,6 +9493,9 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
       document.addEventListener('click', (e) => {
         const target = e.target;
         if (!(target instanceof Element)) return;
+
+        // [089] 탭 전환 버튼 클릭은 화면이 통째로 바뀌므로, 바깥 클릭 판정에서 레이아웃을 읽지 않고 바로 나갑니다.
+        if (target.closest('.c-tab-btn, #instant-list-nav')) { try { closePopover(); } catch (err) {} return; }
 
         // [수정72] 하단 재생 바(🔊 읽어주기) 조작은 '모달 바깥 클릭'이 아닙니다.
         //   여기서 되돌리지 않으면 상세 팝업이 열린 채로 일시정지·정지·속도를 누를 때
@@ -9981,7 +10420,10 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
           const qObj = QUIZ_DATA.find(q => Number(q.id) === qid);
           if (!qObj) return;
           recordQuizAnswer(qid, choice);
-          renderQuizSection(searchInput.value.trim(), document.getElementById('search-mode').value);
+          /* [089] 답을 고른 카드 한 장만 다시 그리고 머리 숫자만 갱신(스크롤·나머지 카드 그대로) */
+          const __memChange89 = ((window.__quizSolveFilter && window.__quizSolveFilter !== 'all') || Boolean(document.getElementById('chk-quiz-wrong-only') && document.getElementById('chk-quiz-wrong-only').checked));
+          if (__memChange89) renderQuizSection(searchInput.value.trim(), document.getElementById('search-mode').value);
+          else window.__quizPatchCard89(qid);
           updateLearnProgress();
           return;
         }
@@ -9989,14 +10431,18 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
         if (peekBtn) {
           const qid = Number(peekBtn.dataset.qid);
           userQuizAnswers[qid] = { ...(userQuizAnswers[qid] || {}), revealed: true };
-          renderQuizSection(searchInput.value.trim(), document.getElementById('search-mode').value);
+          const __memChange89 = ((window.__quizSolveFilter && window.__quizSolveFilter !== 'all') || Boolean(document.getElementById('chk-quiz-wrong-only') && document.getElementById('chk-quiz-wrong-only').checked));
+          if (__memChange89) renderQuizSection(searchInput.value.trim(), document.getElementById('search-mode').value);
+          else window.__quizPatchCard89(qid);
           return;
         }
         const retryBtn = e.target.closest('.btn-retry-single');
         if (retryBtn) {
           // [수정34] 개별 다시 풀기 시 문제창 진행률과 학습통계도 즉시 동기화합니다.
           markQuizRetry(Number(retryBtn.dataset.qid));
-          renderQuizSection(searchInput.value.trim(), document.getElementById('search-mode').value);
+          const __memChange89 = ((window.__quizSolveFilter && window.__quizSolveFilter !== 'all') || Boolean(document.getElementById('chk-quiz-wrong-only') && document.getElementById('chk-quiz-wrong-only').checked));
+          if (__memChange89) renderQuizSection(searchInput.value.trim(), document.getElementById('search-mode').value);
+          else window.__quizPatchCard89(Number(retryBtn.dataset.qid));
           updateLearnProgress();
           try { window.__statsRefreshIfActive && window.__statsRefreshIfActive(); } catch (e) {}
           return;
@@ -10006,7 +10452,8 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
           const qid = Number(bmBtn.dataset.qid);
           quizBookmarks.has(qid) ? quizBookmarks.delete(qid) : quizBookmarks.add(qid);
           lsSet(QUIZ_BOOKMARK_KEY, JSON.stringify(Array.from(quizBookmarks)));
-          renderQuizSection(searchInput.value.trim(), document.getElementById('search-mode').value);
+          if (showQuizBookmarksOnly) renderQuizSection(searchInput.value.trim(), document.getElementById('search-mode').value);
+          else window.__quizPatchCard89(qid);
         }
       });
 
@@ -10332,6 +10779,7 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
         const idbDone = idbPut('main', { text: plain, rich: edHlSanitizeHtml(richEl.innerHTML), t: nowMs }).then(() => true, (e) => { console.warn('IndexedDB 저장 실패:', e); return false; });
         hasUnsavedEditorChanges = false;
         parsedBlocks = parseDocument(plain);
+        window.__docsDataRev89 = (window.__docsDataRev89 || 0) + 1;
         try { rebuildDocsSearchIndex87(); } catch (e) {}   // [087] 본자료가 바뀌면 검색 색인도 다시
         updateStats();
         runIntegratedSearch();
@@ -10696,13 +11144,8 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
         finally { tlSearchSyncBusy = false; }
       };
 
-      window.syncTlEditPanelUI = function() {
-        const items = parseTimelineText(TIMELINE_REGISTERED_RAW);
-        document.getElementById('tl-registered-count').textContent = items.length;
-        const filter = (document.getElementById('tl-edit-filter-input').value || '').trim().toLowerCase();
-        const mapped = items.map((item, origIdx) => ({ ...item, origIdx }));
-        const shown = filter ? mapped.filter(i => `${i.era} ${i.yearStr} ${i.title} ${i.detail}`.toLowerCase().includes(filter)) : mapped;
-        document.getElementById('tl-edit-items-list').innerHTML = shown.map(item => `
+      function tlEditRowHtml89(item) {
+        return `
           <div class="p-2 flex items-center justify-between gap-2 hover:bg-stone-50">
             <div class="truncate"><span class="font-bold text-teal-800">[${escapeHtml(item.yearStr)}]</span> ${escapeHtml(item.title)} <span class="text-stone-400">(${escapeHtml(item.era)})</span></div>
             <div class="flex items-center gap-2 shrink-0">
@@ -10710,7 +11153,39 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
               <button type="button" class="btn-del-tl text-rose-600 font-bold hover:underline" data-orig-idx="${item.origIdx}">삭제</button>
             </div>
           </div>
-        `).join('');
+        `;
+      }
+      window.syncTlEditPanelUI = function() {
+        let items;
+        if (Array.isArray(tlParsedItems) && tlParsedItems.length && tlParsedRaw89 === TIMELINE_REGISTERED_RAW) {
+          items = tlParsedItems;
+        } else {
+          items = parseTimelineText(TIMELINE_REGISTERED_RAW);
+          tlParsedItems = items; tlParsedRaw89 = TIMELINE_REGISTERED_RAW; tlParsedCount = items.length;
+        }
+        document.getElementById('tl-registered-count').textContent = items.length;
+        const filter = (document.getElementById('tl-edit-filter-input').value || '').trim().toLowerCase();
+        const listEl89 = document.getElementById('tl-edit-items-list');
+        if (!listEl89) return;
+        const panelEl89 = document.getElementById('panel-mng-timeline');
+        if (panelEl89 && panelEl89.classList.contains('hidden')) return;   // [089] 탭을 열 때 그림
+        const rawSame89 = (window.__mngTlRawRef89 === TIMELINE_REGISTERED_RAW);
+        const sig89 = filter + '|' + items.length;
+        if (listEl89.dataset.mngTlSig89 === sig89 && rawSame89) return;   // [089] 같은 목록이면 그대로
+        window.__mngTlRawRef89 = TIMELINE_REGISTERED_RAW;
+        listEl89.dataset.mngTlSig89 = sig89;
+        const mapped = items.map((item, origIdx) => ({ ...item, origIdx }));
+        const shown = filter ? mapped.filter(i => `${i.era} ${i.yearStr} ${i.title} ${i.detail}`.toLowerCase().includes(filter)) : mapped;
+        if (!shown.length) {
+          listEl89.innerHTML = '';
+          window.__mngJobs89.tl = null;
+          return;
+        }
+        /* [089] 첫 묶음(30개)만 바로 그리고 나머지는 스크롤이 가까워질 때 이어 붙입니다. */
+        const firstN89 = Math.min(shown.length, MNG_FIRST89);
+        listEl89.innerHTML = shown.slice(0, firstN89).map(item => tlEditRowHtml89(item)).join('');
+        window.__mngJobs89.tl = firstN89 < shown.length
+          ? { items: shown, rendered: firstN89, container: listEl89, htmlOf: (it) => tlEditRowHtml89(it) } : null;
       };
 
       function resetTlEditForm() {
@@ -10916,16 +11391,8 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
         showToast(`${q.id}번 문제를 개별 수정창으로 불러왔습니다.`);
       }
 
-      window.renderCustomQuizList = function() {
-        document.getElementById('custom-quiz-count').textContent = QUIZ_DATA.length;
-        const f = document.getElementById('custom-quiz-type-filter').value;
-        const shown = f === 'all' ? QUIZ_DATA : QUIZ_DATA.filter(q => (q.qType || '예상') === f);
-        document.getElementById('btn-bulk-delete-label').textContent = `일괄 삭제 (${shown.length})`;
-        if (shown.length === 0) {
-          document.getElementById('custom-quiz-list').innerHTML = `<div class="text-center py-6 text-xs text-stone-400">등록된 문제가 없습니다.</div>`;
-          return;
-        }
-        document.getElementById('custom-quiz-list').innerHTML = shown.map(q => `
+      function custQuizRowHtml89(q) {
+        return `
           <div class="flex items-center justify-between bg-stone-50 hover:bg-stone-100/80 px-3 py-2 rounded-lg border border-stone-200 gap-2">
             <div class="truncate flex-1">
               <span class="font-bold text-[#0f766e]">[${escapeHtml(q.qType || '예상')} · ${q.id}번]</span>
@@ -10936,7 +11403,30 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
               <button type="button" class="btn-del-quiz px-2.5 py-1 rounded bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold" data-qid="${q.id}">삭제</button>
             </div>
           </div>
-        `).join('');
+        `;
+      }
+      window.renderCustomQuizList = function() {
+        document.getElementById('custom-quiz-count').textContent = QUIZ_DATA.length;
+        const f = document.getElementById('custom-quiz-type-filter').value;
+        const shown = f === 'all' ? QUIZ_DATA : QUIZ_DATA.filter(q => (q.qType || '예상') === f);
+        document.getElementById('btn-bulk-delete-label').textContent = `일괄 삭제 (${shown.length})`;
+        const box89 = document.getElementById('custom-quiz-list');
+        if (!box89) return;
+        const mqPanel89 = document.getElementById('panel-mng-quiz');
+        if (mqPanel89 && mqPanel89.classList.contains('hidden')) { box89.dataset.mngQzSig89 = ''; return; }  // [089] 탭을 열 때 그림
+        const sig89 = f + '|' + QUIZ_DATA.length + '|' + (window.__quizDataRev89 || 0);
+        if (box89.dataset.mngQzSig89 === sig89) return;   // [089] 같은 목록이면 그대로
+        box89.dataset.mngQzSig89 = sig89;
+        if (shown.length === 0) {
+          box89.innerHTML = `<div class="text-center py-6 text-xs text-stone-400">등록된 문제가 없습니다.</div>`;
+          window.__mngJobs89.quiz = null;
+          return;
+        }
+        /* [089] 첫 묶음(30개)만 바로 그리고 나머지는 스크롤이 가까워질 때 이어 붙입니다. */
+        const firstN89 = Math.min(shown.length, MNG_FIRST89);
+        box89.innerHTML = shown.slice(0, firstN89).map(q => custQuizRowHtml89(q)).join('');
+        window.__mngJobs89.quiz = firstN89 < shown.length
+          ? { items: shown, rendered: firstN89, container: box89, htmlOf: (q) => custQuizRowHtml89(q) } : null;
       };
 
       document.getElementById('custom-quiz-type-filter').addEventListener('change', renderCustomQuizList);
@@ -10976,6 +11466,7 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
         newItem.no = mRound ? Number(mRound[2]) : id;
         QUIZ_DATA.push(newItem);
         QUIZ_DATA.sort((a, b) => Number(a.id) - Number(b.id));
+        window.__quizDataRev89 = (window.__quizDataRev89 || 0) + 1;
 
         if (isBm) quizBookmarks.add(id);
         else quizBookmarks.delete(id);
@@ -11239,6 +11730,7 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
         if (!del) return;
         const qid = Number(del.dataset.qid);
         QUIZ_DATA = QUIZ_DATA.filter(q => Number(q.id) !== qid);
+        window.__quizDataRev89 = (window.__quizDataRev89 || 0) + 1;
         try { lsSet(CUSTOM_QUIZ_KEY, JSON.stringify(QUIZ_DATA)); } catch (e) {}
         // [수정68] 일괄 삭제와 같은 규칙 — 이 문제의 풀이 기록·북마크도 함께 지웁니다.
         window.__quizPurgeRecords([qid]);
@@ -11298,6 +11790,7 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
               return Object.assign({}, q, { id: id73, no: Number(q.no) || id73 });
             });
             QUIZ_DATA = QUIZ_DATA.concat(newOnes73).sort((a, b) => Number(a.id) - Number(b.id));
+            window.__quizDataRev89 = (window.__quizDataRev89 || 0) + 1;
             try { lsSet(CUSTOM_QUIZ_KEY, JSON.stringify(QUIZ_DATA)); } catch (e) {}
             try { lsSet(STORAGE_SAVED_AT_KEY, new Date().toISOString()); } catch (e) {}
             markGongmuwonMergeDone69();
@@ -11340,6 +11833,7 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
         }
         const delSet = new Set(ids.map(Number));
         QUIZ_DATA = QUIZ_DATA.filter(q => !delSet.has(Number(q.id)));
+        window.__quizDataRev89 = (window.__quizDataRev89 || 0) + 1;
         try { lsSet(CUSTOM_QUIZ_KEY, JSON.stringify(QUIZ_DATA)); } catch (e) {}
         // [수정68] 지운 문제의 풀이 기록·북마크도 함께 지웁니다.
         //   → 나중에 같은 문제를 다시 등록해도 예전 기록이 되살아나지 않고 '미풀이'로 시작합니다.
@@ -11861,6 +12355,7 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
           const plain = String(rawText || '');
           const richHtml = (function () {
             try {
+              if (window.__ensureRichEditor89) window.__ensureRichEditor89();
               const el = document.getElementById('rich-editor');
               if (el && typeof edHlSanitizeHtml === 'function') return edHlSanitizeHtml(el.innerHTML);
               return el ? el.innerHTML : '';
@@ -12113,16 +12608,15 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
           heightBtnEl.className = isFixedHeight
             ? (isDarkHeader ? activeDarkCls : activeLightCls)
             : (isDarkHeader ? baseDarkCls : baseLightCls);
-          heightBtnEl.innerHTML = `<i data-lucide="${isFixedHeight ? 'unfold-vertical' : 'fold-vertical'}" class="w-3.5 h-3.5"></i><span>${isFixedHeight ? '창 높이 해제' : '창 높이 고정'}</span>`;
+          heightBtnEl.innerHTML = `${khistIconSvg89(isFixedHeight ? 'unfold-vertical' : 'fold-vertical', 'w-3.5 h-3.5')}<span>${isFixedHeight ? '창 높이 해제' : '창 높이 고정'}</span>`;
 
           fullBtnEl.className = isFullscreen
             ? (isDarkHeader ? activeDarkCls : activeLightCls)
             : (isDarkHeader ? baseDarkCls : baseLightCls);
-          fullBtnEl.innerHTML = `<i data-lucide="${isFullscreen ? 'minimize-2' : 'maximize-2'}" class="w-3.5 h-3.5"></i><span>${isFullscreen ? '전체화면 닫기' : '전체화면'}</span>`;
+          fullBtnEl.innerHTML = `${khistIconSvg89(isFullscreen ? 'minimize-2' : 'maximize-2', 'w-3.5 h-3.5')}<span>${isFullscreen ? '전체화면 닫기' : '전체화면'}</span>`;
 
           const anyFullscreen = Boolean(document.querySelector('.c-panel-fullscreen-active'));
           document.body.classList.toggle('overflow-hidden', anyFullscreen);
-          if (window.lucide) lucide.createIcons();
         };
 
         // [수정9] 이 창을 떠날 때 '창 높이 고정'·'전체화면'을 기본 상태로 되돌리는 함수.
@@ -12971,6 +13465,7 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
           document.getElementById('source-editor').value = rawText;
           richEl.innerHTML = rec.rich || rawText.split(/\r?\n/).map(l => `<div>${l ? escapeHtml(l) : '<br>'}</div>`).join('');
           parsedBlocks = parseDocument(rawText);
+          window.__docsDataRev89 = (window.__docsDataRev89 || 0) + 1;
           try { rebuildDocsSearchIndex87(); } catch (e) {}   // [087] 검색 색인도 다시
           updateStats();
           runIntegratedSearch();
@@ -13597,6 +14092,7 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
       // 탭을 옮긴 직후 호출되는 훅 (switchCTab 래퍼에서 부릅니다)
       window.__onTabSwitched = function (tabId) {
         if (tabId !== 'mng-docs') return;
+        try { if (window.__ensureRichEditor89) window.__ensureRichEditor89(); } catch (e) {}
         const pending = window.__editorHlRequest || null;
         window.__editorHlRequest = null;
         const req = pending || edHlRequestFromSearchInput();
@@ -13655,6 +14151,37 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
         // [수정58] 요약 1번째 파이(기출/예상) 선택값 — all | gichul | yesang
         sumPieMode: 'all',
         monthSel: null, activeCard: null
+      };
+      window.__statsEx89 = { day: 0, eraSel: 0, typeSel: 0, kwSel: 0 };
+      /* [089] 통계 화면 서명 — 같은 기록·같은 설정이면 다시 그리지 않습니다(이 블록 안 statsUI 등을 씀). */
+      window.__statsSig89Now = function () {
+        let h = 0, n = 0;
+        try {
+          const ua = userQuizAnswers || {};
+          for (const k in ua) {
+            if (!Object.prototype.hasOwnProperty.call(ua, k)) continue;
+            const r = ua[k] || {};
+            n++;
+            const s = String(k) + '|' + (r.selected || '') + '|' + (r.isCorrect ? 1 : r.isCorrect === false ? 2 : 0) + '|'
+              + (r.retryOpen ? 1 : 0) + '|' + (r.revealed ? 1 : 0) + '|' + (Number(r.wrongCount) || 0) + '|'
+              + (r.reviewed ? 1 : 0) + '|' + String(r.answeredAt || '') + '|' + (Array.isArray(r.attempts) ? r.attempts.length : 0);
+            for (let i = 0; i < s.length; i++) h = ((h * 31) ^ s.charCodeAt(i)) | 0;
+          }
+        } catch (e) {}
+        let open = '', day = '', eraLv = '', eraSel = '', typeMode = '', typeSel = '', kwSort = '', kwQuery = '', kwSel = '', sortOrder = '', weakTopMode = '', sumPieMode = '', monthSel = '', activeCard = '', range = '';
+        try {
+          const ex = window.__statsEx89 || {};
+          open = ['daily', 'era', 'type', 'kw'].map(k => statsUI.open[k] ? 1 : 0).join('');
+          // 자동으로 골라 주는 기본값(날짜·시기·유형·키워드)은 기본 상태와 같이 봅니다.
+          day = ex.day ? (statsUI.day || '') : '';
+          eraLv = statsUI.eraLv || ''; eraSel = ex.eraSel ? (statsUI.eraSel || '') : '';
+          typeMode = statsUI.typeMode || ''; typeSel = ex.typeSel ? (statsUI.typeSel || '') : '';
+          kwSort = statsUI.kwSort || ''; kwQuery = statsUI.kwQuery || ''; kwSel = ex.kwSel ? (statsUI.kwSel || '') : '';
+          sortOrder = statsUI.sortOrder || ''; weakTopMode = statsUI.weakTopMode || ''; sumPieMode = statsUI.sumPieMode || '';
+          monthSel = ''; activeCard = statsUI.activeCard || ''; range = statsUI.range || '';
+        } catch (e) {}
+        return [n, h, open, range, day, eraLv, eraSel, typeMode, typeSel, kwSort, kwQuery, kwSel, sortOrder, weakTopMode, sumPieMode, monthSel, activeCard,
+          (Array.isArray(QUIZ_DATA) ? QUIZ_DATA.length : 0), window.__quizDataRev89 || 0, window.innerWidth || 0].join('\u0001');
       };
 
       /* ── 공통 유틸 ───────────────────────────────────────────── */
@@ -14785,6 +15312,8 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
         const root = document.getElementById('stats-root');
         if (!root) return;
         if (stRendering) return;
+        /* [089] 같은 기록·같은 설정으로 이미 그려 둔 통계 화면이면 즉시 돌아갑니다(탭 전환 초고속). */
+        try { if (root.firstElementChild && window.__statsRenderedSig89 && window.__statsRenderedSig89 === statsSig89Now()) return; } catch (e) {}
         stRendering = true;
         try {
           const recs = stRecords();
@@ -14881,6 +15410,7 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
           }
           const dy = root.getBoundingClientRect().top - anchorTop;
           if (Math.abs(dy) > 1) window.scrollBy(0, dy);
+          try { window.__statsRenderedSig89 = statsSig89Now(); } catch (e) {}
         } finally {
           stRendering = false;
         }
@@ -14895,6 +15425,7 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
         statsUI.typeSel = null;
         statsUI.kwSel = null;
         statsUI.kwQuery = '';
+        window.__statsEx89 = { day: 0, eraSel: 0, typeSel: 0, kwSel: 0 };
         // 정렬(최근 풀이순 / 문제순)은 화면 설정이라 창을 오가도 그대로 둡니다. [수정26]
       };
       window.__statsRefreshIfActive = function () {
@@ -15025,21 +15556,21 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
           return;
         }
         const rng = t.closest('[data-st-range]');
-        if (rng) { statsUI.range = rng.dataset.stRange; statsUI.day = null; window.renderQuizStats(); return; }
+        if (rng) { statsUI.range = rng.dataset.stRange; statsUI.day = null; window.__statsEx89.day = 0; window.renderQuizStats(); return; }
         const day = t.closest('[data-st-day]');
-        if (day && day.dataset.stDay) { statsUI.day = day.dataset.stDay; window.renderQuizStats(); return; }
+        if (day && day.dataset.stDay) { statsUI.day = day.dataset.stDay; window.__statsEx89.day = 1; window.renderQuizStats(); return; }
         const eralv = t.closest('[data-st-eralv]');
-        if (eralv) { statsUI.eraLv = eralv.dataset.stEralv; statsUI.eraSel = null; window.renderQuizStats(); return; }
+        if (eralv) { statsUI.eraLv = eralv.dataset.stEralv; statsUI.eraSel = null; window.__statsEx89.eraSel = 0; window.renderQuizStats(); return; }
         const era = t.closest('[data-st-era]');
-        if (era && era.dataset.stEra) { statsUI.eraSel = era.dataset.stEra; window.renderQuizStats(); return; }
+        if (era && era.dataset.stEra) { statsUI.eraSel = era.dataset.stEra; window.__statsEx89.eraSel = 1; window.renderQuizStats(); return; }
         const mode = t.closest('[data-st-mode]');
-        if (mode) { statsUI.typeMode = mode.dataset.stMode; statsUI.typeSel = null; window.renderQuizStats(); return; }
+        if (mode) { statsUI.typeMode = mode.dataset.stMode; statsUI.typeSel = null; window.__statsEx89.typeSel = 0; window.renderQuizStats(); return; }
         const ty = t.closest('[data-st-type]');
-        if (ty && ty.dataset.stType) { statsUI.typeSel = ty.dataset.stType; window.renderQuizStats(); return; }
+        if (ty && ty.dataset.stType) { statsUI.typeSel = ty.dataset.stType; window.__statsEx89.typeSel = 1; window.renderQuizStats(); return; }
         const kws = t.closest('[data-st-kwsort]');
         if (kws) { statsUI.kwSort = kws.dataset.stKwsort; window.renderQuizStats(); return; }
         const kw = t.closest('[data-st-kw]');
-        if (kw && kw.dataset.stKw) { statsUI.kwSel = kw.dataset.stKw; window.renderQuizStats(); return; }
+        if (kw && kw.dataset.stKw) { statsUI.kwSel = kw.dataset.stKw; window.__statsEx89.kwSel = 1; window.renderQuizStats(); return; }
           // [수정58] 취약 TOP5 행은 더블 클릭(또는 350ms 안의 두 번 탭)에서만 엽니다.
           const weakItem = t.closest('[data-st-weak-item]');
           if (weakItem) {
@@ -15261,6 +15792,7 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
         try { updateContextStatus(); } catch (e) {}
         try {
           if (focusId) {
+            try { if (window.__quizEnsureRendered89) window.__quizEnsureRendered89(focusId); } catch (e) {}
             const card = document.querySelector(`#quiz-container [data-qid="${focusId}"].quiz-choice-btn, #quiz-container article [data-qid="${focusId}"]`);
             const art = card ? card.closest('article') : null;
             if (art) art.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -16355,8 +16887,10 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
   /* ── 앱 쪽에서 부르는 알림 ─────────────────────────────────────── */
   function onDocsRendered() {
     var cards = docsCards();
+    var total89 = cards.length;
+    try { var rs89 = window.__docsRenderState87 && window.__docsRenderState87(); if (rs89 && rs89.total > total89) total89 = rs89.total; } catch (e) {}
     var btn = $('btn-tts71-docs-all');
-    if (btn) btn.textContent = '🔊 전체 듣기 (' + cards.length + '건)';
+    if (btn) btn.textContent = '🔊 전체 듣기 (' + total89 + '건)';
     if (st.playing && st.source === 'docs') {
       var sig = cards.map(function (c) { return c.getAttribute('data-tts-key') || ''; }).join('|');
       if (st.docsSig && sig !== st.docsSig) { hardStop(); return; }
@@ -17758,53 +18292,90 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
 <script id="instant-list-navigation-v9">
 (function(){
   'use strict';
+  /* [089] 우측 아래 ↑/↓ — ↑ 는 어느 화면에서든 '진짜 맨 위'(헤더·검색·탭까지 보이게)로 올립니다.
+     · 7개 화면 모두에서 뜹니다(본자료·연표·문제·학습통계·본자료 관리·연표 관리·문제 관리).
+     · 일반 모드에서는 페이지(window)를 0으로, 전체화면·고정 높이에서는 안쪽 스크롤도 함께 0으로.
+     · ↓ 는 나눠 그리기로 남아 있는 카드를 먼저 붙인 뒤 목록 끝으로 내려갑니다. */
   function init(){
     if(document.getElementById('instant-list-nav'))return;
     const dock=document.createElement('div');
     dock.id='instant-list-nav';dock.setAttribute('aria-label','긴 목록 빠른 이동');
-    dock.innerHTML='<button id="list-jump-top" type="button" aria-label="목록 처음으로" title="목록 처음">↑</button><button id="list-jump-bottom" type="button" aria-label="목록 끝으로" title="목록 끝">↓</button>';
+    dock.innerHTML='<button id="list-jump-top" type="button" aria-label="맨 위로" title="맨 위로">↑</button><button id="list-jump-bottom" type="button" aria-label="목록 끝으로" title="목록 끝으로">↓</button>';
     document.body.appendChild(dock);
     const suites=[
       {panel:'panel-out-docs',area:'results-container'},
-      {panel:'panel-mng-docs',area:'rich-editor'},
       {panel:'panel-out-timeline',area:'tl-results-pane'},
-      {panel:'panel-out-quiz',area:'quiz-container'}
+      {panel:'panel-out-quiz',area:'quiz-container'},
+      {panel:'panel-out-stats',area:'stats-root'},
+      {panel:'panel-mng-docs',area:'rich-editor'},
+      {panel:'panel-mng-timeline',area:'tl-edit-items-list'},
+      {panel:'panel-mng-quiz',area:'custom-quiz-list'}
     ];
-    function visible(el){return !!(el && el.getClientRects().length && getComputedStyle(el).visibility!=='hidden');}
     function current(){
-      // First route: whichever reading panel is shown, including fullscreen panel.
       for(const item of suites){
         const panel=document.getElementById(item.panel);
-        if(!visible(panel)||panel.classList.contains('hidden'))continue;
-        const area=document.getElementById(item.area);
-        if(visible(area))return {panel,area};
+        if(!panel||panel.classList.contains('hidden')||!panel.getClientRects().length)continue;
+        return {panel:panel, id:item.panel, area:document.getElementById(item.area)};
       }
       return null;
+    }
+    function scrollWindowTop(){
+      try{
+        const se=document.scrollingElement||document.documentElement;
+        if(se&&se.scrollTop)se.scrollTop=0;
+        if(document.body&&document.body.scrollTop)document.body.scrollTop=0;
+        window.scrollTo({top:0,left:0,behavior:'instant'});
+      }catch(e){try{window.scrollTo(0,0);}catch(e2){}}
     }
     function nav(toEnd){
       const c=current();if(!c)return;
       const el=c.area;
+      const panel=c.panel;
+      if(!toEnd){
+        // [089] ↑: 안쪽 스크롤 상자를 모두 0으로 + 페이지도 맨 위(0)로.
+        try{
+          if(panel){
+            panel.querySelectorAll('.overflow-y-auto').forEach(function(x){ if(x.scrollTop) x.scrollTop=0; });
+          }
+          if(el&&el.scrollTop)el.scrollTop=0;
+        }catch(e){}
+        scrollWindowTop();
+        return;
+      }
+      // ↓: 나눠 그리기로 아직 안 붙은 카드가 있으면 먼저 다 붙입니다.
+      try{
+        if(c.id==='panel-out-docs'&&window.__flushDocsRender87)window.__flushDocsRender87();
+        if(c.id==='panel-mng-timeline'&&window.__mngJobs89&&window.__mngJobs89.tl&&window.__mngJobs89.tl.htmlOf){
+          const j=window.__mngJobs89.tl; j.container.innerHTML=j.items.map(function(it,i){return j.htmlOf(it,i);}).join(''); window.__mngJobs89.tl=null;
+        }
+        if(c.id==='panel-mng-quiz'&&window.__mngJobs89&&window.__mngJobs89.quiz&&window.__mngJobs89.quiz.htmlOf){
+          const j=window.__mngJobs89.quiz; j.container.innerHTML=j.items.map(function(it,i){return j.htmlOf(it,i);}).join(''); window.__mngJobs89.quiz=null;
+        }
+      }catch(e){}
+      if(c.id==='panel-out-timeline'&&window.__flushTlRender89)window.__flushTlRender89();
+      if(c.id==='panel-out-quiz'&&window.__flushQuizRender89)window.__flushQuizRender89();
+      if(!el)return;
       const cs=getComputedStyle(el);
       const scrolling=el.scrollHeight>el.clientHeight+25 && /auto|scroll/.test(cs.overflowY);
-      // A fixed-height or fullscreen list scrolls inside itself; otherwise move the page to the list boundary.
-      if(scrolling){el.scrollTop=toEnd?el.scrollHeight:0;return;}
+      if(scrolling){el.scrollTop=el.scrollHeight;return;}
       const box=el.getBoundingClientRect();
-      const top=window.scrollY + box.top;
       const bottom=window.scrollY + box.bottom;
-      const pos=toEnd?Math.max(0,bottom-window.innerHeight+18):Math.max(0,top-12);
+      const pos=Math.max(0,bottom-window.innerHeight+18);
       window.scrollTo({top:pos,behavior:'instant'});
     }
-    dock.querySelector('#list-jump-top').addEventListener('click',()=>nav(false));
-    dock.querySelector('#list-jump-bottom').addEventListener('click',()=>nav(true));
+    dock.querySelector('#list-jump-top').addEventListener('click',function(e){ if(e) e.stopPropagation(); nav(false); });
+    dock.querySelector('#list-jump-bottom').addEventListener('click',function(e){ if(e) e.stopPropagation(); nav(true); });
     function refresh(){dock.hidden=!current();}
     document.addEventListener('click',()=>setTimeout(refresh,80));
     document.addEventListener('visibilitychange',refresh);
+    try{
+      document.querySelectorAll('.c-panel').forEach(function(p){
+        new MutationObserver(function(){ refresh(); }).observe(p,{attributes:true,attributeFilter:['class']});
+      });
+    }catch(e){}
     refresh();
-    // Automatically open the BUILT-IN content fullscreen on first load only.
-    // Browser/system bars cannot be forcibly hidden at startup without user activation.
-    // Do not auto-open content fullscreen: Android file viewers may fail to paint cards.
-    // The existing Fullscreen button remains available after user interaction.
     setTimeout(refresh,150);
+    window.__instantNav89={nav:nav,refresh:refresh,current:current};
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
@@ -17845,12 +18416,20 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
   (function () {
     'use strict';
     var BANNER_KEY = 'khist_pwa_banner_dismissed_88_v1';
+    var INSTALLED_KEY89 = 'khist_pwa_installed_89_v1';
     var st = { deferred: null, installed: false, standalone: false, bannerDismissed: false };
     function $(id) { return document.getElementById(id); }
+    function readInstalled89() { try { return localStorage.getItem(INSTALLED_KEY89) === '1'; } catch (e) { return false; } }
+    function writeInstalled89() { try { localStorage.setItem(INSTALLED_KEY89, '1'); } catch (e) {} }
     function isStandalone() {
       try {
-        if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
+        if (window.matchMedia) {
+          var modes = ['(display-mode: standalone)', '(display-mode: fullscreen)', '(display-mode: minimal-ui)', '(display-mode: window-controls-overlay)'];
+          for (var i = 0; i < modes.length; i++) { try { if (window.matchMedia(modes[i]).matches) return true; } catch (e0) {} }
+        }
         if (window.navigator.standalone === true) return true;
+        if (document.referrer && document.referrer.indexOf('android-app://') === 0) return true;
+        if (readInstalled89()) return true;
       } catch (e) {}
       return false;
     }
@@ -17928,7 +18507,7 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
           ev.prompt();
           if (ev.userChoice && typeof ev.userChoice.then === 'function') {
             ev.userChoice.then(function (choice) {
-              if (choice && choice.outcome === 'accepted') { st.installed = true; st.bannerDismissed = true; try { localStorage.setItem(BANNER_KEY, '1'); } catch (e) {} }
+              if (choice && choice.outcome === 'accepted') { st.installed = true; st.bannerDismissed = true; try { localStorage.setItem(BANNER_KEY, '1'); } catch (e) {} writeInstalled89(); }
               updateUI();
             }).catch(function () { updateUI(); });
           }
@@ -17940,6 +18519,7 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
     }
     function init() {
       st.bannerDismissed = readDismissed();
+      if (readInstalled89()) st.installed = true;
       st.standalone = isStandalone();
       updateUI();
       var btn = $('btn-pwa-install'); if (btn) btn.addEventListener('click', triggerInstall);
@@ -17959,6 +18539,7 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
     window.addEventListener('appinstalled', function () {
       st.installed = true; st.deferred = null; st.bannerDismissed = true;
       try { localStorage.setItem(BANNER_KEY, '1'); } catch (e) {}
+      writeInstalled89();
       updateUI();
     });
     try {
@@ -17980,14 +18561,43 @@ body.dark-mode #img-license-note-86 { background:#1f2937; border-color:#374151; 
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 
-    /* 서비스워커: 첫 화면 켜기(오프라인) + 사진 249장은 뒤에서 나눠 저장 */
+    /* [089] 서비스워커: 첫 화면(핵심 파일)만 먼저 저장하고, 사진 249장은
+       로드 5초 뒤 화면이 한가할 때만 천천히 저장합니다(탭 조작·스크롤 중에는 멈춤). */
     if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+      var khistLastTouch89 = 0, khistTouchSent89 = 0;
+      var khistMarkTouch89 = function () {
+        khistLastTouch89 = Date.now();
+        if (Date.now() - khistTouchSent89 < 1000) return;
+        khistTouchSent89 = Date.now();
+        try {
+          var c = navigator.serviceWorker.controller;
+          if (c) c.postMessage({ type: 'USER_ACTIVE' });
+        } catch (e) {}
+      };
+      ['pointerdown', 'touchstart', 'keydown', 'wheel'].forEach(function (ev) {
+        try { window.addEventListener(ev, khistMarkTouch89, { passive: true, capture: true }); } catch (e) {}
+      });
+      var khistIdle89 = function (fn) {
+        if (typeof window.requestIdleCallback === 'function') {
+          try { window.requestIdleCallback(fn, { timeout: 6000 }); return; } catch (e) {}
+        }
+        setTimeout(fn, 1500);
+      };
+      var khistStartPrecache89 = function (sw) {
+        if (!sw) return;
+        if (Date.now() - khistLastTouch89 < 2500) { setTimeout(function () { khistStartPrecache89(sw); }, 2500); return; }
+        var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        if (conn && conn.saveData) return;
+        try { sw.postMessage({ type: 'PRECACHE_IMAGES' }); } catch (e) {}
+      };
       window.addEventListener('load', function () {
         navigator.serviceWorker.register('./sw.js').then(function () {
           return navigator.serviceWorker.ready;
         }).then(function (reg) {
           var sw = reg.active || navigator.serviceWorker.controller;
-          if (sw) setTimeout(function () { try { sw.postMessage({ type: 'PRECACHE_IMAGES' }); } catch (e) {} }, 1200);
+          setTimeout(function () {
+            khistIdle89(function () { khistStartPrecache89(reg.active || navigator.serviceWorker.controller || sw); });
+          }, 5000);
         }).catch(function () {});
       });
     }
