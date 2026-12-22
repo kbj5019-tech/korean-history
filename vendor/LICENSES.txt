@@ -1,8 +1,8 @@
 이 앱에 포함된 오픈소스 라이브러리
 
-- Tailwind CSS Play CDN v3.4.17 (vendor/tailwind.js) - MIT License
+- Tailwind CSS v3.4.17 (vendor/app-tw.css, 미리 구운 정적 CSS) - MIT License
   Copyright (c) Tailwind Labs, Inc.
-- Lucide v0.460.0 (vendor/lucide.js) - ISC License
+- Lucide v0.460.0 아이콘 5종 (index.html 안에 SVG 로 직접 포함) - ISC License
   Copyright (c) Lucide Contributors
 
 글꼴은 인터넷 폰트 대신 기기 기본 글꼴(Noto Sans 계열)을 사용합니다.

@@ -1,14 +1,15 @@
-/* 한국사 자료 탐색기 088 — 서비스워커(오프라인 지원)
-   · 핵심 파일(index.html·manifest·vendor·icons)을 먼저 저장하고 바로 활성화합니다.
-   · 사진 249장(images/*.webp)은 첫 화면을 막지 않도록 '뒤에서' 나눠 저장하고,
-     화면에서 요청되는 사진도 받는 즉시 저장해 두어 다음부터는 오프라인에서도 보입니다.
+/* 한국사 자료 탐색기 089 — 서비스워커(오프라인 지원)
+   · 핵심 파일(index.html·manifest·정적 CSS·아이콘)을 먼저 저장하고 바로 활성화합니다.
+   · 앱을 열 때(창 이동)는 저장해 둔 index.html 을 즉시 보여 주고, 새 화면은 뒤에서 조용히 갱신합니다.
+   · 사진 249장(images/*.webp)은 화면이 한가할 때(로드 5초 뒤 유휴)에만, 한 번에 3장씩 천천히 저장합니다.
+     사용자가 화면을 만지거나 스크롤하는 동안에는 멈췄다가 조용해지면 이어서 받습니다.
+   · 화면에서 요청되는 사진도 받는 즉시 저장해 두어 다음부터는 오프라인에서도 보입니다.
    · 다른 사이트(네이버·백과사전 링크 등) 요청은 저장하지 않습니다. */
-const VERSION = 'khist-pwa-088-v1';
+const VERSION = 'khist-pwa-089-v1';
 const CORE = [
   './index.html',
   './manifest.json',
-  './vendor/tailwind.js',
-  './vendor/lucide.js',
+  './vendor/app-tw.css',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
@@ -266,7 +267,9 @@ const IMAGES = [
   './images/img_249.webp'
 ];
 
-const imgState = { started: false, done: false, cached: 0, failed: 0, running: null };
+const imgState = { started: false, done: false, cached: 0, failed: 0, running: null, pauseUntil: 0 };
+
+function markUserActive() { imgState.pauseUntil = Date.now() + 1800; }
 
 async function putResponse(cache, url, res) {
   try { if (res) await cache.put(url, res.clone()); return true; } catch (e) { return false; }
@@ -289,18 +292,29 @@ async function precacheImages() {
   imgState.running = (async () => {
     let cache;
     try { cache = await caches.open(VERSION); } catch (e) { return; }
-    for (let i = 0; i < IMAGES.length; i++) {
-      const url = IMAGES[i];
-      try {
-        const hit = await cache.match(url);
-        if (!hit) {
-          const res = await fetch(url, { cache: 'force-cache' });
-          if (res && res.ok) await cache.put(url, res.clone()); else imgState.failed++;
+    // [089] 한 번에 3장씩만, 사용자가 화면을 만지는 동안은 쉬었다가 조용해지면 이어서 저장합니다.
+    async function worker89(list) {
+      for (let i = 0; i < list.length; i++) {
+        let guard = 0;
+        while (Date.now() < imgState.pauseUntil && guard < 60) {
+          await new Promise((r) => setTimeout(r, 250));
+          guard++;
         }
-        imgState.cached++;
-      } catch (e) { imgState.failed++; }
-      if (i % 25 === 24) { try { await new Promise((r) => setTimeout(r, 0)); } catch (e) {} }
+        const url = list[i];
+        try {
+          const hit = await cache.match(url);
+          if (!hit) {
+            const res = await fetch(url, { cache: 'force-cache' });
+            if (res && res.ok) await cache.put(url, res.clone()); else imgState.failed++;
+          }
+          imgState.cached++;
+        } catch (e) { imgState.failed++; }
+        if (i % 8 === 7) { try { await new Promise((r) => setTimeout(r, 60)); } catch (e) {} }
+      }
     }
+    const groups = [[], [], []];
+    for (let i = 0; i < IMAGES.length; i++) groups[i % 3].push(IMAGES[i]);
+    try { await Promise.all(groups.map((g) => worker89(g))); } catch (e) {}
     imgState.done = true;
   })();
   return imgState.running;
@@ -323,8 +337,7 @@ self.addEventListener('activate', (event) => {
       for (const k of keys) { if (k !== VERSION) { try { await caches.delete(k); } catch (e) {} } }
     } catch (e) {}
     try { await self.clients.claim(); } catch (e) {}
-    // 설치(활성화)는 여기서 끝났습니다. 사진 249장은 뒤에서 나눠 저장합니다.
-    precacheImages().catch(() => {});
+    // [089] 설치(활성화)는 여기서 끝. 사진은 화면이 한가할 때 페이지가 보내는 메시지로만 받습니다.
   })());
 });
 
@@ -336,21 +349,34 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;   // 다른 사이트 요청은 손대지 않습니다
 
   if (req.mode === 'navigate') {
-    event.respondWith((async () => {
+    /* [089] 앱을 새로 열 때(WebAPK 시작) 저장해 둔 화면을 '즉시' 보여 줍니다(타이거 스플래시가 바로 걷힘).
+       새로 받은 화면은 뒤에서 조용히 받아 두었다가 다음 실행부터 씁니다(stale-while-revalidate). */
+    const cacheP = caches.open(VERSION).catch(() => null);
+    const refreshP = (async () => {
       try {
         const res = await fetch(req);
         if (res && res.ok) {
-          try {
-            const c = await caches.open(VERSION);
-            await putResponse(c, './index.html', res);
-            await putResponse(c, './', res);
-          } catch (e) {}
+          const c = await cacheP;
+          if (c) { await putResponse(c, './index.html', res); await putResponse(c, './', res); }
+          return res;
         }
-        return res;
+        return null;
+      } catch (e) { return null; }
+    })();
+    try { event.waitUntil(refreshP.catch(() => {})); } catch (e) {}
+    event.respondWith((async () => {
+      try {
+        const c = await cacheP;
+        let hit = null;
+        if (c) { try { hit = (await c.match('./index.html')) || (await c.match('./')); } catch (e) {} }
+        if (hit) return hit;              // 저장본 있음 → 네트워크를 기다리지 않고 바로 첫 화면
+        const netRes = await refreshP;    // 첫 방문(저장본 없음) → 새로 받기
+        if (netRes) return netRes;
+        return new Response('오프라인 상태이며 저장된 화면이 없습니다. 인터넷을 켜고 한 번 열어 주세요.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
       } catch (e) {
         try {
-          const c = await caches.open(VERSION);
-          const hit = (await c.match('./index.html')) || (await c.match('./'));
+          const c = await cacheP;
+          const hit = c ? ((await c.match('./index.html')) || (await c.match('./'))) : null;
           if (hit) return hit;
         } catch (e2) {}
         return new Response('오프라인 상태이며 저장된 화면이 없습니다. 인터넷을 켜고 한 번 열어 주세요.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
@@ -384,10 +410,12 @@ self.addEventListener('message', (event) => {
   const data = event.data || {};
   if (data.type === 'PRECACHE_IMAGES') {
     event.waitUntil(precacheImages().catch(() => {}));
+  } else if (data.type === 'USER_ACTIVE') {
+    markUserActive();
   } else if (data.type === 'GET_STATUS' || data.type === 'PRECACHE_STATUS') {
     const payload = {
       version: VERSION, coreReady: true,
-      images: { total: IMAGES.length, cached: imgState.cached, failed: imgState.failed, done: imgState.done, started: imgState.started }
+      images: { total: IMAGES.length, cached: imgState.cached, failed: imgState.failed, done: imgState.done, started: imgState.started, pausedUntil: imgState.pauseUntil }
     };
     try {
       if (event.ports && event.ports[0]) event.ports[0].postMessage(payload);
