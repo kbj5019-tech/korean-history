@@ -3358,6 +3358,25 @@ html.khist-preview-mode .khist-pv-locked::after {
 html.khist-preview-mode #btn-pwa-install.khist-pv-locked::after { top: -4px; right: -3px; }
 html.khist-preview-mode #khist-manage-tabbar .khist-pv-locked { padding-top: 1px; padding-bottom: 1px; overflow: visible !important; }
 </style>
+<style id="khist-fullscreen-093">
+/* ══ [093] 상단 파란 [전체화면] 버튼 — html.is-app-fullscreen(상단 고정 전체화면) 상태 ══
+   · 1100px 이하(태블릿·폰)에서는 088~092 동안 body > header 가 position:relative!important 라
+     화면을 조금만 내려도 헤더 윗줄이 위로 잘려 나갔습니다(사용자 사진 2).
+   · is-app-fullscreen 인 동안에는 모든 화면 폭에서 헤더를 position:sticky · top:0 으로 고정합니다.
+     (스크롤해도 헤더가 통째로 화면 맨 위에 붙어 있고, 문서 흐름에서 빠지지 않아 내용이 밀리지 않음)
+   · 버튼 안의 아이콘(⛶ / ✕)은 ::before 로 붙입니다 → 버튼 글자는 정확히 '전체화면' / '전체화면 해제'. */
+html.is-app-fullscreen body > header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 30 !important;
+  margin-top: 0 !important;
+}
+#btn-header-fullscreen > span::before { content: '⛶ '; }
+html.is-app-fullscreen #btn-header-fullscreen > span::before { content: '✕ '; }
+#btn-stats-fullscreen::before { content: '⛶ '; }
+html.is-app-fullscreen #btn-stats-fullscreen::before { content: '✕ '; }
+/* 헤더 고정 중에는 앵커로 이동한 줄이 헤더에 가리지 않게 여유만 둠(기존 값 유지) */
+</style>
 </head>
 <body class="min-h-screen flex flex-col antialiased">
 
@@ -3371,7 +3390,7 @@ html.khist-preview-mode #khist-manage-tabbar .khist-pv-locked { padding-top: 1px
           <div>
             <div class="flex items-center gap-1.5 flex-wrap">
               <h1 class="text-sm sm:text-base font-bold tracking-tight text-stone-900">한국사 학습 자료(검색/수정/삭제)</h1>
-              <span id="app-version-badge-88" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">✅ v092 · 2026-12-23 · 웹주소용 · 앱 설치(PWA)</span>
+              <span id="app-version-badge-88" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">✅ v093 · 2026-12-23 · 웹주소용 · 앱 설치(PWA)</span>
               <span id="app-last-modified-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200">(최종 수정된 날짜 : 26.12.23)</span>
               <span id="khist-preview-badge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-800 border border-sky-300" role="status">체험 전용 모드 (열람·풀이만 가능 · 수정·다운로드 비활성)</span>
             </div>
@@ -3392,7 +3411,7 @@ html.khist-preview-mode #khist-manage-tabbar .khist-pv-locked { padding-top: 1px
             <span>다크</span>
           </button>
           <button id="btn-header-fullscreen" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors" title="크롬 탭·주소창을 숨기고 전체화면으로 봅니다">
-            <span>⛶ 전체화면</span>
+            <span>전체화면</span>
           </button>
 
         </div>
@@ -3797,7 +3816,7 @@ html.khist-preview-mode #khist-manage-tabbar .khist-pv-locked { padding-top: 1px
         <span class="ctx-label">통계</span>
         <span id="ctx-stats-text">전체 문제 · 풀이 0 · 오답 0 · 오답률 –</span>
         <div class="ctx-actions">
-          <button type="button" class="ctx-clear" id="btn-stats-fullscreen" title="크롬 탭·주소창을 숨기고 전체화면으로 봅니다">⛶ 전체화면</button>
+          <button type="button" class="ctx-clear" id="btn-stats-fullscreen" title="크롬 탭·주소창을 숨기고 전체화면으로 봅니다">전체화면</button>
           <button type="button" class="ctx-clear" data-stats-clear="1">조건 초기화</button>
           <button type="button" class="manual-btn" data-manual-tab="stats" title="이 창 사용법 보기">? 사용법</button>
         </div>
@@ -16559,42 +16578,117 @@ html.khist-preview-mode #khist-manage-tabbar .khist-pv-locked { padding-top: 1px
   </script>
 
 
-  <script id="stats-fullscreen-s31">
+  <script id="khist-fullscreen-093">
+  /* ══ [093] 상단 파란 [전체화면] 버튼 — 실제 브라우저 전체화면 + 화면 상단 고정 상태(is-app-fullscreen) ══
+     092까지의 문제:
+       ① 090 O/X 스크립트의 fullscreenchange 리스너가 "전체화면인데 oxOn 이 아니면 exitFullscreen()" 을 불러
+          상단 [전체화면] 버튼으로 들어간 전체화면을 곧바로 꺼 버렸습니다
+          → 버튼 이름이 '전체화면 해제'로 바뀌었다가 곧 '전체화면'으로 되돌아가고 창이 내려왔습니다.
+       ② 1100px 이하(태블릿·폰)에서 헤더가 position:relative 라서, 화면을 조금 내린 채 전체화면에 들어가면
+          헤더 윗줄이 화면 밖으로 잘려 나갔습니다.
+     이제:
+       · 버튼을 누르면 즉시 html.is-app-fullscreen 을 켜고(헤더 sticky top:0 고정) 이름을 '전체화면 해제'로 바꿉니다.
+       · 실제 브라우저 전체화면(documentElement.requestFullscreen)을 함께 시도하되,
+         거부·지연·미지원이어도 is-app-fullscreen 상태와 '전체화면 해제' 이름은 그대로 유지합니다.
+       · 다시 누르거나, 브라우저/Esc 로 실제 전체화면이 끝나면 is-app-fullscreen 을 끄고 '전체화면'으로 돌아옵니다.
+       · 버튼 안에 보이는 아이콘(⛶ / ✕)은 CSS ::before 로 붙여, 버튼 글자는 정확히 '전체화면' / '전체화면 해제' 입니다. */
   (function () {
     'use strict';
-    var btns = [document.getElementById('btn-stats-fullscreen'), document.getElementById('btn-header-fullscreen')].filter(Boolean);
+    var root = document.documentElement;
+    var CLS = 'is-app-fullscreen';
+    var btns = [document.getElementById('btn-header-fullscreen'), document.getElementById('btn-stats-fullscreen')].filter(Boolean);
     if (!btns.length) return;
-    function getFsEl() {
-      return document.fullscreenElement || document.webkitFullscreenElement || null;
+    var appOn = false;      /* 화면 상단 고정 전체화면 상태 (html.is-app-fullscreen) */
+    var exitByUs = false;   /* 우리가 exitFullscreen() 을 불러 끝낸 것인지 */
+    var exitTimer = 0;
+
+    function fsEl() {
+      return document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement || null;
     }
-    function syncFsBtn() {
-      var label = getFsEl() ? '✕ 전체화면 해제' : '⛶ 전체화면';
+    function oxOnNow() {
+      try { return !!(window.__oxState && window.__oxState().oxOn); } catch (e) { return false; }
+    }
+    function labelFor(on) { return on ? '전체화면 해제' : '전체화면'; }
+
+    function apply() {
+      root.classList.toggle(CLS, appOn);
+      if (document.body) document.body.classList.toggle(CLS, appOn);
+      var label = labelFor(appOn);
       btns.forEach(function (b) {
         var sp = b.querySelector('span');
-        if (sp) sp.textContent = label;
-        else b.textContent = label;
+        var target = sp || b;
+        if (target.textContent !== label) target.textContent = label;
+        b.setAttribute('aria-pressed', appOn ? 'true' : 'false');
+        b.title = appOn
+          ? '전체화면을 끝내고 일반 화면으로 돌아갑니다'
+          : '크롬 탭·주소창을 숨기고 전체화면으로 봅니다';
       });
     }
-    function toggleFs(e) {
-      e.preventDefault();
-      e.stopPropagation();
+
+    function requestNative() {
       try {
-        if (getFsEl()) {
-          if (document.exitFullscreen) document.exitFullscreen();
-          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        if (fsEl()) return;
+        var el = root;
+        var p = null;
+        if (typeof el.requestFullscreen === 'function') p = el.requestFullscreen();
+        else if (typeof el.webkitRequestFullscreen === 'function') p = el.webkitRequestFullscreen();
+        else return;
+        if (p && typeof p.catch === 'function') p.catch(function () { /* 거부되어도 is-app-fullscreen 상태는 유지 */ });
+      } catch (e) { /* 미지원·거부: is-app-fullscreen 상태 유지 */ }
+    }
+
+    function exitNative() {
+      try {
+        if (!fsEl()) return;
+        exitByUs = true;
+        var p = null;
+        if (typeof document.exitFullscreen === 'function') p = document.exitFullscreen();
+        else if (typeof document.webkitExitFullscreen === 'function') p = document.webkitExitFullscreen();
+        if (p && typeof p.then === 'function') {
+          p.then(function () { exitByUs = false; }, function () { exitByUs = false; });
         } else {
-          var el = document.documentElement;
-          if (el.requestFullscreen) el.requestFullscreen();
-          else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+          exitByUs = false;
         }
-      } catch (err) {
-        if (window.showToast) window.showToast('이 브라우저에서는 전체화면 전환을 지원하지 않습니다.');
+        clearTimeout(exitTimer);
+        exitTimer = setTimeout(function () { exitByUs = false; }, 800);
+      } catch (e) { exitByUs = false; }
+    }
+
+    function toggle(e) {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+      if (appOn) {
+        appOn = false;
+        apply();
+        exitNative();
+      } else {
+        appOn = true;
+        apply();
+        requestNative();
       }
     }
-    btns.forEach(function (b) { b.addEventListener('click', toggleFs); });
-    document.addEventListener('fullscreenchange', syncFsBtn);
-    document.addEventListener('webkitfullscreenchange', syncFsBtn);
-    syncFsBtn();
+
+    function onFsChange() {
+      if (fsEl()) {
+        /* 브라우저 전체화면에 들어감. 상단 [전체화면] 버튼으로 들어간 것은 appOn=true 로 이미 처리됨.
+           O/X 퀴즈가 스스로 연 전체화면(oxOn)과, 버튼을 빠르게 두 번 눌러 취소된 요청만 여기서 정리합니다. */
+        if (!appOn && !oxOnNow()) exitNative();
+        return;
+      }
+      /* 브라우저 전체화면이 끝남 → Esc·브라우저 버튼으로 나온 경우도 '전체화면'으로 복귀 */
+      if (exitByUs) { exitByUs = false; if (!appOn) return; }
+      if (appOn) { appOn = false; apply(); }
+    }
+
+    btns.forEach(function (b) { b.addEventListener('click', toggle); });
+    document.addEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange);
+    apply();
+
+    window.__khistFs = {
+      isOn: function () { return appOn; },
+      isNative: function () { return !!fsEl(); },
+      label: function () { return labelFor(appOn); }
+    };
   })();
   </script>
 
@@ -19280,8 +19374,14 @@ html.khist-preview-mode #khist-manage-tabbar .khist-pv-locked { padding-top: 1px
     showStats(false);
     nextQuestion();
   }
-  /* ── [090] O/X 퀴즈 전체화면 고정 + 화면 최상단 이동 ── */
-  var oxOn=false, oxFsByUs=false;
+  /* ── [090] O/X 퀴즈 전체화면 고정 + 화면 최상단 이동 ──
+     [093] 상단 파란 [전체화면] 버튼(html.is-app-fullscreen)과 서로 충돌하지 않게 분리:
+       · O/X 가 스스로 연 브라우저 전체화면(oxFsByUs)만 O/X 를 나갈 때 해제합니다.
+       · fullscreenchange 에서 전체화면인데 oxOn 이 아니면 exitFullscreen() 하던 090 코드는
+         상단 [전체화면] 버튼으로 들어간 전체화면까지 곧바로 꺼 버리는 원인이어서 지웠습니다. */
+  var oxOn=false, oxFsByUs=false, oxExiting=false;
+  function oxFsEl(){ return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function oxAppFullscreenOn(){ return document.documentElement.classList.contains('is-app-fullscreen'); }
   function oxScrollTop(){
     try{
       window.scrollTo(0,0);
@@ -19297,21 +19397,23 @@ html.khist-preview-mode #khist-manage-tabbar .khist-pv-locked { padding-top: 1px
   function oxRequestFullscreen(){
     try{
       var el=document.documentElement;
-      if(el&&typeof el.requestFullscreen==='function'&&!document.fullscreenElement){
+      if(el&&typeof el.requestFullscreen==='function'&&!oxFsEl()){
+        oxFsByUs=true;   /* [093] 이 요청으로 들어간 전체화면만 O/X 를 나갈 때 해제합니다 */
         var p=el.requestFullscreen();
-        if(p&&typeof p.catch==='function') p.catch(function(){});
+        if(p&&typeof p.then==='function'){ p.then(function(){},function(){oxFsByUs=false;}); }
       }
-    }catch(e){}
+    }catch(e){ oxFsByUs=false; }
   }
   function oxExitFullscreen(){
     try{
-      if(document.fullscreenElement&&typeof document.exitFullscreen==='function'){
-        oxFsByUs=true;
+      if(oxFsEl()&&typeof document.exitFullscreen==='function'){
+        oxExiting=true;
         var p=document.exitFullscreen();
-        if(p&&typeof p.then==='function'){ p.then(function(){oxFsByUs=false;},function(){oxFsByUs=false;}); }
-        else oxFsByUs=false;
+        if(p&&typeof p.then==='function'){ p.then(function(){oxExiting=false;},function(){oxExiting=false;}); }
+        else oxExiting=false;
+        setTimeout(function(){oxExiting=false;},800);
       }
-    }catch(e){ oxFsByUs=false; }
+    }catch(e){ oxExiting=false; }
   }
   function showOx(on){
     on=!!on;
@@ -19330,22 +19432,26 @@ html.khist-preview-mode #khist-manage-tabbar .khist-pv-locked { padding-top: 1px
       oxScrollTop();                 /* [090] 화면을 최상단으로 */
       if(!cur) nextQuestion();
       else if(!answered&&!$('ox-panel').classList.contains('ox-stats-on')) startTimer();
-      oxRequestFullscreen();         /* [090] 사용자 클릭 안에서 전체화면 시도(거부·미지원은 조용히 무시) */
+      if(!oxFsEl()) oxRequestFullscreen();  /* [093] 이미 상단 [전체화면]으로 브라우저 전체화면이면 그대로 둡니다 */
       oxScrollTop();
     } else {
-      oxOn=false;
+      var leaveFs=oxFsByUs && !oxAppFullscreenOn();   /* [093] 상단 [전체화면] 상태(html.is-app-fullscreen)는 끄지 않음 */
+      oxOn=false; oxFsByUs=false;
       stopTimer(); showStats(false);
-      oxExitFullscreen();            /* [090] 전체화면이면 빠져나와 일반 화면으로 복귀 */
+      if(leaveFs) oxExitFullscreen();     /* [090] O/X 가 연 전체화면이면 빠져나와 일반 화면으로 복귀 */
       try{ if(window.__lastScrollY89) window.__lastScrollY89=0; }catch(e){}
       oxScrollTop();
     }
   }
-  document.addEventListener('fullscreenchange',function(){
+  function oxFsChange(){
     try{
-      if(document.fullscreenElement){ if(!oxOn) oxExitFullscreen(); }
-      else if(oxOn && !oxFsByUs){ showOx(false); }   /* Esc·브라우저 전체화면 종료 → 일반 화면 복귀 */
+      /* [093] 전체화면에 들어갔을 때 O/X 가 아니면 꺼 버리던 코드 삭제 → 상단 [전체화면] 버튼과 충돌하지 않음 */
+      if(oxFsEl()) return;
+      if(oxOn && !oxExiting){ showOx(false); }   /* Esc·브라우저 전체화면 종료 → 일반 화면 복귀 */
     }catch(e){}
-  });
+  }
+  document.addEventListener('fullscreenchange',oxFsChange);
+  document.addEventListener('webkitfullscreenchange',oxFsChange);
   document.addEventListener('keydown',function(e){
     if((e.key==='Escape'||e.key==='Esc')&&oxOn){
       var pgm=document.querySelector('#pwa-guide-modal.pwa-open');
