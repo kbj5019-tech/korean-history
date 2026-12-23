@@ -3259,27 +3259,35 @@ body.dark-mode .ox-stats-top button{background:#12202c;border-color:#2f4d66;colo
 body.dark-mode .ox-stat-name,body.dark-mode .ox-stats-sec,body.dark-mode .ox-stat-lack{color:#e3f1fc}
 body.dark-mode .ox-stats-top h3{color:#8cc8f5}
 body.dark-mode .ox-stat-empty{background:#12202c;border-color:#2f4d66;color:#a9c6dc}
+
+/* ══ [092] O·X 답 버튼 가로형(1fr 1fr) + 상단 하위 탭·드롭다운 테두리 온전히 보임 ══
+   · 091에서 .ox-btns 가 #ox-quiz-view(세로 flex) 안으로 들어가면서 margin:10px auto 때문에 폭이
+     내용만큼 줄어 O/X 버튼이 가운데 좁은 세로 알약처럼 쪼그라던 문제를 grid 1fr 1fr 로 고칩니다.
+   · #ox-panel 상단 패딩 14px + safe-area · gap 8px, .ox-subtabs 는 flex-shrink:0 · overflow:visible ·
+     height:auto · min-height:44px · padding:2px 0, #ox-quiz-view/#ox-stats-view 는 padding:8px 4px 14px 로
+     상단 탭과 첫 드롭다운의 위/좌/우 테두리가 스크롤 경계에서 잘리지 않게 합니다. */
+#ox-panel:not(.hidden){padding:calc(14px + env(safe-area-inset-top, 0px)) 12px calc(12px + env(safe-area-inset-bottom, 0px));gap:8px}
+#ox-panel:not(.hidden)>.ox-subtabs{flex:0 0 auto;flex-shrink:0;margin:0 auto;padding:2px 0;overflow:visible;height:auto;min-height:44px;box-sizing:border-box}
+#ox-panel .ox-subtab{min-height:44px;height:auto;display:flex;align-items:center;justify-content:center;box-sizing:border-box;white-space:nowrap}
+#ox-quiz-view,#ox-stats-view{padding:8px 4px 14px}
+#ox-panel .ox-btns, .ox-btns{display:grid !important;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:920px;align-self:stretch;flex:0 0 auto;flex-shrink:0;margin:10px 0;box-sizing:border-box}
+#ox-panel .ox-btn{width:100%;min-width:0;min-height:58px;height:auto;font-size:28px;font-weight:800;line-height:1;border-radius:14px;display:flex;align-items:center;justify-content:center;padding:8px 0;box-sizing:border-box;flex:none}
 </style>
 <style id="khist-preview-style-90">
 /* ══ [090] 체험 전용 모드(?mode=preview · ?readonly=1) — 첫선 방문자용: 검색·열람·풀이만.
+   [092] 관리 탭·앱 설치·수정/초기화/저장 버튼은 숨기지 않고 '보이지만 잠김(누르면 안내 토스트)'으로 표시합니다.
+   관리 화면(패널) 안쪽과 확인창·첫 방문 자동 설치 배너는 계속 숨깁니다.
    기본 주소(/)에서는 html 에 khist-preview-mode 클래스가 없으므로 아무 영향이 없습니다. ══ */
 #khist-preview-badge { display:none; align-items:center; }
 html.khist-preview-mode #khist-preview-badge { display:inline-flex !important; }
-html.khist-preview-mode #khist-manage-tabbar,
-html.khist-preview-mode [data-c-tab="mng-docs"],
-html.khist-preview-mode [data-c-tab="mng-timeline"],
-html.khist-preview-mode [data-c-tab="mng-quiz"],
+/* [092] 관리 패널 3개와 패널 내부 전용 버튼, 확인창, 첫 방문 자동 설치 배너·안내창은 계속 숨김 */
 html.khist-preview-mode #panel-mng-docs,
 html.khist-preview-mode #panel-mng-timeline,
 html.khist-preview-mode #panel-mng-quiz,
-html.khist-preview-mode button[onclick*="switchCTab('mng-"],
-html.khist-preview-mode #btn-viewer-jump-editor,
-html.khist-preview-mode .btn-jump-line,
 html.khist-preview-mode .btn-edit-tl,
 html.khist-preview-mode .btn-del-tl,
 html.khist-preview-mode .btn-edit-quiz,
 html.khist-preview-mode .btn-del-quiz,
-html.khist-preview-mode #btn-pwa-install,
 html.khist-preview-mode #pwa-install-banner,
 html.khist-preview-mode #pwa-guide-modal,
 html.khist-preview-mode #txt-export-modal,
@@ -3316,26 +3324,39 @@ html.khist-preview-mode #btn-fill-quiz-format-sample,
 html.khist-preview-mode #btn-parse-bulk-quiz,
 html.khist-preview-mode #btn-import-file-quiz,
 html.khist-preview-mode #btn-bulk-delete-custom-quiz,
-html.khist-preview-mode #btn-tl-export-filtered-txt,
-html.khist-preview-mode #btn-export-search-txt,
-html.khist-preview-mode #btn-copy-results,
-html.khist-preview-mode #btn-save-highlights,
-html.khist-preview-mode #btn-clear-highlights,
-html.khist-preview-mode #btn-clear-recent,
-html.khist-preview-mode #btn-reset-quiz-progress,
 html.khist-preview-mode #btn-confirm-reset,
 html.khist-preview-mode #btn-confirm-tl-clear,
 html.khist-preview-mode #btn-confirm-quiz-reset,
 html.khist-preview-mode #btn-confirm-bulk-delete-quiz,
-html.khist-preview-mode #btn-tl-detail-copy-txt,
-html.khist-preview-mode #btn-viewer-copy,
-html.khist-preview-mode #btn-viewer-print,
 html.khist-preview-mode #btn-txt-export-copy,
 html.khist-preview-mode #btn-txt-export-share,
-html.khist-preview-mode #btn-txt-export-save,
-html.khist-preview-mode #ox-stats-reset { display:none !important; }
+html.khist-preview-mode #btn-txt-export-save { display:none !important; }
 html.khist-preview-mode .khist-pv-hide { display:none !important; }
 html.khist-preview-mode body { --khist-pv: 1; }
+
+/* [092] 보이지만 잠긴 버튼 — 연한 회색/반투명(opacity .55) + not-allowed 커서 + 작은 자물쇠(🔒) */
+html.khist-preview-mode .khist-pv-locked {
+  opacity: .55 !important;
+  cursor: not-allowed !important;
+  filter: grayscale(.35) !important;
+  position: relative !important;
+}
+html.khist-preview-mode .khist-pv-locked:hover { filter: grayscale(.35) !important; }
+html.khist-preview-mode .khist-pv-locked:active { transform: none !important; filter: grayscale(.35) !important; }
+html.khist-preview-mode .khist-pv-locked::after {
+  content: '🔒';
+  position: absolute;
+  top: -5px;
+  right: -1px;
+  font-size: 10px;
+  line-height: 1;
+  opacity: 1;
+  pointer-events: none;
+  filter: none;
+  text-shadow: 0 0 3px rgba(255,255,255,.95);
+}
+html.khist-preview-mode #btn-pwa-install.khist-pv-locked::after { top: -4px; right: -3px; }
+html.khist-preview-mode #khist-manage-tabbar .khist-pv-locked { padding-top: 1px; padding-bottom: 1px; overflow: visible !important; }
 </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased">
@@ -3350,7 +3371,7 @@ html.khist-preview-mode body { --khist-pv: 1; }
           <div>
             <div class="flex items-center gap-1.5 flex-wrap">
               <h1 class="text-sm sm:text-base font-bold tracking-tight text-stone-900">한국사 학습 자료(검색/수정/삭제)</h1>
-              <span id="app-version-badge-88" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">✅ v091 · 2026-12-23 · 웹주소용 · 앱 설치(PWA)</span>
+              <span id="app-version-badge-88" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">✅ v092 · 2026-12-23 · 웹주소용 · 앱 설치(PWA)</span>
               <span id="app-last-modified-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200">(최종 수정된 날짜 : 26.12.23)</span>
               <span id="khist-preview-badge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-800 border border-sky-300" role="status">체험 전용 모드 (열람·풀이만 가능 · 수정·다운로드 비활성)</span>
             </div>
@@ -19363,6 +19384,58 @@ html.khist-preview-mode body { --khist-pv: 1; }
   if(!on) return;
   document.documentElement.classList.add('khist-preview-mode');
   try{ document.title='한국사 자료 탐색기 — 체험 전용 모드'; var h1=document.querySelector('header h1'); if(h1) h1.textContent='한국사 자료 탐색기 (체험 전용)'; }catch(e){}
+  var PV_MSG='🔒 체험 전용 모드에서는 열람·검색·풀이만 가능해요';
+  /* [092] 보이지만 눌러지지 않게 잠글 버튼들 — 화면에 보이는 관리 탭·앱 설치·수정·초기화·저장 버튼 */
+  var LOCK_SEL=[
+    '#khist-manage-tabbar [data-c-tab^="mng-"]',
+    '#btn-pwa-install',
+    'button[onclick*="switchCTab(\'mng-"]',
+    '#btn-viewer-jump-editor',
+    '.btn-jump-line',
+    '#btn-tl-export-filtered-txt',
+    '#btn-export-search-txt',
+    '#btn-copy-results',
+    '#btn-save-highlights',
+    '#btn-clear-highlights',
+    '#btn-clear-recent',
+    '#btn-reset-quiz-progress',
+    '#btn-tl-detail-copy-txt',
+    '#btn-viewer-copy',
+    '#btn-viewer-print',
+    '#ox-stats-reset'
+  ].join(', ');
+  /* [090] 숨겨 둔 관리 패널 내부 버튼까지 만에 하나 눌리면 똑같이 막습니다. */
+  var BLOCK_SEL=LOCK_SEL + ', #khist-manage-tabbar, [data-c-tab^="mng-"], .btn-edit-tl, .btn-del-tl, .btn-edit-quiz, .btn-del-quiz, #pwa-install-banner, #pwa-guide-modal, #txt-export-modal, #reset-modal, #tl-clear-modal, #quiz-reset-modal, #bulk-delete-quiz-modal, #btn-toggle-doc-bulk-panel, #btn-backup-all-docs-txt, #btn-apk-json-export, #btn-apk-json-import, #btn-clear-doc-files, #btn-import-doc-files, #btn-save-doc-paste, #btn-doc-find-replace, #btn-doc-clean-whitespace, #btn-quick-add, #btn-insert-img-at-cursor, #btn-save-editor, #btn-reset-default, #btn-export-tl-txt, #btn-clear-all-tl, #btn-tl-edit-reset-form, #btn-tl-edit-submit-item, #btn-fill-tl-sample, #btn-save-tl-paste, #btn-import-tl-file, #btn-modal-export-txt, #btn-restore-embedded-quiz73, #btn-clear-quiz-form, #btn-save-new-quiz, #btn-toggle-quiz-format-guide, #btn-fill-quiz-format-sample, #btn-parse-bulk-quiz, #btn-import-file-quiz, #btn-bulk-delete-custom-quiz, #btn-confirm-reset, #btn-confirm-tl-clear, #btn-confirm-quiz-reset, #btn-confirm-bulk-delete-quiz, #btn-txt-export-copy, #btn-txt-export-share, #btn-txt-export-save';
+  function markLocked(){
+    var els=document.querySelectorAll(LOCK_SEL);
+    for(var i=0;i<els.length;i++){
+      var el=els[i];
+      if(!el.classList.contains('khist-pv-locked')) el.classList.add('khist-pv-locked');
+      if(el.getAttribute('aria-disabled')!=='true') el.setAttribute('aria-disabled','true');
+      if(el.getAttribute('data-pv-tip')!=='1'){ el.setAttribute('data-pv-tip','1'); el.setAttribute('title', PV_MSG); }
+    }
+  }
+  markLocked();
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', markLocked);
+  window.addEventListener('load', markLocked);
+  try{
+    if(window.MutationObserver && document.body){
+      var pvMoPending=false;
+      var pvMo=new MutationObserver(function(){ if(pvMoPending) return; pvMoPending=true; setTimeout(function(){ pvMoPending=false; markLocked(); }, 60); });
+      pvMo.observe(document.body, {childList:true, subtree:true});
+    }
+  }catch(e){}
+  function pvToast(msg){
+    try{
+      var t=document.getElementById('toast'), tm=document.getElementById('toast-msg');
+      if(t && tm){
+        tm.textContent=msg;
+        t.classList.remove('hidden');
+        if(window.__pvToastTimer) clearTimeout(window.__pvToastTimer);
+        window.__pvToastTimer=setTimeout(function(){ t.classList.add('hidden'); }, 2600);
+      }
+    }catch(e){}
+  }
   function isMng(tab){ return typeof tab==='string' && tab.indexOf('mng-')===0; }
   function wrapSwitch(){
     if(typeof window.switchCTab==='function' && !window.switchCTab.__pv90){
@@ -19372,12 +19445,17 @@ html.khist-preview-mode body { --khist-pv: 1; }
     }
   }
   wrapSwitch();
-  document.addEventListener('click', function(e){
+  /* [092] window 캡처 단계에서 먼저 가로채 앱 자체의 document 캡처 리스너(공통 '✓ 버튼글자' 토스트)보다
+     앞서 차단합니다 — 차단 직후 띄운 토스트가 뒤늦게 덮어쓰이지 않습니다. */
+  window.addEventListener('click', function(e){
     var t=e.target;
     if(!t||!t.closest) return;
-    var bad=t.closest('#khist-manage-tabbar, [data-c-tab^=mng-], #btn-viewer-jump-editor, .btn-jump-line');
+    var bad=t.closest(BLOCK_SEL);
     if(!bad){ var ob=t.closest('button[onclick]'); if(ob){ var oc=ob.getAttribute('onclick')||''; if(oc.indexOf("switchCTab('mng-")>=0) bad=ob; } }
-    if(bad){ e.preventDefault(); e.stopImmediatePropagation(); try{ e.stopPropagation(); }catch(e0){} }
+    if(bad){
+      e.preventDefault(); e.stopImmediatePropagation(); try{ e.stopPropagation(); }catch(e0){}
+      pvToast(PV_MSG);
+    }
   }, true);
   function ensureReadTab(){
     wrapSwitch();
@@ -19388,7 +19466,7 @@ html.khist-preview-mode body { --khist-pv: 1; }
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', ensureReadTab);
   else ensureReadTab();
-  window.__preview90={on:true, readonly:true};
+  window.__preview90={on:true, readonly:true, locked:true, msg:PV_MSG, lockSel:LOCK_SEL, markLocked:markLocked};
 })();
 </script>
 </body></html>
