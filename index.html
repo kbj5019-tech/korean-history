@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="ko"><head>
   <meta charset="UTF-8">
+<script id="khist-preview-early-90">
+  /* [090] ?mode=preview 또는 ?readonly=1 이면 화면을 그리기 전에 체험 전용 모드를 표시합니다. */
+  (function(){try{var p=new URLSearchParams(location.search||'');var m=(p.get('mode')||'').toLowerCase();var r=(p.get('readonly')||'').toLowerCase();if(m==='preview'||r==='1'||r==='true'||r==='yes')document.documentElement.classList.add('khist-preview-mode');}catch(e){}})();
+</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>한국사 자료 탐색기</title>
   <meta name="theme-color" content="#d9eeff">
@@ -31,7 +35,6 @@
       }
       if (navigator.standalone === true) __stand89 = true;
       if (document.referrer && document.referrer.indexOf('android-app://') === 0) __stand89 = true;
-      if (localStorage.getItem('khist_pwa_installed_89_v1') === '1') __stand89 = true;
     } catch (e) {}
     if (__stand89) document.documentElement.classList.add('pwa-standalone');
   } catch (e) {}
@@ -3128,6 +3131,203 @@ body.kfl-banner-on #khist-footer-license { bottom: calc(84px + env(safe-area-ins
     body.dark-mode #pwa-guide-modal .pwa-guide-list { color: #c5d8e8; }
     body.dark-mode #pwa-guide-modal .pwa-guide-list b { color: #7cc4f5; }
   </style>
+<style id="ox-style-90">
+/* ══ [090] O/X 퀴즈 — 089의 연한 하늘·파랑(#d9eeff·#eaf6ff·#3b8ed6·#2b73b8)과 색감 통일.
+   O/X 정답·오답은 초록/빨강 의미색을 그대로 두고, 활성 탭·다음 문제·진행률 바·강조 글씨를 파랑으로 바꿉니다.
+   ⭕ O/X 퀴즈를 누르면 #ox-panel 이 화면 전체(inset:0 · 100dvh)에 고정되어 열립니다. ══ */
+.ox-subtabs{display:flex;gap:6px;margin:0 0 10px}
+.ox-subtab{flex:1;padding:12px;border-radius:14px;border:2px solid #c3e2fb;background:#fff;font-weight:800;font-size:16px;cursor:pointer;color:#2b73b8;transition:background-color .15s ease,color .15s ease,box-shadow .15s ease}
+.ox-subtab:hover{background:#eaf6ff}
+.ox-subtab.on{background:linear-gradient(135deg,#3b8ed6 0%,#2b73b8 100%);color:#fff;border-color:#2b73b8;box-shadow:0 6px 16px rgba(43,115,184,.28)}
+#ox-panel{background:#fff;border:1px solid #d3e6f6;border-radius:16px;padding:18px;box-shadow:0 1px 3px rgba(23,50,74,.08)}
+.ox-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.ox-score{font-weight:800;color:#2b73b8}
+.ox-stmt{white-space:pre-line;font-size:20px;line-height:1.55;font-weight:700;color:#17324a;background:#fff;border:1.5px solid #cfe8ff;border-radius:14px;padding:20px;min-height:96px;word-break:keep-all}
+.ox-era{font-size:12px;color:#4d7599;margin-bottom:6px;font-weight:700}
+.ox-btns{display:flex;gap:12px;margin:16px 0}
+.ox-btn{flex:1;font-size:44px;font-weight:900;padding:18px 0;border-radius:18px;border:3px solid;cursor:pointer;background:#fff;transition:transform .08s ease,box-shadow .15s ease}
+.ox-btn:active{transform:scale(.985)}
+.ox-btn-o{color:#15803d;border-color:#15803d;background:#f6fdf8}
+.ox-btn-o:hover{box-shadow:0 4px 12px rgba(21,128,61,.18)}
+.ox-btn-x{color:#dc2626;border-color:#dc2626;background:#fff8f8}
+.ox-btn-x:hover{box-shadow:0 4px 12px rgba(220,38,38,.18)}
+.ox-btn:disabled{opacity:.45;cursor:default}
+.ox-btn.picked-o{background:#dcfce7}
+.ox-btn.picked-x{background:#fee2e2}
+.ox-result{border-radius:12px;padding:14px;line-height:1.6;display:none}
+.ox-result.ok{display:block;background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d}
+.ox-result.no{display:block;background:#fef2f2;border:1px solid #fecaca;color:#7f1d1d}
+.ox-next{width:100%;padding:14px;border-radius:14px;background:linear-gradient(135deg,#3b8ed6 0%,#2b73b8 100%);color:#fff;font-weight:800;font-size:16px;border:0;cursor:pointer;margin-top:12px;display:none;box-shadow:0 6px 16px rgba(43,115,184,.28)}
+.ox-next:not(:disabled):hover{filter:brightness(1.05)}
+.ox-next:not(:disabled):active{transform:translateY(1px)}
+.ox-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ox-tools select,.ox-tools button{padding:8px 10px;border-radius:10px;border:1px solid #c3e2fb;background:#fff;color:#1f5a93;font-weight:700;cursor:pointer}
+.ox-tools select:hover,.ox-tools button:hover{background:#eaf6ff}
+
+body.dark-mode #ox-panel{background:#12202c;border-color:#2f4d66;color:#e3f1fc}
+body.dark-mode .ox-stmt{background:#0e1a24;border-color:#2f4d66;color:#e3f1fc}
+body.dark-mode .ox-subtab{background:#12202c;color:#9cc9ec;border-color:#2f4d66}
+body.dark-mode .ox-subtab:hover{background:#183243}
+body.dark-mode .ox-subtab.on{background:linear-gradient(135deg,#3b8ed6 0%,#2b73b8 100%);color:#fff;border-color:#3b8ed6}
+body.dark-mode .ox-tools select,body.dark-mode .ox-tools button{background:#12202c;color:#cfe8ff;border-color:#2f4d66}
+body.dark-mode .ox-tools select:hover,body.dark-mode .ox-tools button:hover{background:#183243}
+body.dark-mode .ox-score{color:#8cc8f5}
+body.dark-mode .ox-era{color:#8fb4d0}
+
+/* ── 전체화면 고정(⭕ O/X 퀴즈를 누르면 화면 전체를 덮고 최상단에서 시작) ── */
+body.ox-fixed-mode{overflow:hidden!important}
+#ox-panel:not(.hidden){position:fixed;inset:0;z-index:80;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;display:flex;flex-direction:column;overflow:hidden;border-radius:0;border:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box;background:#f4fbff;box-shadow:none}
+#ox-panel:not(.hidden)>*{flex-shrink:0;width:100%;max-width:920px;margin-left:auto;margin-right:auto}
+body.dark-mode #ox-panel:not(.hidden){background:#0b1620}
+#ox-panel .ox-subtabs{flex:0 0 auto;margin:0 auto 8px}
+#ox-panel .ox-subtab{padding:10px 6px;font-size:15px}
+#ox-panel .ox-head{flex:0 0 auto;display:block;margin-bottom:6px}
+#ox-panel .ox-tools{display:grid;grid-template-columns:1fr 1fr;width:100%}
+#ox-panel .ox-tools select{min-width:0;width:100%;font-size:13px;padding:8px 6px}
+#ox-panel .ox-tools button{flex:0 0 auto;white-space:nowrap;font-size:13px;padding:8px 8px}
+#ox-panel .ox-score{margin-top:6px;font-size:15px}
+#ox-panel .ox-timer{flex:0 0 auto;margin-bottom:6px}
+#ox-panel .ox-era{flex:0 0 auto;margin-bottom:4px}
+#ox-panel .ox-stmt{flex:0 1 auto;min-height:58px;max-height:22dvh;overflow-y:auto;font-size:clamp(17px,4.6vw,20px);line-height:1.45;padding:14px 16px}
+#ox-panel .ox-btns{flex:0 0 auto;margin:10px auto;gap:10px}
+#ox-panel .ox-btn{font-size:36px;padding:10px 0;border-radius:16px}
+#ox-panel .ox-result{flex:1 1 auto;min-height:52px;overflow-y:auto;display:block;background:#eaf6ff;border:1px solid #c3e2fb;padding:12px 14px;font-size:15px;color:#17324a}
+#ox-panel .ox-result.ok{background:#f0fdf4;border-color:#bbf7d0;color:#14532d}
+#ox-panel .ox-result.no{background:#fef2f2;border-color:#fecaca;color:#7f1d1d}
+#ox-panel .ox-result:empty::before{content:"O 또는 X를 눌러 답하세요. 해설이 여기에 나옵니다.";color:#5b7fa0;font-weight:700}
+#ox-panel .ox-next{flex:0 0 auto;display:block;position:sticky;bottom:0;margin:10px auto 0;padding:14px}
+#ox-panel .ox-next:disabled{opacity:.45;cursor:default}
+#ox-panel>p{flex:0 0 auto;margin:6px auto 0!important;color:#4d7599!important}
+body.dark-mode #ox-panel .ox-result{background:#12202c;border-color:#2f4d66;color:#e3f1fc}
+body.dark-mode #ox-panel .ox-result.ok{background:#0f2a1c;border-color:#1f6b45;color:#c9f2d8}
+body.dark-mode #ox-panel .ox-result.no{background:#2a1414;border-color:#7f2a2a;color:#fbd5d5}
+body.dark-mode #ox-panel .ox-result:empty::before{color:#7fa6c4}
+body.dark-mode #ox-panel>p{color:#8fb4d0!important}
+
+.ox-timer{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-weight:800;color:#2b73b8}
+.ox-timer-track{flex:1;height:10px;background:#d9eeff;border-radius:999px;overflow:hidden}
+.ox-timer-bar{height:100%;width:100%;background:linear-gradient(90deg,#5aa9e6 0%,#2b73b8 100%);border-radius:999px;transition:width .1s linear}
+.ox-timer.urgent{color:#dc2626}.ox-timer.urgent .ox-timer-bar{background:#dc2626}
+.ox-timer-num{min-width:52px;text-align:right;font-variant-numeric:tabular-nums}
+body.dark-mode .ox-timer-track{background:#243b50}
+@media (max-height:700px){#ox-panel>p{display:none}#ox-panel .ox-btn{font-size:30px;padding:6px 0}#ox-panel .ox-stmt{min-height:48px;padding:10px 14px}}
+@media (min-width:900px){
+  #ox-panel:not(.hidden){padding:18px 28px 18px}
+  #ox-panel .ox-tools{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #ox-panel .ox-stmt{font-size:22px;max-height:26dvh;padding:18px 22px}
+  #ox-panel .ox-btn{font-size:40px;padding:12px 0}
+  #ox-panel .ox-result{font-size:16px;padding:14px 18px}
+}
+
+/* OX 오답 통계 */
+#ox-stats{display:none;flex:1 1 auto;overflow-y:auto;padding:4px 2px 16px}
+#ox-panel.ox-stats-on #ox-stats{display:block}
+#ox-panel.ox-stats-on .ox-head,#ox-panel.ox-stats-on .ox-timer,#ox-panel.ox-stats-on .ox-era,#ox-panel.ox-stats-on .ox-stmt,#ox-panel.ox-stats-on .ox-btns,#ox-panel.ox-stats-on .ox-result,#ox-panel.ox-stats-on .ox-next,#ox-panel.ox-stats-on>p{display:none!important}
+.ox-stats-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 10px}
+.ox-stats-top h3{font-size:20px;font-weight:900;color:#2b73b8;margin:0}
+.ox-stats-top button{padding:8px 12px;border-radius:10px;border:1px solid #c3e2fb;background:#fff;color:#1f5a93;font-weight:800;cursor:pointer}
+.ox-stats-sec{font-size:17px;font-weight:900;margin:16px 0 4px;color:#292524}
+.ox-stats-sub{font-size:12px;color:#4d7599;margin:0 0 10px}
+.ox-stat-card{display:flex;gap:10px;align-items:stretch;background:#fff;border:1px solid #d3e6f6;border-radius:16px;padding:14px;margin:0 0 10px;box-shadow:0 1px 3px rgba(23,50,74,.06)}
+.ox-stat-rank{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:#dc2626;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:16px}
+.ox-stat-main{flex:1 1 auto;min-width:0}
+.ox-stat-name{font-weight:900;font-size:16px;color:#1c1917;word-break:keep-all}
+.ox-stat-count{font-size:13px;color:#4d7599;margin:2px 0 10px}
+.ox-stat-bar-row{display:flex;align-items:center;gap:8px}
+.ox-stat-bar-label{flex:0 0 auto;font-size:12px;font-weight:800;color:#4d7599}
+.ox-stat-track{flex:1;height:10px;background:#e7e5e4;border-radius:999px;overflow:hidden}
+.ox-stat-bar{height:100%;background:#dc2626;border-radius:999px}
+.ox-stat-pct{flex:0 0 auto;font-weight:900;font-size:14px;min-width:42px;text-align:right}
+.ox-stat-solve{flex:0 0 auto;align-self:center;padding:10px 12px;border-radius:12px;border:0;background:linear-gradient(135deg,#3b8ed6 0%,#2b73b8 100%);color:#fff;font-weight:900;cursor:pointer;white-space:nowrap}
+.ox-stat-empty{background:#eaf6ff;border:1px dashed #c3e2fb;border-radius:14px;padding:16px;color:#3f5871;font-weight:700;line-height:1.6}
+.ox-stat-lack{font-size:15px;font-weight:900;margin:18px 0 4px;color:#44403c}
+.ox-stat-lack-row{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #d3e6f6;padding:12px 14px}
+.ox-stat-lack-row:first-of-type{border-radius:14px 14px 0 0}
+.ox-stat-lack-row:last-of-type{border-radius:0 0 14px 14px}
+.ox-stat-lack-row+.ox-stat-lack-row{border-top:0}
+body.dark-mode .ox-stat-card,body.dark-mode .ox-stat-lack-row{background:#12202c;border-color:#2f4d66}
+body.dark-mode .ox-stats-top button{background:#12202c;border-color:#2f4d66;color:#cfe8ff}
+body.dark-mode .ox-stat-name,body.dark-mode .ox-stats-sec,body.dark-mode .ox-stat-lack{color:#e3f1fc}
+body.dark-mode .ox-stats-top h3{color:#8cc8f5}
+body.dark-mode .ox-stat-empty{background:#12202c;border-color:#2f4d66;color:#a9c6dc}
+</style>
+<style id="khist-preview-style-90">
+/* ══ [090] 체험 전용 모드(?mode=preview · ?readonly=1) — 첫선 방문자용: 검색·열람·풀이만.
+   기본 주소(/)에서는 html 에 khist-preview-mode 클래스가 없으므로 아무 영향이 없습니다. ══ */
+#khist-preview-badge { display:none; align-items:center; }
+html.khist-preview-mode #khist-preview-badge { display:inline-flex !important; }
+html.khist-preview-mode #khist-manage-tabbar,
+html.khist-preview-mode [data-c-tab="mng-docs"],
+html.khist-preview-mode [data-c-tab="mng-timeline"],
+html.khist-preview-mode [data-c-tab="mng-quiz"],
+html.khist-preview-mode #panel-mng-docs,
+html.khist-preview-mode #panel-mng-timeline,
+html.khist-preview-mode #panel-mng-quiz,
+html.khist-preview-mode button[onclick*="switchCTab('mng-"],
+html.khist-preview-mode #btn-viewer-jump-editor,
+html.khist-preview-mode .btn-jump-line,
+html.khist-preview-mode .btn-edit-tl,
+html.khist-preview-mode .btn-del-tl,
+html.khist-preview-mode .btn-edit-quiz,
+html.khist-preview-mode .btn-del-quiz,
+html.khist-preview-mode #btn-pwa-install,
+html.khist-preview-mode #pwa-install-banner,
+html.khist-preview-mode #pwa-guide-modal,
+html.khist-preview-mode #txt-export-modal,
+html.khist-preview-mode #reset-modal,
+html.khist-preview-mode #tl-clear-modal,
+html.khist-preview-mode #quiz-reset-modal,
+html.khist-preview-mode #bulk-delete-quiz-modal,
+html.khist-preview-mode #btn-toggle-doc-bulk-panel,
+html.khist-preview-mode #btn-backup-all-docs-txt,
+html.khist-preview-mode #btn-apk-json-export,
+html.khist-preview-mode #btn-apk-json-import,
+html.khist-preview-mode #btn-clear-doc-files,
+html.khist-preview-mode #btn-import-doc-files,
+html.khist-preview-mode #btn-save-doc-paste,
+html.khist-preview-mode #btn-doc-find-replace,
+html.khist-preview-mode #btn-doc-clean-whitespace,
+html.khist-preview-mode #btn-quick-add,
+html.khist-preview-mode #btn-insert-img-at-cursor,
+html.khist-preview-mode #btn-save-editor,
+html.khist-preview-mode #btn-reset-default,
+html.khist-preview-mode #btn-export-tl-txt,
+html.khist-preview-mode #btn-clear-all-tl,
+html.khist-preview-mode #btn-tl-edit-reset-form,
+html.khist-preview-mode #btn-tl-edit-submit-item,
+html.khist-preview-mode #btn-fill-tl-sample,
+html.khist-preview-mode #btn-save-tl-paste,
+html.khist-preview-mode #btn-import-tl-file,
+html.khist-preview-mode #btn-modal-export-txt,
+html.khist-preview-mode #btn-restore-embedded-quiz73,
+html.khist-preview-mode #btn-clear-quiz-form,
+html.khist-preview-mode #btn-save-new-quiz,
+html.khist-preview-mode #btn-toggle-quiz-format-guide,
+html.khist-preview-mode #btn-fill-quiz-format-sample,
+html.khist-preview-mode #btn-parse-bulk-quiz,
+html.khist-preview-mode #btn-import-file-quiz,
+html.khist-preview-mode #btn-bulk-delete-custom-quiz,
+html.khist-preview-mode #btn-tl-export-filtered-txt,
+html.khist-preview-mode #btn-export-search-txt,
+html.khist-preview-mode #btn-copy-results,
+html.khist-preview-mode #btn-save-highlights,
+html.khist-preview-mode #btn-clear-highlights,
+html.khist-preview-mode #btn-clear-recent,
+html.khist-preview-mode #btn-reset-quiz-progress,
+html.khist-preview-mode #btn-confirm-reset,
+html.khist-preview-mode #btn-confirm-tl-clear,
+html.khist-preview-mode #btn-confirm-quiz-reset,
+html.khist-preview-mode #btn-confirm-bulk-delete-quiz,
+html.khist-preview-mode #btn-tl-detail-copy-txt,
+html.khist-preview-mode #btn-viewer-copy,
+html.khist-preview-mode #btn-viewer-print,
+html.khist-preview-mode #btn-txt-export-copy,
+html.khist-preview-mode #btn-txt-export-share,
+html.khist-preview-mode #btn-txt-export-save,
+html.khist-preview-mode #ox-stats-reset { display:none !important; }
+html.khist-preview-mode .khist-pv-hide { display:none !important; }
+html.khist-preview-mode body { --khist-pv: 1; }
+</style>
 </head>
 <body class="min-h-screen flex flex-col antialiased">
 
@@ -3141,8 +3341,9 @@ body.kfl-banner-on #khist-footer-license { bottom: calc(84px + env(safe-area-ins
           <div>
             <div class="flex items-center gap-1.5 flex-wrap">
               <h1 class="text-sm sm:text-base font-bold tracking-tight text-stone-900">한국사 학습 자료(검색/수정/삭제)</h1>
-              <span id="app-version-badge-88" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">✅ v089 · 2026-12-22 · 웹주소용 · 앱 설치(PWA)</span>
-              <span id="app-last-modified-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200">(최종 수정된 날짜 : 26.12.22)</span>
+              <span id="app-version-badge-88" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">✅ v090 · 2026-12-23 · 웹주소용 · 앱 설치(PWA)</span>
+              <span id="app-last-modified-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200">(최종 수정된 날짜 : 26.12.23)</span>
+              <span id="khist-preview-badge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-800 border border-sky-300" role="status">체험 전용 모드 (열람·풀이만 가능 · 수정·다운로드 비활성)</span>
             </div>
           </div>
         </div>
@@ -3210,7 +3411,7 @@ body.kfl-banner-on #khist-footer-license { bottom: calc(84px + env(safe-area-ins
           </button>
         </div>
 
-        <div class="grid grid-cols-[auto_1fr_1fr_1fr] items-center bg-teal-50/90 border border-teal-200 p-1 rounded-xl gap-1.5">
+        <div id="khist-manage-tabbar" class="grid grid-cols-[auto_1fr_1fr_1fr] items-center bg-teal-50/90 border border-teal-200 p-1 rounded-xl gap-1.5">
           <span class="px-2 text-[11px] font-extrabold text-teal-950 select-none shrink-0">관리</span>
           <button type="button" data-c-tab="mng-docs" class="c-tab-btn w-full px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1">
             <span>⚙️ 본자료 관리</span>
@@ -3410,6 +3611,10 @@ body.kfl-banner-on #khist-footer-license { bottom: calc(84px + env(safe-area-ins
           <button type="button" class="manual-btn" data-manual-tab="quiz" title="이 창 사용법 보기">? 사용법</button>
         </div>
       </div>
+      <div class="ox-subtabs" role="tablist" aria-label="문제 하위탭">
+<button type="button" id="ox-tab-existing" class="ox-subtab on" role="tab" aria-selected="true">📝 기존 문제</button>
+<button type="button" id="ox-tab-ox" class="ox-subtab" role="tab" aria-selected="false">⭕ O/X 퀴즈</button>
+</div>
       <div id="quiz-section" class="bg-white border border-stone-200 shadow-sm flex flex-col overflow-hidden rounded-2xl">
         <div class="px-4 py-3 bg-gradient-to-r from-[#1b4332] to-[#2d6a4f] text-white flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2 flex-wrap">
@@ -3527,6 +3732,31 @@ body.kfl-banner-on #khist-footer-license { bottom: calc(84px + env(safe-area-ins
         <div id="quiz-container" class="p-4 space-y-4 bg-[#fcfbf8]"></div>
       </div>
     </section>
+
+    <div id="ox-panel" class="hidden">
+  <div class="ox-head">
+    <div class="ox-tools">
+      <select id="ox-type" aria-label="유형 선택"><option value="all">전체 유형</option><option value="정치·제도">정치·제도</option><option value="대외항쟁·독립운동">대외항쟁·독립운동</option><option value="경제·사회">경제·사회</option><option value="문화·학문·종교">문화·학문·종교</option><option value="지역사·유산">지역사·유산</option><option value="연도·사건">연도·사건</option></select>
+      <select id="ox-era" aria-label="시대 선택"><option value="all">전체 시대</option></select>
+      <select id="ox-time" aria-label="시간제한 선택"><option value="0">시간제한 없음</option><option value="5">5초</option><option value="10">10초</option><option value="15">15초</option></select>
+      <button type="button" id="ox-retry-wrong">틀린 문제 다시 풀기 (<span id="ox-wrong-n">0</span>)</button>
+      <button type="button" id="ox-reset">점수 초기화</button>
+      <button type="button" id="ox-stats-btn">📊 오답 통계</button>
+    </div>
+    <div class="ox-score" id="ox-score">점수 0/0 · 연속 정답 0</div>
+  </div>
+  <div class="ox-timer" id="ox-timer"><span>⏱</span><div class="ox-timer-track"><div class="ox-timer-bar" id="ox-timer-bar"></div></div><span class="ox-timer-num" id="ox-timer-num">제한 없음</span></div>
+  <div class="ox-era" id="ox-meta"></div>
+  <div class="ox-stmt" id="ox-stmt">O/X 퀴즈를 불러오는 중…</div>
+  <div class="ox-btns">
+    <button type="button" id="ox-btn-o" class="ox-btn ox-btn-o" aria-label="맞다 O">O</button>
+    <button type="button" id="ox-btn-x" class="ox-btn ox-btn-x" aria-label="틀리다 X">X</button>
+  </div>
+  <div class="ox-result" id="ox-result"></div>
+  <button type="button" id="ox-next" class="ox-next">다음 문제 →</button>
+  <p style="font-size:12px;color:#78716c;margin-top:10px">기존 문제의 정답·오답 선택지와 연표 자료로 만든 진술문입니다. 해설에서 원래 문제와 정답 근거를 확인하세요.</p>
+  <div id="ox-stats" aria-label="O/X 오답 통계"></div>
+</div>
 
     <section id="panel-out-stats" class="c-panel space-y-3 hidden">
       <div id="context-status-stats" class="context-status-bar mb-2">
@@ -18543,7 +18773,6 @@ body.kfl-banner-on #khist-footer-license { bottom: calc(84px + env(safe-area-ins
         }
         if (window.navigator.standalone === true) return true;
         if (document.referrer && document.referrer.indexOf('android-app://') === 0) return true;
-        if (readInstalled89()) return true;
       } catch (e) {}
       return false;
     }
@@ -18557,7 +18786,7 @@ body.kfl-banner-on #khist-footer-license { bottom: calc(84px + env(safe-area-ins
     function updateUI() {
       st.standalone = isStandalone();
       if (st.standalone) document.documentElement.classList.add('pwa-standalone');
-      var hide = st.standalone || st.installed;
+      var hide = st.standalone; /* [090] 실제 앱 화면(display-mode: standalone 등)일 때만 숨김 — 앱을 지운 뒤에도 설치 버튼이 다시 보입니다 */
       var btn = $('btn-pwa-install');
       if (btn) btn.style.display = hide ? 'none' : '';
       var banner = $('pwa-install-banner');
@@ -18633,7 +18862,6 @@ body.kfl-banner-on #khist-footer-license { bottom: calc(84px + env(safe-area-ins
     }
     function init() {
       st.bannerDismissed = readDismissed();
-      if (readInstalled89()) st.installed = true;
       st.standalone = isStandalone();
       updateUI();
       var btn = $('btn-pwa-install'); if (btn) btn.addEventListener('click', triggerInstall);
@@ -18717,4 +18945,431 @@ body.kfl-banner-on #khist-footer-license { bottom: calc(84px + env(safe-area-ins
     }
   })();
   </script>
+<script id="ox-quiz-script-90">
+(function(){
+  var items=null, pool=[], cur=null, answered=false;
+  var score=0,total=0,streak=0,wrong=[],retryQueue=null,seen={};
+  var timeLimit=0,timerId=null,deadline=0;
+  try{timeLimit=parseInt(localStorage.getItem('khist_ox_time_limit_v1')||'0',10)||0;if([0,5,10,15].indexOf(timeLimit)<0)timeLimit=0;}catch(e){}
+  var TYPES=['정치·제도','대외항쟁·독립운동','경제·사회','문화·학문·종교','지역사·유산','연도·사건'];
+  var NEG=/옳지 ?않|틀린|적절하지 ?않|아닌 것|않은 것|잘못된|거리가 먼|관련이 먼|관계가 먼|관련이 가장 적은|관계가 가장 적은|해당하지 ?않|해당되지 ?않|부합하지 ?않|관련이 없는|관계가 없는|볼 수 없는|들어있지 않은|없는 것은|없는 인물/;
+  var CIRC='①②③④⑤';
+  function $(id){return document.getElementById(id)}
+  function esc(t){return String(t||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+  function clean(t){return String(t||'').replace(/\s+/g,' ').trim()}
+  /* [090] 사진 토큰([[IMG:캡션|images/x.webp]])은 진술문에서 '[사진: 캡션]'으로 보여 줍니다. */
+  function oxClean(t){return clean(t).replace(/\[\[IMG:([^|\]]+)\|[^\]]*\]\]/g,'[사진: $1]')}
+  function normalizeEra(e){
+    e=clean(e||'기타');
+    if(e==='개항기'||e==='일제강점기'||e==='개항기 일제강점기'||e==='개항·일제') return '개항기·일제강점기';
+    if(e.indexOf('주제별 변천')===0) return '한국사 공통';
+    return e;
+  }
+  function buildItems(){
+    if(items) return items;
+    items=[];
+    var state={};
+    try{var el=document.getElementById('embedded-app-state'); if(el) state=JSON.parse(el.textContent)||{};}catch(e){}
+    // 1) 연도·사건 (연표)
+    var raw=state.defaultTimelineRaw||'';
+    if(!raw){try{raw=localStorage.getItem('khist_planC_tl_raw_v1')||''}catch(e){}}
+    var era='기타';
+    raw.split(/\n/).forEach(function(line){
+      line=line.trim(); if(!line) return;
+      var h=line.match(/^\[(.+)\]$/); if(h){era=h[1].trim();return;}
+      var m=line.match(/^((?:기원전\s*)?\d+년)\s*[–-]\s*(.+)$/); if(!m) return;
+      var parts=m[2].split(/\s*→\s*/);
+      var title=(parts[0]||'').trim(), detail=parts.slice(1).join(' → ').trim();
+      if(title.length<3) return;
+      items.push({kind:'year',type:'연도·사건',era:normalizeEra(era),year:m[1].replace(/\s+/g,''),title:title,detail:detail,key:'y|'+era+'|'+m[1]+'|'+title});
+    });
+    // 2) 전체 유형 (기존 문제 2,456건 중 진술문으로 만들 수 있는 것)
+    var quizzes=[].concat(state.baseQuizzes||[],state.gongmuwonQuizzes||[]);
+    quizzes.forEach(function(q){
+      if(!q||TYPES.indexOf(q.fieldCategory)<0) return;
+      var ch=q.choices||[];
+      if(ch.length<4||ch.length>5) return;
+      if(!q.stem||q.stem.length>420) return;
+      if(q.stem.indexOf('[[IMG:')>=0) return; /* [090] 사진이 문제 본문에 든 문제는 제외(첨부 2,745건과 같은 기준) */
+      if(/모두 고르|모두 골라|옳은 것만을|옳은 것을 모두|옳은 것으로만|옳은 설명으로만|묶은 것은|묶인 것은|순서대로|시기 ?순|시대 순|시간순|발생한 순|순으로 바르게|나열한 것은|배열한 것은/.test(q.stem.split('\n')[0])) return;
+      var ans=CIRC.indexOf(q.answer); if(ans<0||ans>=ch.length) return;
+      for(var i=0;i<ch.length;i++){
+        var c=clean(ch[i]);
+        if(c.length<4) return;
+        if(/^[ㄱ-ㅎ](\s*[－\-·,]\s*[ㄱ-ㅎ])+$/.test(c)) return;
+      }
+      items.push({kind:'quiz',type:q.fieldCategory,era:normalizeEra(q.era),q:q,ans:ans,neg:NEG.test(q.stem.split('\n')[0]),key:'q|'+q.id+'|'+q.fieldCategory});
+    });
+    // 유형별 개수 표시
+    var sel=$('ox-type');
+    if(sel){Array.prototype.forEach.call(sel.options,function(o){
+      var n=(o.value==='all')?items.length:items.filter(function(it){return it.type===o.value}).length;
+      o.textContent=o.textContent.replace(/\s*\(\d+\)$/,'')+' ('+n+')';
+    });}
+    window.__oxItemCount=items.length;
+    window.__oxTypeCounts={}; TYPES.concat(['all']).forEach(function(t){
+      window.__oxTypeCounts[t]=(t==='all')?items.length:items.filter(function(it){return it.type===t}).length;});
+    buildEraOptions();
+    return items;
+  }
+  function typeItems(){
+    var t=$('ox-type')?$('ox-type').value:'all';
+    return items.filter(function(it){return t==='all'||it.type===t});
+  }
+  function buildEraOptions(){
+    var sel=$('ox-era'); if(!sel) return;
+    var prev=sel.value||'all';
+    var list=typeItems(), eras=[];
+    list.forEach(function(it){if(eras.indexOf(it.era)<0)eras.push(it.era)});
+    sel.innerHTML='';
+    var o0=document.createElement('option');o0.value='all';o0.textContent='전체 시대 ('+list.length+')';sel.appendChild(o0);
+    eras.forEach(function(e){
+      var n=list.filter(function(it){return it.era===e}).length;
+      var o=document.createElement('option');o.value=e;o.textContent=e+' ('+n+')';sel.appendChild(o);
+    });
+    sel.value=(eras.indexOf(prev)>=0)?prev:'all';
+  }
+  function makeYearQuestion(it){
+    var truth=Math.random()<0.5, stmt, note='';
+    if(truth){ stmt=it.title+'은(는) '+it.year+'의 일이다.'; }
+    else{
+      var same=items.filter(function(x){return x.kind==='year'&&x.era===it.era&&x.year!==it.year});
+      var other=same.length?same[Math.floor(Math.random()*same.length)]:it;
+      if(Math.random()<0.5){ stmt=it.title+'은(는) '+other.year+'의 일이다.'; note='연도가 바뀌었습니다. 원래 연도는 '+it.year+'입니다.'; }
+      else{ stmt=other.title+'은(는) '+it.year+'의 일이다.'; note='사건명이 바뀌었습니다. '+it.year+'의 일은 「'+it.title+'」입니다.'; }
+    }
+    return {item:it,stmt:stmt,answer:truth,note:note,
+      explain:'원래 내용: <b>'+esc(it.year)+' – '+esc(it.title)+'</b>'+(it.detail?'<br>'+esc(it.detail):'')};
+  }
+  function makeQuizQuestion(it){
+    var q=it.q, truth=Math.random()<0.5;
+    // 선택지의 참/거짓: 긍정형 문제는 정답 선택지가 참, 부정형(옳지 않은 것) 문제는 정답 선택지가 거짓
+    var cand=[];
+    q.choices.forEach(function(c,i){
+      var choiceTruth=((i===it.ans)!==it.neg);
+      if(choiceTruth===truth) cand.push(i);
+    });
+    if(!cand.length) cand=[it.ans];
+    var pick=cand[Math.floor(Math.random()*cand.length)];
+    var choiceTruth2=((pick===it.ans)!==it.neg);
+    var ctx=oxClean(q.stem).replace(/^\[[^\]]*국가직[^\]]*\]\s*/,'').replace(/^\[[^\]]*지방직[^\]]*\]\s*/,'');
+    if(ctx.length>420) ctx=ctx.slice(0,420)+'…';
+    var stmt='【문제 맥락】 '+ctx+'\n【진술】 '+oxClean(q.choices[pick]);
+    var note=(pick===it.ans)
+      ? '이 진술은 원래 문제의 정답 선택지('+CIRC[pick]+')입니다.'+(it.neg?' 부정형 문제라 정답 선택지는 틀린 진술입니다.':'')
+      : '이 진술은 원래 문제의 오답 선택지('+CIRC[pick]+')입니다.'+(it.neg?' 부정형 문제라 오답 선택지는 맞는 진술입니다.':'');
+    var explain='원래 문제 정답: <b>'+CIRC[it.ans]+' '+esc(oxClean(q.choices[it.ans]))+'</b>'
+      +(q.explanation?'<br>해설: '+esc(oxClean(q.explanation)):'')
+      +'<br><span style="color:#78716c">원래 문제: '+esc(oxClean(q.stem).slice(0,420))+'</span>';
+    return {item:it,stmt:stmt,answer:choiceTruth2,note:note,explain:explain};
+  }
+  function makeQuestion(it){ return it.kind==='year'?makeYearQuestion(it):makeQuizQuestion(it); }
+  function refreshPool(){
+    var era=$('ox-era').value;
+    pool=typeItems().filter(function(it){return era==='all'||it.era===era});
+    seen={};
+  }
+  function updateScore(){
+    $('ox-score').textContent='점수 '+score+'/'+total+(total?' ('+Math.round(score/total*100)+'%)':'')+' · 연속 정답 '+streak;
+    $('ox-wrong-n').textContent=wrong.length;
+  }
+  function stopTimer(){if(timerId){clearInterval(timerId);timerId=null;}}
+  function renderTimer(remain){
+    var bar=$('ox-timer-bar'),num=$('ox-timer-num'),wrap=$('ox-timer'); if(!bar||!num||!wrap)return;
+    if(!timeLimit){bar.style.width='100%';num.textContent='제한 없음';wrap.classList.remove('urgent');return;}
+    var pct=Math.max(0,Math.min(100,remain/(timeLimit*1000)*100));
+    bar.style.width=pct+'%';
+    num.textContent=(Math.max(0,remain)/1000).toFixed(1)+'초';
+    wrap.classList.toggle('urgent',remain<=3000);
+  }
+  function startTimer(){
+    stopTimer();
+    if(!timeLimit||!cur||answered){renderTimer(timeLimit*1000);return;}
+    deadline=Date.now()+timeLimit*1000;
+    renderTimer(timeLimit*1000);
+    timerId=setInterval(function(){
+      var remain=deadline-Date.now();
+      renderTimer(remain);
+      if(remain<=0){stopTimer();answer(null,true);}
+    },100);
+  }
+  function nextQuestion(){
+    buildItems();
+    if(!pool.length) refreshPool();
+    if(!pool.length){ stopTimer(); $('ox-stmt').textContent='이 조건에 출제할 문제가 없습니다. 유형·시대를 바꿔 보세요.'; return; }
+    var it;
+    if(retryQueue&&retryQueue.length){ it=retryQueue.shift(); if(!retryQueue.length) retryQueue=null; }
+    else{
+      var cand=pool.filter(function(x){return !seen[x.key]});
+      if(!cand.length){seen={};cand=pool;}
+      it=cand[Math.floor(Math.random()*cand.length)];
+      seen[it.key]=1;
+    }
+    cur=makeQuestion(it); answered=false;
+    $('ox-meta').textContent=it.type+' · '+it.era+' · 이 조건 '+pool.length+'건 중 출제';
+    $('ox-stmt').textContent=cur.stmt;
+    $('ox-result').className='ox-result'; $('ox-result').innerHTML='';
+    try{$('ox-stmt').scrollTop=0; $('ox-result').scrollTop=0; $('ox-stats').scrollTop=0;}catch(e){}
+    $('ox-next').style.display='block'; $('ox-next').disabled=true;
+    ['ox-btn-o','ox-btn-x'].forEach(function(id){var b=$(id);b.disabled=false;b.classList.remove('picked-o','picked-x')});
+    updateScore(); startTimer();
+  }
+  function answer(pick,timedOut){
+    if(!cur||answered) return; answered=true; stopTimer(); total++;
+    var ok=(!timedOut&&pick===cur.answer);
+    if(ok){score++;streak++;}else{streak=0; if(wrong.indexOf(cur.item)<0)wrong.push(cur.item);}
+    recordStat(cur.item,ok);
+    if(pick!==null&&pick!==undefined){var btn=$(pick?'ox-btn-o':'ox-btn-x'); btn.classList.add(pick?'picked-o':'picked-x');}
+    $('ox-btn-o').disabled=true; $('ox-btn-x').disabled=true;
+    var r=$('ox-result'); r.className='ox-result '+(ok?'ok':'no');
+    r.innerHTML='<strong>'+(timedOut?'⏰ 시간 초과! 오답 처리됐습니다.':(ok?'⭕ 정답입니다!':'❌ 틀렸습니다.'))+' 정답은 '+(cur.answer?'O (맞다)':'X (틀리다)')+'입니다.</strong>'
+      +(cur.note?'<br>'+esc(cur.note):'')
+      +'<br>'+cur.explain;
+    $('ox-next').style.display='block'; $('ox-next').disabled=false;
+    updateScore();
+  }
+
+  /* ── O/X 오답 통계 (시기별·유형별 누적) ── */
+  var STATS_KEY='khist_ox_stats_v1';
+  function loadStats(){
+    try{var o=JSON.parse(localStorage.getItem(STATS_KEY)||'null');
+      if(o&&o.era&&o.type){
+        var merged={};
+        Object.keys(o.era).forEach(function(name){
+          var key=normalizeEra(name), v=o.era[name]||{};
+          if(!merged[key]) merged[key]={total:0,correct:0};
+          merged[key].total+=(v.total||0); merged[key].correct+=(v.correct||0);
+        });
+        o.era=merged;
+        return o;
+      }}catch(e){}
+    return {era:{},type:{}};
+  }
+  function saveStats(st){ try{localStorage.setItem(STATS_KEY,JSON.stringify(st));}catch(e){} }
+  function recordStat(it,ok){
+    var st=loadStats();
+    [['era',it.era||'기타'],['type',it.type||'기타']].forEach(function(pair){
+      var bucket=st[pair[0]], name=pair[1];
+      if(!bucket[name]) bucket[name]={total:0,correct:0};
+      bucket[name].total++; if(ok) bucket[name].correct++;
+    });
+    saveStats(st);
+  }
+  function statRows(bucket){
+    return Object.keys(bucket).map(function(name){
+      var v=bucket[name], wrongN=v.total-v.correct;
+      return {name:name,total:v.total,correct:v.correct,wrong:wrongN,
+        rate:v.total?Math.round(wrongN/v.total*100):0};
+    });
+  }
+  function statCard(row,rank,kind){
+    return '<div class="ox-stat-card">'
+      +'<div class="ox-stat-rank">'+rank+'</div>'
+      +'<div class="ox-stat-main"><div class="ox-stat-name">'+esc(row.name)+'</div>'
+      +'<div class="ox-stat-count">'+row.total+'문제 중 '+row.correct+'개 정답</div>'
+      +'<div class="ox-stat-bar-row"><span class="ox-stat-bar-label">오답률</span>'
+      +'<div class="ox-stat-track"><div class="ox-stat-bar" style="width:'+row.rate+'%"></div></div>'
+      +'<span class="ox-stat-pct">'+row.rate+'%</span></div></div>'
+      +'<button type="button" class="ox-stat-solve" data-ox-solve-kind="'+kind+'" data-ox-solve-name="'+esc(row.name)+'">문제풀기 ›</button>'
+      +'</div>';
+  }
+  function statSection(title,bucket,kind){
+    var rows=statRows(bucket);
+    var ranked=rows.filter(function(r){return r.total>=5})
+      .sort(function(a,b){return b.rate-a.rate||b.total-a.total||b.wrong-a.wrong});
+    var lack=rows.filter(function(r){return r.total<5})
+      .sort(function(a,b){return b.total-a.total||b.rate-a.rate});
+    var html='<div class="ox-stats-sec">'+title+'</div>'
+      +'<p class="ox-stats-sub">오답률이 높은 순으로 먼저 복습해요</p>';
+    if(!rows.length){
+      html+='<div class="ox-stat-empty">아직 푼 문제가 없습니다. O/X 문제를 풀면 여기에 통계가 쌓입니다.</div>';
+      return html;
+    }
+    if(ranked.length){
+      html+=ranked.map(function(r,i){return statCard(r,i+1,kind)}).join('');
+    }else{
+      html+='<div class="ox-stat-empty">아직 데이터가 부족해요. 한 시기·유형에서 5문제 이상 풀면 순위를 매겨요.</div>';
+    }
+    if(lack.length){
+      html+='<div class="ox-stat-lack">아직 데이터가 부족해요 <span style="font-size:12px;color:#78716c;font-weight:700">5문제 이상 풀면 순위를 매겨요</span></div>';
+      html+=lack.map(function(r){
+        return '<div class="ox-stat-lack-row"><div class="ox-stat-main">'
+          +'<div class="ox-stat-name">'+esc(r.name)+'</div>'
+          +'<div class="ox-stat-count" style="margin:2px 0 0">'+r.total+'문제 풀이 · '+r.correct+'개 정답 · 오답률 '+r.rate+'% · 5문제 이상부터 분석</div></div>'
+          +'<button type="button" class="ox-stat-solve" data-ox-solve-kind="'+kind+'" data-ox-solve-name="'+esc(r.name)+'">문제풀기 ›</button></div>';
+      }).join('');
+    }
+    return html;
+  }
+  function renderStats(){
+    var st=loadStats(), box=$('ox-stats'); if(!box) return;
+    box.innerHTML='<div class="ox-stats-top"><h3>📊 O/X 오답 통계</h3>'
+      +'<span><button type="button" id="ox-stats-reset">통계 초기화</button> '
+      +'<button type="button" id="ox-stats-back">← 문제로</button></span></div>'
+      +statSection('시기별 취약 순위',st.era,'era')
+      +statSection('유형별 취약 순위',st.type,'type');
+    $('ox-stats-back').addEventListener('click',function(){showStats(false)});
+    $('ox-stats-reset').addEventListener('click',function(){
+      if(!confirm('O/X 오답 통계를 모두 초기화할까요?')) return;
+      try{localStorage.removeItem(STATS_KEY);}catch(e){}
+      renderStats();
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-ox-solve-kind]'),function(btn){
+      btn.addEventListener('click',function(){
+        solveFromStats(btn.getAttribute('data-ox-solve-kind'),btn.getAttribute('data-ox-solve-name'));
+      });
+    });
+  }
+  function showStats(on){
+    var panel=$('ox-panel'); if(!panel) return;
+    panel.classList.toggle('ox-stats-on',!!on);
+    if(on){ stopTimer(); renderStats(); var b=$('ox-stats'); if(b) b.scrollTop=0; }
+    else if(cur&&!answered){ startTimer(); }
+  }
+  function solveFromStats(kind,name){
+    buildItems();
+    if(kind==='type'){
+      $('ox-type').value=(TYPES.indexOf(name)>=0)?name:'all';
+      buildEraOptions(); $('ox-era').value='all';
+    }else{
+      $('ox-type').value='all'; buildEraOptions();
+      var eraSel=$('ox-era'), found=false;
+      Array.prototype.forEach.call(eraSel.options,function(o){if(o.value===name)found=true});
+      eraSel.value=found?name:'all';
+    }
+    refreshPool(); retryQueue=null;
+    showStats(false);
+    nextQuestion();
+  }
+  /* ── [090] O/X 퀴즈 전체화면 고정 + 화면 최상단 이동 ── */
+  var oxOn=false, oxFsByUs=false;
+  function oxScrollTop(){
+    try{
+      window.scrollTo(0,0);
+      var se=document.scrollingElement||document.documentElement;
+      if(se) se.scrollTop=0;
+      if(document.documentElement) document.documentElement.scrollTop=0;
+      if(document.body) document.body.scrollTop=0;
+      var stEl=$('ox-stmt'), rsEl=$('ox-result'); if(stEl) stEl.scrollTop=0; if(rsEl) rsEl.scrollTop=0;
+    }catch(e){}
+  }
+  function oxRequestFullscreen(){
+    try{
+      var el=document.documentElement;
+      if(el&&typeof el.requestFullscreen==='function'&&!document.fullscreenElement){
+        var p=el.requestFullscreen();
+        if(p&&typeof p.catch==='function') p.catch(function(){});
+      }
+    }catch(e){}
+  }
+  function oxExitFullscreen(){
+    try{
+      if(document.fullscreenElement&&typeof document.exitFullscreen==='function'){
+        oxFsByUs=true;
+        var p=document.exitFullscreen();
+        if(p&&typeof p.then==='function'){ p.then(function(){oxFsByUs=false;},function(){oxFsByUs=false;}); }
+        else oxFsByUs=false;
+      }
+    }catch(e){ oxFsByUs=false; }
+  }
+  function showOx(on){
+    on=!!on;
+    $('quiz-section').classList.toggle('hidden',on);
+    $('ox-panel').classList.toggle('hidden',!on);
+    document.body.classList.toggle('ox-fixed-mode',on);
+    var tabs=document.querySelector('.ox-subtabs');
+    if(tabs){ if(on){ $('ox-panel').insertBefore(tabs,$('ox-panel').firstChild); }
+      else{ var qs=$('quiz-section'); qs.parentNode.insertBefore(tabs,qs); } }
+    $('ox-tab-existing').classList.toggle('on',!on);
+    $('ox-tab-ox').classList.toggle('on',on);
+    $('ox-tab-existing').setAttribute('aria-selected',String(!on));
+    $('ox-tab-ox').setAttribute('aria-selected',String(on));
+    if(on){
+      oxOn=true;
+      oxScrollTop();                 /* [090] 화면을 최상단으로 */
+      if(!cur) nextQuestion();
+      else if(!answered&&!$('ox-panel').classList.contains('ox-stats-on')) startTimer();
+      oxRequestFullscreen();         /* [090] 사용자 클릭 안에서 전체화면 시도(거부·미지원은 조용히 무시) */
+      oxScrollTop();
+    } else {
+      oxOn=false;
+      stopTimer(); showStats(false);
+      oxExitFullscreen();            /* [090] 전체화면이면 빠져나와 일반 화면으로 복귀 */
+      try{ if(window.__lastScrollY89) window.__lastScrollY89=0; }catch(e){}
+      oxScrollTop();
+    }
+  }
+  document.addEventListener('fullscreenchange',function(){
+    try{
+      if(document.fullscreenElement){ if(!oxOn) oxExitFullscreen(); }
+      else if(oxOn && !oxFsByUs){ showOx(false); }   /* Esc·브라우저 전체화면 종료 → 일반 화면 복귀 */
+    }catch(e){}
+  });
+  document.addEventListener('keydown',function(e){
+    if((e.key==='Escape'||e.key==='Esc')&&oxOn){
+      var pgm=document.querySelector('#pwa-guide-modal.pwa-open');
+      if(!pgm) showOx(false);   /* [090] Esc → 전체화면 종료 + 일반 화면 복귀 */
+    }
+  });
+  document.addEventListener('DOMContentLoaded',function(){
+    var timeSel=$('ox-time'); if(timeSel){timeSel.value=String(timeLimit); timeSel.addEventListener('change',function(){timeLimit=parseInt(timeSel.value,10)||0; try{localStorage.setItem('khist_ox_time_limit_v1',String(timeLimit));}catch(e){} if(cur&&!answered)startTimer(); else renderTimer(timeLimit*1000);});} renderTimer(timeLimit*1000);
+    $('ox-tab-existing').addEventListener('click',function(){showOx(false)});
+    $('ox-tab-ox').addEventListener('click',function(){showOx(true)});
+    $('ox-btn-o').addEventListener('click',function(){answer(true)});
+    $('ox-btn-x').addEventListener('click',function(){answer(false)});
+    $('ox-next').addEventListener('click',nextQuestion);
+    $('ox-type').addEventListener('change',function(){buildItems();buildEraOptions();refreshPool();retryQueue=null;nextQuestion()});
+    $('ox-era').addEventListener('change',function(){buildItems();refreshPool();retryQueue=null;nextQuestion()});
+    $('ox-retry-wrong').addEventListener('click',function(){
+      if(!wrong.length){alert('틀린 문제가 없습니다.');return;}
+      retryQueue=shuffle(wrong.slice()); wrong=[]; nextQuestion();
+    });
+    $('ox-stats-btn').addEventListener('click',function(){showStats(true)});
+    $('ox-reset').addEventListener('click',function(){score=0;total=0;streak=0;wrong=[];retryQueue=null;updateScore();nextQuestion()});
+  });
+  window.__oxStats=function(){return loadStats()}; window.__oxShowStats=showStats; window.__oxSolveFromStats=solveFromStats;
+  window.__oxNext=nextQuestion; window.__oxAnswer=answer; window.__oxShow=showOx;
+  window.__oxState=function(){return{count:items?items.length:0,pool:pool.length,type:$('ox-type')?$('ox-type').value:null,era:$('ox-era')?$('ox-era').value:null,counts:window.__oxTypeCounts||null,score:score,total:total,streak:streak,wrong:wrong.length,stmt:cur?cur.stmt:null,answer:cur?cur.answer:null,curType:cur?cur.item.type:null,timeLimit:timeLimit,timerActive:!!timerId,answered:answered,oxOn:oxOn,fixed:document.body.classList.contains('ox-fixed-mode'),scrollY:window.scrollY,fullscreen:!!document.fullscreenElement,panelPos:$('ox-panel')?getComputedStyle($('ox-panel')).position:null,panelShown:$('ox-panel')?!$('ox-panel').classList.contains('hidden'):false}};
+})();
+</script>
+<script id="khist-preview-script-90">
+(function(){
+  var on=false;
+  try{
+    var p=new URLSearchParams(location.search||'');
+    var m=(p.get('mode')||'').toLowerCase(), r=(p.get('readonly')||'').toLowerCase();
+    on=(m==='preview'||r==='1'||r==='true'||r==='yes');
+  }catch(e){}
+  if(!on) return;
+  document.documentElement.classList.add('khist-preview-mode');
+  try{ document.title='한국사 자료 탐색기 — 체험 전용 모드'; var h1=document.querySelector('header h1'); if(h1) h1.textContent='한국사 자료 탐색기 (체험 전용)'; }catch(e){}
+  function isMng(tab){ return typeof tab==='string' && tab.indexOf('mng-')===0; }
+  function wrapSwitch(){
+    if(typeof window.switchCTab==='function' && !window.switchCTab.__pv90){
+      var orig=window.switchCTab;
+      var wrapped=function(tabId){ if(isMng(tabId)) return; return orig.apply(this, arguments); };
+      wrapped.__pv90=true; window.switchCTab=wrapped;
+    }
+  }
+  wrapSwitch();
+  document.addEventListener('click', function(e){
+    var t=e.target;
+    if(!t||!t.closest) return;
+    var bad=t.closest('#khist-manage-tabbar, [data-c-tab^=mng-], #btn-viewer-jump-editor, .btn-jump-line');
+    if(!bad){ var ob=t.closest('button[onclick]'); if(ob){ var oc=ob.getAttribute('onclick')||''; if(oc.indexOf("switchCTab('mng-")>=0) bad=ob; } }
+    if(bad){ e.preventDefault(); e.stopImmediatePropagation(); try{ e.stopPropagation(); }catch(e0){} }
+  }, true);
+  function ensureReadTab(){
+    wrapSwitch();
+    var shown=document.querySelector('.c-panel:not(.hidden)');
+    if(shown && shown.id && shown.id.indexOf('panel-mng-')===0){
+      try{ if(typeof window.switchCTab==='function') window.switchCTab('out-docs'); }catch(e){}
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', ensureReadTab);
+  else ensureReadTab();
+  window.__preview90={on:true, readonly:true};
+})();
+</script>
 </body></html>
