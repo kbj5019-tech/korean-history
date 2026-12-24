@@ -3377,6 +3377,314 @@ html.is-app-fullscreen #btn-header-fullscreen > span::before { content: '✕ '; 
 html.is-app-fullscreen #btn-stats-fullscreen::before { content: '✕ '; }
 /* 헤더 고정 중에는 앵커로 이동한 줄이 헤더에 가리지 않게 여유만 둠(기존 값 유지) */
 </style>
+<style id="khist-a-layout-095">
+/* ══ [095] 상단 조건 정리 A안 — 초슬림 2줄 요약바 + 접이식 [⚙ 필터 ▾] 서랍 ══════════════
+   · 사용자가 승인한 A안(한국사_상단조건_정리_예시본.html)을 실제 094 앱에 적용했습니다.
+   · 기존 실제 컨트롤(ID·이벤트·저장값 그대로)을 요약바/서랍으로 옮겨 배치하고,
+     같은 설정을 두 곳에서 보여 줘야 하는 자리만 가벼운 프록시(같은 값 동기화)를 씁니다.
+   · 색감: 탐색기 090~094 하늘·파랑 (#f4fbff · #e6f3ff · #3b8ed6 · #2b73b8) + 다크 모드. */
+:root{
+  --a-sky-50:#f4fbff; --a-sky-100:#e6f3ff; --a-sky-150:#d8ecff; --a-sky-200:#c3e2fb;
+  --a-sky-400:#5aa9e6; --a-sky-500:#3b8ed6; --a-sky-600:#2b73b8; --a-sky-700:#1f5a93;
+  --a-ink:#17324a; --a-ink2:#3f5871; --a-muted:#6b87a1;
+  --a-line:#d3e6f6; --a-line2:#b9d7ee; --a-card:#ffffff; --a-soft:#f0f8ff;
+  --a-grp-bg:#f7fbff; --a-grp-line:#d6e8f7;
+}
+body.dark-mode{
+  --a-ink:#e6f1fa; --a-ink2:#a9c3d8; --a-muted:#88a3bb;
+  --a-line:#2f465c; --a-line2:#3d5872; --a-card:#1b2a3a; --a-soft:#20313f;
+  --a-grp-bg:#1e2f40; --a-grp-line:#31495f;
+}
+
+/* ── 1. 상황판(context-status-*)을 요약바+서랍을 담는 투명 틀으로 바꿈 ── */
+.context-status-bar.a095-ctx,
+body:not(.dark-mode) #panel-out-docs .context-status-bar.a095-ctx,
+body:not(.dark-mode) #panel-out-timeline .context-status-bar.a095-ctx,
+body:not(.dark-mode) #panel-out-quiz .context-status-bar.a095-ctx,
+body.dark-mode #context-status-docs.a095-ctx,
+body.dark-mode #context-status-tl.a095-ctx,
+body.dark-mode #context-status-quiz.a095-ctx{
+  display:flex !important; flex-direction:column !important; align-items:stretch !important;
+  gap:6px !important; row-gap:6px !important; column-gap:0 !important;
+  padding:0 !important; margin:0 !important; min-height:0 !important; height:auto;
+  border:0 !important; border-radius:0 !important; background:transparent !important;
+  box-shadow:none !important; color:var(--a-ink) !important;
+  font-size:12px; font-weight:600; overflow:visible;
+  width:auto !important; max-width:100% !important; min-width:0 !important; box-sizing:border-box;
+}
+
+/* ── 2. 요약바 카드(초슬림 2줄) ── */
+.a095-bar{
+  background:var(--a-card); border:1px solid #cfe4f6; border-radius:14px;
+  padding:7px 9px; display:flex; flex-direction:column; gap:6px; align-items:stretch;
+  box-shadow:0 1px 3px rgba(23,50,74,.06); min-width:0; max-width:100%; width:100%; box-sizing:border-box;
+}
+body.dark-mode .a095-bar{ border-color:var(--a-grp-line); box-shadow:0 1px 3px rgba(0,0,0,.35); }
+.a095-row{ display:flex; align-items:center; gap:6px; min-width:0; max-width:100%; box-sizing:border-box; }
+.a095-row > *{ flex:0 0 auto; }
+.a095-row > .a095-grow{ flex:1 1 auto; min-width:4px; }
+.a095-row1{ flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; }
+.a095-row1::-webkit-scrollbar{ display:none; }
+.a095-row2, .a095-row3{ flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; scrollbar-width:none;
+  padding-top:6px; border-top:1px dashed var(--a-grp-line); }
+.a095-row2::-webkit-scrollbar, .a095-row3::-webkit-scrollbar{ display:none; }
+.a095-row3[hidden]{ display:none !important; }
+.a095-grow{ flex:1 1 auto; min-width:4px; }
+.a095-chips{ display:inline-flex; align-items:center; gap:4px; flex-wrap:nowrap; min-width:0; max-width:100%;
+  overflow-x:auto; scrollbar-width:none; }
+.a095-chips::-webkit-scrollbar{ display:none; }
+.a095-meta{ font-size:11px; font-weight:700; color:var(--a-ink2); white-space:nowrap; }
+.a095-meta b{ color:var(--a-sky-700); font-weight:800; }
+body.dark-mode .a095-meta b{ color:#8cc8f5; }
+.a095-sep{ width:1px; height:18px; background:var(--a-line); flex:0 0 auto; }
+.a095-lbl{ font-size:11px; font-weight:800; color:var(--a-ink2); white-space:nowrap; }
+.a095-pm, .a095-unit{ font-size:11.5px; font-weight:800; color:var(--a-ink2); }
+.a095-none{ font-size:11px; color:var(--a-muted); font-weight:600; white-space:nowrap; }
+.a095-xchip{ height:26px; border-radius:999px; border:1px solid #a9d3f2; background:var(--a-sky-100); color:var(--a-sky-700);
+  font-size:10.5px; font-weight:800; padding:0 4px 0 9px; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; box-sizing:border-box; }
+.a095-xchip .a095-x{ border:0; background:#ffffffcc; color:var(--a-sky-700); width:18px; height:18px; border-radius:999px;
+  font-size:9.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; padding:0; cursor:pointer; line-height:1; }
+.a095-xchip .a095-x:hover{ background:var(--a-sky-600); color:#fff; }
+body.dark-mode .a095-xchip{ background:#22405a; border-color:#3d6484; color:#bfe0ff; }
+body.dark-mode .a095-xchip .a095-x{ background:#ffffff22; color:#dceeff; }
+
+/* ── 3. 버튼 ── */
+.a095-btn{ height:32px; border-radius:9px; border:1px solid var(--a-line2); background:var(--a-card); color:#24557f;
+  font-size:11.5px; font-weight:800; padding:0 10px; display:inline-flex; align-items:center; justify-content:center; gap:4px;
+  white-space:nowrap; line-height:1.15; cursor:pointer; box-sizing:border-box; text-decoration:none; }
+.a095-btn:hover, .a095-btn.a095-xs:hover{ background:#eef7ff; }
+.a095-btn.a095-xs{ height:28px; border-radius:8px; font-size:11px; padding:0 8px; }
+.a095-btn.a095-ghost{ background:transparent; border-color:var(--a-line); color:var(--a-ink2); }
+.a095-btn.a095-soft{ background:var(--a-sky-100); border-color:#a9d3f2; color:var(--a-sky-700); }
+.a095-btn.a095-warn{ background:#fff6dc; border-color:#f0d48a; color:#6a4b00; }
+.a095-btn.a095-on{ background:linear-gradient(135deg,#3b8ed6,#2b73b8); border-color:#2b73b8; color:#fff; }
+.a095-btn:disabled, .a095-btn[disabled]{ opacity:.5; cursor:default; }
+.a095-ctx .a095-btn.ctx-clear{ text-decoration:none !important; color:var(--a-ink2) !important; margin-left:0 !important; font-size:11.5px !important; color:var(--a-ink2) !important; background:transparent !important; border:1px solid var(--a-line) !important; }
+.a095-ctx .a095-btn.manual-btn{ background:transparent !important; border:1px solid var(--a-line) !important; color:var(--a-ink2) !important; padding:0 10px !important; }
+.a095-fbtn{ background:var(--a-sky-100); border-color:#a9d3f2; color:var(--a-sky-700); font-weight:800; }
+.a095-fbtn b{ color:var(--a-sky-600); font-weight:800; }
+.a095-fbtn b:empty{ display:none; }
+.a095-fbtn.is-open{ background:linear-gradient(135deg,#3b8ed6,#2b73b8); border-color:#2b73b8; color:#fff; box-shadow:0 2px 8px rgba(43,115,184,.28); }
+.a095-fbtn.is-open b{ color:#fff; }
+body.dark-mode .a095-btn{ background-color:#1e2f40 !important; border-color:#3d5872 !important; color:#cfe3f5 !important; }
+body.dark-mode .a095-btn.a095-ghost, body.dark-mode .a095-ctx .a095-btn.ctx-clear, body.dark-mode .a095-ctx .a095-btn.manual-btn{ background-color:transparent !important; color:#b9d3e7 !important; }
+body.dark-mode .a095-btn.a095-soft{ background-color:#24405a !important; border-color:#3d6484 !important; color:#bfe0ff !important; }
+body.dark-mode .a095-btn.a095-warn{ background-color:#3a3216 !important; border-color:#6d5a22 !important; color:#ffe9a8 !important; }
+body.dark-mode .a095-btn.a095-on, body.dark-mode .a095-fbtn.is-open{ background:linear-gradient(135deg,#3b8ed6,#2b73b8) !important; border-color:#2b73b8 !important; color:#fff !important; }
+body.dark-mode .a095-fbtn{ background-color:#22405a !important; border-color:#3d6484 !important; color:#bfe0ff !important; }
+body.dark-mode .a095-fbtn.is-open b{ color:#fff !important; }
+
+/* 실제 버튼에 a095-btn 을 붙인 것들 — 기존 Tailwind 색을 덮어씀 */
+.a095-drawer #btn-reveal-all-quiz{ color:#24557f; }
+.a095-drawer #btn-reveal-all-quiz.is-reveal-on{ background-color:#0f766e !important; border-color:#0f766e !important; color:#fff !important; }
+
+/* 북마크 복습 버튼(요약바) */
+#btn-toggle-quiz-bookmarks{ height:32px !important; padding:0 9px !important; border-radius:9px !important; border:1px solid #b9d7ee !important;
+  background:var(--a-card) !important; color:#24557f !important; font-size:11.5px !important; font-weight:800 !important;
+  display:inline-flex; align-items:center; gap:4px; white-space:nowrap; box-sizing:border-box; line-height:1.15; }
+#btn-toggle-quiz-bookmarks.is-active-toggle{ background:linear-gradient(135deg,#3b8ed6,#2b73b8) !important; border-color:#2b73b8 !important; color:#fff !important; box-shadow:none; }
+body.dark-mode #btn-toggle-quiz-bookmarks{ background-color:#1e2f40 !important; border-color:#3d5872 !important; color:#cfe3f5 !important; }
+body.dark-mode #btn-toggle-quiz-bookmarks.is-active-toggle{ background:linear-gradient(135deg,#3b8ed6,#2b73b8) !important; color:#fff !important; }
+
+/* ── 4. 셀렉트·입력칸 ── */
+.a095-ctx select, .a095-drawer select{
+  height:32px !important; border:1px solid var(--a-line2) !important; border-radius:9px !important;
+  background-color:var(--a-card) !important; color:var(--a-ink) !important;
+  font-size:11.5px !important; font-weight:700 !important; padding:0 22px 0 9px !important;
+  max-width:100%; min-width:0; line-height:1.2; box-shadow:none !important; margin:0;
+  appearance:none; -webkit-appearance:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' fill='none' stroke='%232b73b8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  background-repeat:no-repeat; background-position:right 8px center;
+}
+.a095-ctx select.is-selected, .a095-drawer select.is-selected{ background-color:var(--a-sky-100) !important; border-color:#8fc1ea !important; color:#164a78 !important; }
+.a095-ctx input[type="number"], .a095-drawer input[type="number"]{
+  height:32px; border:1px solid var(--a-line2) !important; border-radius:9px; background-color:var(--a-card) !important; color:var(--a-ink) !important;
+  font-size:11.5px; font-weight:700; padding:0 8px; box-sizing:border-box; box-shadow:none !important; text-align:center;
+}
+.a095-ctx input.a095-num{ width:136px; }
+.a095-ctx input.a095-num.a095-num-sm{ width:58px; }
+body.dark-mode .a095-ctx select, body.dark-mode .a095-drawer select{ background-color:#1e2f40 !important; border-color:#3d5872 !important; color:#e6f1fa !important; }
+body.dark-mode .a095-ctx select.is-selected{ background-color:#24405a !important; color:#bfe0ff !important; }
+body.dark-mode .a095-ctx input[type="number"], body.dark-mode .a095-drawer input[type="number"]{ background-color:#1e2f40 !important; border-color:#3d5872 !important; color:#e6f1fa !important; }
+
+/* 본자료 보기 카드 — 북마크·암기 모드·글자 크기 */
+.a095-drawer #btn-toggle-bookmarks, .a095-drawer #btn-toggle-quiz{ background:var(--a-card) !important; border:1px solid var(--a-line2) !important; color:#24557f !important; }
+.a095-drawer #btn-toggle-bookmarks.ring-2, .a095-drawer #btn-toggle-quiz[class*="bg-[#e8f3ed]"]{ background:linear-gradient(135deg,#3b8ed6,#2b73b8) !important; border-color:#2b73b8 !important; color:#fff !important; }
+.a095-seg2 #btn-font-sm, .a095-seg2 #btn-font-md, .a095-seg2 #btn-font-lg{ min-width:30px; height:26px; padding:0 8px; border:0; border-radius:7px; background:transparent; color:var(--a-ink2); font-weight:800; cursor:pointer; }
+.a095-seg2 #btn-font-sm{ font-size:11px; }
+.a095-seg2 #btn-font-md{ font-size:12.5px; }
+.a095-seg2 #btn-font-lg{ font-size:14px; }
+.a095-seg2 #btn-font-sm[class*="bg-stone-100"], .a095-seg2 #btn-font-md[class*="bg-stone-100"], .a095-seg2 #btn-font-lg[class*="bg-stone-100"]{ background:linear-gradient(135deg,#3b8ed6,#2b73b8) !important; color:#fff !important; }
+body.dark-mode .a095-drawer #btn-toggle-bookmarks, body.dark-mode .a095-drawer #btn-toggle-quiz{ background-color:#1e2f40 !important; border-color:#3d5872 !important; color:#cfe3f5 !important; }
+body.dark-mode .a095-seg2 #btn-font-sm, body.dark-mode .a095-seg2 #btn-font-md, body.dark-mode .a095-seg2 #btn-font-lg{ color:#b9d3e7; }
+body.dark-mode .a095-seg2 #btn-font-sm[class*="bg-stone-100"], body.dark-mode .a095-seg2 #btn-font-md[class*="bg-stone-100"], body.dark-mode .a095-seg2 #btn-font-lg[class*="bg-stone-100"]{ background:linear-gradient(135deg,#3b8ed6,#2b73b8) !important; color:#fff !important; }
+
+/* 선 조건·유형 기준·정렬·풀이 상태 같은 알약 셀렉트(분할 버튼) */
+.a095-seg2{ display:inline-flex; align-items:center; background:var(--a-card); border:1px solid var(--a-line2); border-radius:9px;
+  padding:2px; gap:1px; height:32px; box-sizing:border-box; }
+.a095-seg2 > button{ height:26px; border:0; background:transparent; border-radius:7px; font-size:11px; font-weight:800; color:var(--a-ink2);
+  padding:0 9px; white-space:nowrap; cursor:pointer; line-height:1; display:inline-flex; align-items:center; justify-content:center; gap:3px; }
+.a095-seg2 > button.on,
+.a095-seg2 > button[class*="bg-[#2d6a4f]"],
+.a095-seg2 > button.is-order-active,
+.a095-seg2 > button.quiz-solve-btn.is-solve-active{ background:linear-gradient(135deg,#3b8ed6,#2b73b8) !important; color:#fff !important; box-shadow:0 2px 6px rgba(43,115,184,.28); }
+.a095-seg2 > button[class*="text-stone-600"]{ color:var(--a-ink2) !important; }
+body.dark-mode .a095-seg2{ background-color:#1e2f40; border-color:#3d5872; }
+body.dark-mode .a095-seg2 > button{ color:#b9d3e7; }
+body.dark-mode .a095-seg2 > button[class*="text-stone-600"]{ color:#b9d3e7 !important; }
+
+/* ── 5. 접이식 [⚙ 필터 ▾] 서랍 ── */
+.a095-drawer{ margin-top:0; animation:a095In .16s ease; min-width:0; }
+.a095-drawer.hidden{ display:none !important; }
+@keyframes a095In{ from{ opacity:0; transform:translateY(-4px); } to{ opacity:1; transform:none; } }
+.a095-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; align-items:start; }
+.a095-wide{ grid-column:1 / -1; }
+.a095-grp{ background:var(--a-grp-bg); border:1px solid var(--a-grp-line); border-radius:13px; padding:8px 10px 9px; min-width:0;
+  display:flex; flex-direction:column; gap:6px; box-sizing:border-box; }
+.a095-grp-h{ display:flex; align-items:center; gap:5px; min-width:0; }
+.a095-grp-t{ font-size:11px; font-weight:800; color:var(--a-sky-600); letter-spacing:.02em; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
+body.dark-mode .a095-grp-t{ color:#7cbcf0; }
+.a095-grp-b{ display:flex; flex-direction:column; gap:6px; min-width:0; }
+.a095-frow{ display:flex; align-items:center; gap:6px; flex-wrap:nowrap; min-width:0; }
+.a095-frow.wrap{ flex-wrap:wrap; row-gap:6px; }
+.a095-frow > select, .a095-frow > .a095-seg2, .a095-frow > .qz-seg{ flex:1 1 0; min-width:0; }
+.a095-frow > .a095-grow{ flex:1 1 auto; }
+.a095-flbl{ font-size:10.5px; font-weight:800; color:#5b7f9d; letter-spacing:.01em; white-space:nowrap; }
+body.dark-mode .a095-flbl{ color:#8fb0ca; }
+.a095-muted{ font-size:10.5px; font-weight:600; color:var(--a-muted); }
+.a095-hint{ font-size:10.5px; font-weight:600; color:#4d7599; padding:0 2px; line-height:1.45; }
+body.dark-mode .a095-hint{ color:#8fb4d0; }
+.a095-fgrid3{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px 8px; align-items:end; }
+.a095-field{ display:flex; flex-direction:column; gap:3px; min-width:0; }
+.a095-field.a095-span2{ grid-column:span 2; }
+.a095-field > select, .a095-field > .qz-seg, .a095-field > .a095-seg2, .a095-field > .qz-kwbox{ width:100%; }
+.a095-field > .a095-seg2 > button{ flex:1 1 0; justify-content:center; padding:0 4px; min-width:0; }
+.a095-pillrow{ display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+.a095-pill{ font-size:10.5px; font-weight:700; color:var(--a-ink2); background:var(--a-card); border:1px solid var(--a-line);
+  border-radius:999px; padding:3px 8px; white-space:nowrap; }
+.a095-pill b{ color:var(--a-ink); font-weight:800; }
+
+/* 유형 기준(qz-seg) */
+.a095-drawer .qz-seg{ display:inline-flex; align-items:center; background:var(--a-card); border:1px solid var(--a-line2); border-radius:9px;
+  padding:2px; gap:1px; height:32px; box-sizing:border-box; }
+.a095-drawer .qz-seg button{ flex:1 1 0; height:26px; border:0; background:transparent; border-radius:7px; font-size:11px; font-weight:800;
+  color:var(--a-ink2); padding:0 6px; white-space:nowrap; cursor:pointer; }
+.a095-drawer .qz-seg button.on{ background:linear-gradient(135deg,#3b8ed6,#2b73b8); color:#fff; box-shadow:0 2px 6px rgba(43,115,184,.28); }
+body.dark-mode .a095-drawer .qz-seg{ background-color:#1e2f40; border-color:#3d5872; }
+body.dark-mode .a095-drawer .qz-seg button{ color:#b9d3e7; }
+body.dark-mode .a095-drawer .qz-seg button.on{ background:linear-gradient(135deg,#3b8ed6,#2b73b8); color:#fff; }
+
+/* 키워드 검색 + 칩 */
+.a095-drawer .qz-kwbox{ display:flex; align-items:center; gap:5px; border:1px solid var(--a-line2); background:var(--a-card);
+  border-radius:9px; padding:2px 8px; height:32px; box-sizing:border-box; min-width:0; }
+.a095-drawer .qz-kwbox > span{ font-size:11px; opacity:.7; }
+.a095-drawer #quiz-kw-search{ border:0 !important; background:transparent !important; padding:0 !important; height:26px !important;
+  width:100%; min-width:0; outline:none; font-size:11.5px; font-weight:700; color:var(--a-ink); box-shadow:none !important; }
+body.dark-mode .a095-drawer .qz-kwbox{ background-color:#1e2f40; border-color:#3d5872; }
+body.dark-mode .a095-drawer #quiz-kw-search{ color:#e6f1fa !important; }
+.a095-kwbox{ max-height:112px; overflow-y:auto; display:flex; flex-wrap:wrap; gap:5px; padding:2px 2px 2px 0; scrollbar-width:thin; }
+.a095-kwbox::-webkit-scrollbar{ width:5px; }
+.a095-kwbox::-webkit-scrollbar-thumb{ background:#b9d7ee; border-radius:999px; }
+.a095-drawer .qz-chip{ height:28px; border-radius:999px; border:1px solid #c9e0f4; background:#fff; color:#24557f;
+  font-size:11px; font-weight:700; padding:0 10px; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; cursor:pointer; }
+.a095-drawer .qz-chip .n{ font-size:9.5px; font-weight:800; color:var(--a-sky-500); opacity:1; }
+.a095-drawer .qz-chip:hover{ background:var(--a-sky-50); }
+.a095-drawer .qz-chip.on{ background:linear-gradient(135deg,#3b8ed6,#2b73b8); border-color:#2b73b8; color:#fff; box-shadow:0 2px 6px rgba(43,115,184,.25); }
+.a095-drawer .qz-chip.on .n{ color:#fff; opacity:.9; }
+.a095-drawer .qz-chip.is-empty{ opacity:.55; }
+body.dark-mode .a095-drawer .qz-chip{ background:#1e2f40; border-color:#3d5872; color:#cfe3f5; }
+body.dark-mode .a095-drawer .qz-chip.on{ background:linear-gradient(135deg,#3b8ed6,#2b73b8); color:#fff; }
+body.dark-mode .a095-drawer .qz-chip .n{ color:#8cc8f5; }
+body.dark-mode .a095-drawer .qz-chip.on .n{ color:#fff; }
+
+/* 초기화 알약 버튼들 */
+.a095-drawer .qz-reset{ height:28px; border-radius:8px; border:1px solid var(--a-line2); background:var(--a-card); color:#24557f;
+  font-size:11px; font-weight:800; padding:0 9px; white-space:nowrap; cursor:pointer; box-sizing:border-box; }
+.a095-drawer .qz-reset:hover{ background:#eef7ff; }
+.a095-drawer .qz-reset.qz-reset-all{ background:var(--a-sky-100); border-color:#a9d3f2; color:var(--a-sky-700); }
+body.dark-mode .a095-drawer .qz-reset{ background-color:#1e2f40; border-color:#3d5872; color:#cfe3f5; }
+body.dark-mode .a095-drawer .qz-reset.qz-reset-all{ background-color:#24405a; border-color:#3d6484; color:#bfe0ff; }
+
+/* 옮겨 온 실제 컨트롤 모양 다듬기 */
+.a095-drawer #quiz-solve-filter-desc{ font-size:10.5px; font-weight:600; color:var(--a-ink2); padding:0 2px; line-height:1.4; }
+.a095-drawer #quiz-score-stat{ color:var(--a-sky-700) !important; }
+.a095-drawer .a095-pill{ color:var(--a-ink2) !important; }
+.a095-drawer .a095-pill:has(#quiz-score-stat){ color:var(--a-ink2); }
+body.dark-mode .a095-drawer #quiz-score-stat{ color:#8cc8f5 !important; }
+.a095-drawer #quiz-solve-filter-group{ flex:none; }
+.a095-drawer #quiz-solve-filter-desc br{ display:none; }
+.a095-drawer .qz-row77-actions{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.a095-drawer #quiz-solve-filter-desc{ color:#4d7599; }
+
+/* 본자료 서랍 — 학습 현황 / 최근검색 / 추천 검색어 */
+.a095-drawer #learn-progress-bar{ background:#fff !important; border:1px solid var(--a-grp-line) !important; border-radius:9px !important;
+  padding:5px 8px !important; gap:4px 10px !important; font-size:10.5px !important; color:var(--a-ink2) !important; }
+.a095-drawer #learn-progress-bar .font-bold{ color:var(--a-ink) !important; }
+.a095-drawer #recent-search-wrap{ font-size:10.5px; color:var(--a-ink2); }
+.a095-drawer #recent-search-wrap .recent-chip{ font-size:10.5px; }
+.a095-drawer .quick-chip{ height:26px !important; padding:0 9px !important; border-radius:999px !important; font-size:10.5px !important; font-weight:700 !important;
+  border:1px solid #c9e0f4 !important; background:#fff !important; color:#24557f !important; display:inline-flex; align-items:center; white-space:nowrap; }
+.a095-drawer .quick-chip:hover{ background:var(--a-sky-50) !important; }
+.a095-drawer .quick-chip.is-active, .a095-drawer .quick-chip:active{ background:var(--a-sky-100) !important; }
+.a095-drawer .a095-quickrow{ gap:5px !important; padding-top:4px !important; border-top:1px dashed var(--a-grp-line) !important; }
+.a095-drawer .a095-quickrow > span{ font-size:10px; font-weight:800; color:#5b7f9d; }
+body.dark-mode .a095-drawer #learn-progress-bar{ background:#1a2a3a !important; border-color:#31495f !important; color:#a9c3d8 !important; }
+body.dark-mode .a095-drawer #learn-progress-bar .font-bold{ color:#e6f1fa !important; }
+body.dark-mode .a095-drawer .quick-chip{ background:#1e2f40 !important; border-color:#3d5872 !important; color:#cfe3f5 !important; }
+
+/* 연표 — 시기 탭 줄 + 연도 입력칸 */
+.a095-ctx #tl-base-year{ width:136px; }
+.a095-ctx #tl-range-year{ width:58px; }
+.a095-row > #tl-era-tabs.a095-era-scroll{ flex:1 1 auto !important; width:auto !important; min-width:0 !important; max-width:100% !important; }
+.a095-era-scroll{ display:flex; align-items:center; gap:5px; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none;
+  min-width:0; max-width:100%; padding:0; }
+.a095-era-scroll::-webkit-scrollbar{ display:none; }
+.a095-era-scroll .tl-era-tab{ flex:0 0 auto; height:30px !important; padding:0 11px !important; border:1px solid #c9e0f4 !important;
+  border-radius:999px !important; background:#fff !important; color:#24557f !important; font-size:11px !important; font-weight:700 !important;
+  white-space:nowrap; display:inline-flex; align-items:center; line-height:1.1; }
+.a095-era-scroll .tl-era-tab[class*="border-[#14968c]"]{ background:linear-gradient(135deg,#3b8ed6,#2b73b8) !important; border-color:#2b73b8 !important; color:#fff !important; font-weight:800 !important; box-shadow:0 2px 6px rgba(43,115,184,.25); }
+body.dark-mode .a095-era-scroll{ border-top-color:#31495f; }
+body.dark-mode .a095-era-scroll .tl-era-tab{ background:#1e2f40 !important; border-color:#3d5872 !important; color:#cfe3f5 !important; }
+body.dark-mode .a095-era-scroll .tl-era-tab[class*="border-[#14968c]"]{ background:linear-gradient(135deg,#3b8ed6,#2b73b8) !important; color:#fff !important; }
+.a095-drawer #tl-range-hint{ font-size:10.5px; font-weight:600; color:#4d7599; }
+body.dark-mode .a095-drawer #tl-range-hint{ color:#8fb4d0; }
+.a095-drawer #btn-tl-quiz-blur{ background:var(--a-card) !important; border:1px solid var(--a-line2) !important; color:#24557f !important; height:28px !important; font-size:11px !important; padding:0 8px !important; border-radius:8px !important; }
+.a095-drawer #btn-tl-quiz-blur svg{ display:none; }
+.a095-drawer #btn-tl-quiz-blur.is-active-toggle{ background:linear-gradient(135deg,#3b8ed6,#2b73b8) !important; border-color:#2b73b8 !important; color:#fff !important; }
+body.dark-mode .a095-drawer #btn-tl-quiz-blur{ background-color:#1e2f40 !important; border-color:#3d5872 !important; color:#cfe3f5 !important; }
+body.dark-mode .a095-drawer #btn-tl-quiz-blur.is-active-toggle{ background:linear-gradient(135deg,#3b8ed6,#2b73b8) !important; color:#fff !important; }
+
+/* 서랍 맨 아래 '현재 조건' 문구(기존 상황판 글) */
+.a095-ctxinfo{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; padding:2px 2px 0; min-width:0; }
+.a095-ctxinfo .ctx-label{ font-size:10px; font-weight:800; background:var(--a-sky-500); color:#fff; border-radius:999px; padding:2px 8px; white-space:nowrap; }
+.a095-ctxinfo > #ctx-docs-text, .a095-ctxinfo > #ctx-tl-text, .a095-ctxinfo > #ctx-quiz-text{
+  flex:1 1 auto; min-width:0; font-size:10.5px; font-weight:600; color:var(--a-muted); line-height:1.45; }
+body.dark-mode .a095-ctxinfo > #ctx-docs-text, body.dark-mode .a095-ctxinfo > #ctx-tl-text, body.dark-mode .a095-ctxinfo > #ctx-quiz-text{ color:#88a3bb; }
+
+/* ── 6. 반응형 ── */
+@media (max-width: 720px){
+  .a095-grid{ grid-template-columns:minmax(0,1fr); }
+  .a095-fgrid3{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .a095-row1{ flex-wrap:wrap; overflow-x:visible; row-gap:6px; }
+  .a095-row1 > .a095-grow{ display:none; }
+  .a095-row1 > .a095-fbtn{ margin-left:auto; }
+  .a095-row1 > select{ flex:1 1 120px; min-width:0; max-width:none; }
+  .a095-row2, .a095-row3{ flex-wrap:wrap; overflow-x:visible; row-gap:5px; }
+  .a095-row2 > .a095-grow{ display:none; }
+  .a095-row2 > .a095-meta{ margin-left:auto; }
+  .a095-row2 > .a095-chips{ flex:1 1 100%; order:9; }
+  .a095-ctx #quiz-type-filter, .a095-ctx #quiz-era-select{ min-width:0; max-width:none; }
+  .a095-ctx #quiz-type-filter{ flex:1 1 150px !important; }
+  .a095-ctx #quiz-era-select{ flex:1 1 110px !important; }
+}
+@media (max-width: 520px){
+  .a095-fgrid3{ grid-template-columns:minmax(0,1fr); }
+  .a095-field.a095-span2{ grid-column:auto; }
+  .a095-ctx input.a095-num{ width:112px; }
+  .a095-ctx .a095-btn.ctx-clear, .a095-ctx .a095-btn.manual-btn{ padding:0 8px !important; }
+  #btn-toggle-quiz-bookmarks{ display:none !important; }
+}
+</style>
 </head>
 <body class="min-h-screen flex flex-col antialiased">
 
@@ -3390,8 +3698,8 @@ html.is-app-fullscreen #btn-stats-fullscreen::before { content: '✕ '; }
           <div>
             <div class="flex items-center gap-1.5 flex-wrap">
               <h1 class="text-sm sm:text-base font-bold tracking-tight text-stone-900">한국사 학습 자료(검색/수정/삭제)</h1>
-              <span id="app-version-badge-88" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">✅ v093 · 2026-12-23 · 웹주소용 · 앱 설치(PWA)</span>
-              <span id="app-last-modified-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200">(최종 수정된 날짜 : 26.12.23)</span>
+              <span id="app-version-badge-88" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">✅ v095 · 2026-12-25 · 웹주소용 · 앱 설치(PWA)</span>
+              <span id="app-last-modified-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200">(최종 수정된 날짜 : 26.12.25)</span>
               <span id="khist-preview-badge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-800 border border-sky-300" role="status">체험 전용 모드 (열람·풀이만 가능 · 수정·다운로드 비활성)</span>
             </div>
           </div>
@@ -19477,6 +19785,794 @@ html.is-app-fullscreen #btn-stats-fullscreen::before { content: '✕ '; }
   window.__oxStats=function(){return loadStats()}; window.__oxShowStats=showStats; window.__oxSolveFromStats=solveFromStats;
   window.__oxNext=nextQuestion; window.__oxAnswer=answer; window.__oxShow=showOx;
   window.__oxState=function(){return{count:items?items.length:0,pool:pool.length,type:$('ox-type')?$('ox-type').value:null,era:$('ox-era')?$('ox-era').value:null,counts:window.__oxTypeCounts||null,score:score,total:total,streak:streak,wrong:wrong.length,stmt:cur?cur.stmt:null,answer:cur?cur.answer:null,curType:cur?cur.item.type:null,timeLimit:timeLimit,timerActive:!!timerId,answered:answered,oxOn:oxOn,fixed:document.body.classList.contains('ox-fixed-mode'),scrollY:window.scrollY,fullscreen:!!document.fullscreenElement,panelPos:$('ox-panel')?getComputedStyle($('ox-panel')).position:null,panelShown:$('ox-panel')?!$('ox-panel').classList.contains('hidden'):false,statsOn:$('ox-panel')?$('ox-panel').classList.contains('ox-stats-on'):false,panelScroll:$('ox-panel')?$('ox-panel').scrollTop:0,quizScroll:$('ox-quiz-view')?$('ox-quiz-view').scrollTop:0,statsScroll:$('ox-stats-view')?$('ox-stats-view').scrollTop:0}};
+})();
+</script>
+<script id="khist-a-layout-script-095">
+/* ══ [095] 상단 조건 정리 A안 — 실제 컨트롤을 그대로 옮겨 배치하는 경량 스크립트 ══════════
+   · 새 필터를 만드는 코드가 아닙니다. 094의 실제 컨트롤(ID·이벤트·저장값 그대로)을
+     '초슬림 2줄 요약바 + 접이식 [⚙ 필터 ▾] 서랍'으로 옮기고, 적용 조건 칩·건수만 갱신합니다.
+   · 같은 설정을 요약바와 서랍 두 곳에 보여 주는 자리(출제 유형·시기·풀이 상태·북마크·창높이·전체화면)만
+     프록시(같은 값 동기화)를 씁니다. 프록시를 누르면 실제 컨트롤을 대신 눌러 줍니다. */
+(function () {
+  'use strict';
+  var OPEN = { docs: false, tl: false, quiz: false };
+  var READY = false;
+  var TMR = 0;
+  var DRAWER_ID = { docs: 'docs-filter-card', tl: 'a095-d-tl', quiz: 'a095-d-quiz' };
+  var FBTN_ID = { docs: 'a095-f-docs', tl: 'a095-f-tl', quiz: 'a095-f-quiz' };
+
+  function $(id) { return document.getElementById(id); }
+  function mk(tag, cls, html) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function addCls(el) {
+    if (!el) return;
+    for (var i = 1; i < arguments.length; i++) if (arguments[i]) el.classList.add(arguments[i]);
+  }
+
+  /* ── 공통 부품 ─────────────────────────────────────────────────────── */
+  function grpCard(title) {
+    var g = mk('section', 'a095-grp');
+    var h = mk('div', 'a095-grp-h');
+    h.appendChild(mk('span', 'a095-grp-t', title));
+    var b = mk('div', 'a095-grp-b');
+    g.appendChild(h); g.appendChild(b);
+    g._body = b;
+    return g;
+  }
+  function frow(labelText, node, wrap) {
+    var r = mk('div', 'a095-frow' + (wrap ? ' wrap' : ''));
+    if (labelText) r.appendChild(mk('span', 'a095-flbl', labelText));
+    if (node) r.appendChild(node);
+    return r;
+  }
+  function filterBtn(panel, label) {
+    var b = mk('button', 'a095-btn a095-fbtn',
+      '⚙ 필터 <b class="a095-fb-count"></b><span class="a095-fb-arrow"> ▾</span>');
+    b.type = 'button'; b.id = FBTN_ID[panel];
+    b.setAttribute('data-a095-toggle', panel);
+    b.setAttribute('aria-expanded', 'false');
+    b.setAttribute('aria-controls', DRAWER_ID[panel]);
+    b.setAttribute('aria-label', '필터 서랍 열기/닫기');
+    return b;
+  }
+  function makeProxySelect(realId, aria) {
+    var s = mk('select', 'a095-ctl');
+    s.setAttribute('data-a095-proxy', realId);
+    s.setAttribute('aria-label', aria || (realId + ' 와 같은 설정'));
+    return s;
+  }
+  function makeProxyBtn(realId, text, cls) {
+    var b = mk('button', 'a095-btn a095-xs ' + (cls || ''), '');
+    b.type = 'button';
+    b.setAttribute('data-a095-proxybtn', realId);
+    b.appendChild(mk('span', 'a095-pb-txt', text));
+    return b;
+  }
+  function makeSegProxy(cls) {
+    var d = mk('div', 'a095-seg2 ' + (cls || ''));
+    d.setAttribute('role', 'group');
+    return d;
+  }
+
+  /* ── 문제창 ────────────────────────────────────────────────────────── */
+  function buildQuiz() {
+    var ctx = $('context-status-quiz'); if (!ctx) return;
+    var label = ctx.querySelector('.ctx-label');
+    var ctxText = $('ctx-quiz-text');
+    var clearBtn = ctx.querySelector('[data-ctx-clear="quiz"]');
+    var manualBtn = ctx.querySelector('[data-manual-tab="quiz"]');
+
+    var selType = $('quiz-type-filter');
+    var selEra = $('quiz-era-select');
+    var bkBtn = $('btn-toggle-quiz-bookmarks');
+    var chkWrong = $('chk-quiz-wrong-only');
+    var solveSeg = $('quiz-solve-filter-group');
+    var solveDesc = $('quiz-solve-filter-desc');
+    var rows = $('quiz-filter-rows77');
+    var orderSeg = rows ? rows.querySelector('.qz-row77-3 > .inline-flex') : null;
+    var actionsDiv = rows ? rows.querySelector('.qz-row77-actions') : null;
+    var btnMngQuiz = null;
+    if (actionsDiv) {
+      Array.prototype.forEach.call(actionsDiv.querySelectorAll('button'), function (b) {
+        if ((b.getAttribute('onclick') || '').indexOf('mng-quiz') >= 0) btnMngQuiz = b;
+      });
+    }
+    var btnExport = $('btn-export-search-txt');
+    var btnReveal = $('btn-reveal-all-quiz');
+    var eraBar = $('quiz-era-bar');
+    var scopeSeg = $('btn-era-scope-all') ? $('btn-era-scope-all').parentElement : null;
+    var scopeDesc = $('quiz-era-scope-desc');
+    var btnResetEra = $('btn-reset-era-filter');
+    var kwBar = $('quiz-type-kw-bar');
+    var typeSeg = kwBar ? kwBar.querySelector('.qz-seg') : null;
+    var selQType = $('quiz-type-select');
+    var typeDesc = $('quiz-type-scope-desc');
+    var btnResetType = $('btn-reset-type-filter');
+    var btnResetKw = $('btn-reset-kw-filter');
+    var btnResetAll = $('btn-reset-quiz-filters');
+    var kwBox = kwBar ? kwBar.querySelector('label.qz-kwbox') : null;
+    var kwLabel = $('quiz-kw-filter-label');
+    var kwChips = $('quiz-kw-chips');
+
+    var section = $('quiz-section');
+    var scoreBox = $('quiz-score-stat') ? $('quiz-score-stat').closest('div') : null;
+    var btnResetProgress = $('btn-reset-quiz-progress');
+    var btnHeight = $('btn-quiz-height-toggle');
+    var btnFs = $('btn-quiz-fullscreen');
+
+    /* 요약바 1줄 */
+    var bar = mk('div', 'a095-bar');
+    var row1 = mk('div', 'a095-row a095-row1');
+    if (selType) { addCls(selType, 'a095-ctl'); row1.appendChild(selType); }
+    if (selEra) { addCls(selEra, 'a095-ctl'); row1.appendChild(selEra); }
+    if (bkBtn) row1.appendChild(bkBtn);
+    row1.appendChild(mk('span', 'a095-grow'));
+    row1.appendChild(filterBtn('quiz'));
+    if (clearBtn) { clearBtn.textContent = '↺ 초기화'; addCls(clearBtn, 'a095-btn', 'a095-ghost'); row1.appendChild(clearBtn); }
+    if (manualBtn) { manualBtn.textContent = '? 사용법'; addCls(manualBtn, 'a095-btn', 'a095-ghost'); row1.appendChild(manualBtn); }
+
+    /* 요약바 2줄: 풀이 상태 seg | 적용 조건 칩 | 표시 N문제 */
+    var row2 = mk('div', 'a095-row a095-row2');
+    if (solveSeg) { addCls(solveSeg, 'a095-seg2'); row2.appendChild(solveSeg); }
+    row2.appendChild(mk('span', 'a095-sep'));
+    var chipsEl = mk('span', 'a095-chips'); chipsEl.id = 'a095-chips-quiz';
+    row2.appendChild(chipsEl);
+    row2.appendChild(mk('span', 'a095-grow'));
+    row2.appendChild(mk('span', 'a095-meta', '표시 <b id="a095-count-quiz">0</b>문제'));
+
+    bar.appendChild(row1); bar.appendChild(row2);
+
+    /* 서랍 */
+    var drawer = mk('div', 'a095-drawer hidden'); drawer.id = DRAWER_ID.quiz;
+    var grid = mk('div', 'a095-grid');
+
+    /* 🗂️ 출제·범위 */
+    var cardA = grpCard('🗂️ 출제·범위');
+    cardA._body.appendChild(frow('출제 유형', makeProxySelect('quiz-type-filter', '출제 유형 선택(같은 설정)')));
+    var pBk = mk('button', 'a095-btn a095-xs', '★ 북마크 복습 (<span data-a095-copy="quiz-bookmark-count">0</span>)');
+    pBk.type = 'button';
+    pBk.setAttribute('data-a095-proxybtn', 'btn-toggle-quiz-bookmarks');
+    var rBk = frow(null, pBk, true);
+    rBk.appendChild(mk('span', 'a095-muted', '북마크한 문제만 봅니다'));
+    cardA._body.appendChild(rBk);
+    if (chkWrong) cardA._body.appendChild(chkWrong);
+    grid.appendChild(cardA);
+
+    /* ✅ 풀이·상태 */
+    var cardB = grpCard('✅ 풀이·상태');
+    var pSolve = makeSegProxy('a095-solve-proxy');
+    pSolve.setAttribute('aria-label', '풀이 상태 필터(같은 설정)');
+    [['all', '전체'], ['unsolved', '미풀이'], ['solved', '풀이완료'], ['correct', '정답'], ['wrong', '오답']].forEach(function (pair) {
+      var b = mk('button', 'quiz-solve-btn', esc(pair[1]) + ' <span class="a095-n"></span>');
+      b.type = 'button';
+      b.setAttribute('data-a095-solve', pair[0]);
+      b.setAttribute('aria-pressed', 'false');
+      pSolve.appendChild(b);
+    });
+    cardB._body.appendChild(pSolve);
+    if (solveDesc) cardB._body.appendChild(solveDesc);
+    var rStat = mk('div', 'a095-frow wrap');
+    if (scoreBox) { addCls(scoreBox, 'a095-pill'); rStat.appendChild(scoreBox); }
+    if (btnResetProgress) { addCls(btnResetProgress, 'a095-btn', 'a095-xs'); rStat.appendChild(btnResetProgress); }
+    cardB._body.appendChild(rStat);
+    grid.appendChild(cardB);
+
+    /* 📅 시기·유형·키워드 (2칸 전체) */
+    var cardC = grpCard('📅 시기·유형·키워드');
+    cardC.classList.add('a095-wide');
+    var fg = mk('div', 'a095-fgrid3');
+    var fScope = mk('div', 'a095-field');
+    fScope.appendChild(mk('span', 'a095-flbl', '선 조건'));
+    if (scopeSeg) { addCls(scopeSeg, 'a095-seg2'); fScope.appendChild(scopeSeg); }
+    fg.appendChild(fScope);
+
+    var fEra = mk('div', 'a095-field');
+    fEra.appendChild(mk('span', 'a095-flbl', '시기'));
+    fEra.appendChild(makeProxySelect('quiz-era-select', '시기 선택(같은 설정)'));
+    fg.appendChild(fEra);
+
+    var fMode = mk('div', 'a095-field');
+    fMode.appendChild(mk('span', 'a095-flbl', '유형 기준'));
+    if (typeSeg) fMode.appendChild(typeSeg);
+    fg.appendChild(fMode);
+
+    var fType = mk('div', 'a095-field');
+    fType.appendChild(mk('span', 'a095-flbl', '유형'));
+    if (selQType) { addCls(selQType, 'a095-ctl'); fType.appendChild(selQType); }
+    fg.appendChild(fType);
+
+    var fKw = mk('div', 'a095-field a095-span2');
+    fKw.appendChild(mk('span', 'a095-flbl', '키워드 검색'));
+    if (kwBox) {
+      Array.prototype.forEach.call(kwBox.querySelectorAll('span'), function (sp) { sp.classList.add('text-stone-400'); });
+      kwBox.classList.add('qz-kwbox');
+      fKw.appendChild(kwBox);
+    }
+    fg.appendChild(fKw);
+    cardC._body.appendChild(fg);
+
+    var rKwMeta = mk('div', 'a095-frow wrap');
+    if (kwLabel) { addCls(kwLabel, 'a095-muted'); rKwMeta.appendChild(kwLabel); }
+    rKwMeta.appendChild(mk('span', 'a095-grow'));
+    if (btnResetKw) rKwMeta.appendChild(btnResetKw);
+    cardC._body.appendChild(rKwMeta);
+
+    var hint = mk('div', 'a095-hint', '💡 ');
+    if (scopeDesc) hint.appendChild(scopeDesc);
+    if (scopeDesc && typeDesc) hint.appendChild(document.createTextNode(' · '));
+    if (typeDesc) hint.appendChild(typeDesc);
+    if (!scopeDesc && !typeDesc) hint.textContent = '💡 전체 문제 기준과 동일합니다.';
+    cardC._body.appendChild(hint);
+
+    if (kwChips) { addCls(kwChips, 'a095-kwbox'); cardC._body.appendChild(kwChips); }
+    grid.appendChild(cardC);
+
+    /* 🛠️ 보기·초기화 (2칸 전체) */
+    var cardD = grpCard('🛠️ 보기·초기화');
+    cardD.classList.add('a095-wide');
+    var rD1 = mk('div', 'a095-frow wrap');
+    if (orderSeg) { addCls(orderSeg, 'a095-seg2'); rD1.appendChild(mk('span', 'a095-flbl', '정렬')); rD1.appendChild(orderSeg); }
+    rD1.appendChild(mk('span', 'a095-sep'));
+    if (btnReveal) { addCls(btnReveal, 'a095-btn', 'a095-xs'); rD1.appendChild(btnReveal); }
+    if (btnExport) { addCls(btnExport, 'a095-btn', 'a095-xs'); rD1.appendChild(btnExport); }
+    if (btnHeight) rD1.appendChild(makeProxyBtn('btn-quiz-height-toggle', '창 높이 고정', ''));
+    if (btnFs) rD1.appendChild(makeProxyBtn('btn-quiz-fullscreen', '⛶ 전체화면', ''));
+    if (btnMngQuiz) { addCls(btnMngQuiz, 'a095-btn', 'a095-xs', 'a095-soft'); rD1.appendChild(btnMngQuiz); }
+    cardD._body.appendChild(rD1);
+
+    var rD2 = mk('div', 'a095-frow wrap');
+    if (btnResetType) rD2.appendChild(btnResetType);
+    if (btnResetEra) rD2.appendChild(btnResetEra);
+    if (btnResetAll) rD2.appendChild(btnResetAll);
+    cardD._body.appendChild(rD2);
+    grid.appendChild(cardD);
+
+    drawer.appendChild(grid);
+    var info = mk('div', 'a095-ctxinfo');
+    if (label) info.appendChild(label);
+    if (ctxText) info.appendChild(ctxText);
+    drawer.appendChild(info);
+
+    while (ctx.firstChild) ctx.removeChild(ctx.firstChild);
+    ctx.classList.add('a095-ctx');
+    ctx.appendChild(bar);
+    ctx.appendChild(drawer);
+    if (rows) rows.remove();
+    if (eraBar) eraBar.remove();
+    if (kwBar) kwBar.remove();
+  }
+
+  /* ── 본자료 ────────────────────────────────────────────────────────── */
+  function buildDocs() {
+    var ctx = $('context-status-docs'); if (!ctx) return;
+    var label = ctx.querySelector('.ctx-label');
+    var ctxText = $('ctx-docs-text');
+    var clearBtn = ctx.querySelector('[data-ctx-clear="docs"]');
+    var manualBtn = ctx.querySelector('[data-manual-tab="docs"]');
+    var card = $('docs-filter-card');
+    var selEra = $('docs-era-filter');
+    var selCat = $('category-filter');
+    var selUnit = $('unit-mode');
+    var bkBtn = $('btn-toggle-bookmarks');
+    var memoBtn = $('btn-toggle-quiz');
+    var fontWrap = $('btn-font-sm') ? $('btn-font-sm').parentElement : null;
+    var learnBar = $('learn-progress-bar');
+    var recentWrap = $('recent-search-wrap');
+    var notesPanel = $('highlight-notes-panel');
+    var qc = card ? card.querySelector('.quick-chip') : null;
+    var quickRow = qc ? qc.parentElement : null;
+
+    var bar = mk('div', 'a095-bar');
+    var row1 = mk('div', 'a095-row a095-row1');
+    if (selEra) { addCls(selEra, 'a095-ctl'); row1.appendChild(mk('span', 'a095-lbl', '시기')); row1.appendChild(selEra); }
+    if (selCat) { addCls(selCat, 'a095-ctl'); row1.appendChild(mk('span', 'a095-lbl', '영역')); row1.appendChild(selCat); }
+    row1.appendChild(mk('span', 'a095-grow'));
+    row1.appendChild(filterBtn('docs'));
+    if (clearBtn) { clearBtn.textContent = '↺ 초기화'; addCls(clearBtn, 'a095-btn', 'a095-ghost'); row1.appendChild(clearBtn); }
+    if (manualBtn) { manualBtn.textContent = '? 사용법'; addCls(manualBtn, 'a095-btn', 'a095-ghost'); row1.appendChild(manualBtn); }
+
+    var row2 = mk('div', 'a095-row a095-row2');
+    row2.appendChild(mk('span', 'a095-meta', '📄 표시 <b id="a095-count-docs">0</b>건 · <span id="a095-docs-unit">주제/문단 블록</span>'));
+    row2.appendChild(mk('span', 'a095-sep'));
+    var chipsEl = mk('span', 'a095-chips'); chipsEl.id = 'a095-chips-docs';
+    row2.appendChild(chipsEl);
+    row2.appendChild(mk('span', 'a095-grow'));
+
+    bar.appendChild(row1); bar.appendChild(row2);
+
+    /* 서랍: 기존 #docs-filter-card 를 그대로 서랍 틀로 씁니다(클릭 제외 처리 유지) */
+    var drawer = card;
+    if (!drawer) drawer = mk('div', 'a095-drawer hidden');
+    drawer.className = 'a095-drawer hidden';
+    drawer.id = DRAWER_ID.docs;
+    while (drawer.firstChild) drawer.removeChild(drawer.firstChild);
+    var grid = mk('div', 'a095-grid');
+
+    var cardA = grpCard('🗂️ 범위');
+    cardA._body.appendChild(frow('시기', makeProxySelect('docs-era-filter', '시기 선택(같은 설정)')));
+    cardA._body.appendChild(frow('영역', makeProxySelect('category-filter', '영역 선택(같은 설정)')));
+    if (selUnit) { addCls(selUnit, 'a095-ctl'); cardA._body.appendChild(frow('단위', selUnit)); }
+    grid.appendChild(cardA);
+
+    var cardB = grpCard('🛠️ 보기');
+    var rB1 = mk('div', 'a095-frow wrap');
+    if (bkBtn) { addCls(bkBtn, 'a095-btn', 'a095-xs'); rB1.appendChild(bkBtn); }
+    if (memoBtn) { addCls(memoBtn, 'a095-btn', 'a095-xs'); rB1.appendChild(memoBtn); }
+    cardB._body.appendChild(rB1);
+    if (fontWrap) { addCls(fontWrap, 'a095-seg2'); cardB._body.appendChild(frow('글자 크기', fontWrap)); }
+    grid.appendChild(cardB);
+
+    var cardC = grpCard('📊 학습 현황');
+    if (learnBar) cardC._body.appendChild(learnBar);
+    grid.appendChild(cardC);
+
+    var cardD = grpCard('🔍 검색어');
+    if (recentWrap) cardD._body.appendChild(recentWrap);
+    if (notesPanel) cardD._body.appendChild(notesPanel);
+    if (quickRow) { addCls(quickRow, 'a095-quickrow'); cardD._body.appendChild(quickRow); }
+    grid.appendChild(cardD);
+
+    drawer.appendChild(grid);
+    var info = mk('div', 'a095-ctxinfo');
+    if (label) info.appendChild(label);
+    if (ctxText) info.appendChild(ctxText);
+    drawer.appendChild(info);
+
+    while (ctx.firstChild) ctx.removeChild(ctx.firstChild);
+    ctx.classList.add('a095-ctx');
+    ctx.appendChild(bar);
+    ctx.appendChild(drawer);
+  }
+
+  /* ── 연표 ──────────────────────────────────────────────────────────── */
+  function buildTl() {
+    var ctx = $('context-status-tl'); if (!ctx) return;
+    var label = ctx.querySelector('.ctx-label');
+    var ctxText = $('ctx-tl-text');
+    var clearBtn = ctx.querySelector('[data-ctx-clear="tl"]');
+    var manualBtn = ctx.querySelector('[data-manual-tab="tl"]');
+
+    var selBase = $('tl-base-year');
+    var selRange = $('tl-range-year');
+    var btnResetRange = $('btn-tl-reset-range');
+    var hint = $('tl-range-hint');
+    var eraTabs = $('tl-era-tabs');
+    var head = $('tl-head-bar');
+    var studied = $('tl-studied-badge');
+    var btnBlur = $('btn-tl-quiz-blur');
+    var sortSel = $('tl-sort-order');
+    var btnExportTl = $('btn-tl-export-filtered-txt');
+    var btnMngTl = null;
+    if (head) {
+      Array.prototype.forEach.call(head.querySelectorAll('button'), function (b) {
+        if ((b.getAttribute('onclick') || '').indexOf('mng-timeline') >= 0) btnMngTl = b;
+      });
+    }
+    var btnHeight = $('btn-tl-height-toggle');
+    var btnFs = $('btn-tl-fullscreen');
+    var rangeWrap = selBase ? selBase.closest('div.px-4') : null;
+    if (!rangeWrap && selBase) {
+      // fallback: the outer block holding hint + era tabs
+      var p = selBase.parentElement;
+      while (p && p.id !== 'timeline-section' && !(hint && p.contains(hint)) ) p = p.parentElement;
+      rangeWrap = (p && p.id !== 'timeline-section') ? p : null;
+    }
+
+    var bar = mk('div', 'a095-bar');
+    var row1 = mk('div', 'a095-row a095-row1');
+    row1.appendChild(mk('span', 'a095-flbl', '📅 연도 범위'));
+    if (selBase) { addCls(selBase, 'a095-num'); row1.appendChild(selBase); }
+    row1.appendChild(mk('span', 'a095-pm', '±'));
+    if (selRange) { addCls(selRange, 'a095-num', 'a095-num-sm'); row1.appendChild(selRange); }
+    row1.appendChild(mk('span', 'a095-unit', '년'));
+    if (btnResetRange) { addCls(btnResetRange, 'a095-btn', 'a095-xs', 'a095-ghost'); row1.appendChild(btnResetRange); }
+    row1.appendChild(mk('span', 'a095-grow'));
+    row1.appendChild(filterBtn('tl'));
+    if (clearBtn) { clearBtn.textContent = '↺ 초기화'; addCls(clearBtn, 'a095-btn', 'a095-ghost'); row1.appendChild(clearBtn); }
+    if (manualBtn) { manualBtn.textContent = '? 사용법'; addCls(manualBtn, 'a095-btn', 'a095-ghost'); row1.appendChild(manualBtn); }
+
+    var row2 = mk('div', 'a095-row a095-row2');
+    if (eraTabs) { addCls(eraTabs, 'a095-era-scroll'); row2.appendChild(eraTabs); }
+
+    var row3 = mk('div', 'a095-row a095-row3'); row3.id = 'a095-tl-row3'; row3.hidden = true;
+    row3.appendChild(mk('span', 'a095-meta', '표시 <b id="a095-count-tl">0</b>건'));
+    row3.appendChild(mk('span', 'a095-sep'));
+    var chipsEl = mk('span', 'a095-chips'); chipsEl.id = 'a095-chips-tl';
+    row3.appendChild(chipsEl);
+
+    bar.appendChild(row1); bar.appendChild(row2); bar.appendChild(row3);
+
+    var drawer = mk('div', 'a095-drawer hidden'); drawer.id = DRAWER_ID.tl;
+    var grid = mk('div', 'a095-grid');
+
+    var cardA = grpCard('✅ 학습·상태');
+    var rA = mk('div', 'a095-frow wrap');
+    if (studied) rA.appendChild(studied);
+    cardA._body.appendChild(rA);
+    cardA._body.appendChild(mk('div', 'a095-muted', '누르면 학습 완료한 연표만 봅니다. 다시 누르면 전체 연표로 돌아갑니다.'));
+    cardA._body.appendChild(mk('div', 'a095-pillrow', '<span class="a095-pill">표시 <b id="a095-count-tl2">0</b>건</span>'));
+    grid.appendChild(cardA);
+
+    var cardB = grpCard('🛠️ 보기·내보내기');
+    if (sortSel) { addCls(sortSel, 'a095-ctl'); cardB._body.appendChild(frow('정렬', sortSel)); }
+    var rB = mk('div', 'a095-frow wrap');
+    if (btnBlur) { addCls(btnBlur, 'a095-btn', 'a095-xs'); rB.appendChild(btnBlur); }
+    if (btnExportTl) { addCls(btnExportTl, 'a095-btn', 'a095-xs'); rB.appendChild(btnExportTl); }
+    if (btnHeight) rB.appendChild(makeProxyBtn('btn-tl-height-toggle', '창 높이 고정', ''));
+    if (btnFs) rB.appendChild(makeProxyBtn('btn-tl-fullscreen', '⛶ 전체화면', ''));
+    if (btnMngTl) { addCls(btnMngTl, 'a095-btn', 'a095-xs', 'a095-soft'); rB.appendChild(btnMngTl); }
+    cardB._body.appendChild(rB);
+    grid.appendChild(cardB);
+
+    var cardC = grpCard('📅 시기');
+    cardC.classList.add('a095-wide');
+    if (hint) cardC._body.appendChild(hint);
+    grid.appendChild(cardC);
+
+    drawer.appendChild(grid);
+    var info = mk('div', 'a095-ctxinfo');
+    if (label) info.appendChild(label);
+    if (ctxText) info.appendChild(ctxText);
+    drawer.appendChild(info);
+
+    while (ctx.firstChild) ctx.removeChild(ctx.firstChild);
+    ctx.classList.add('a095-ctx');
+    ctx.appendChild(bar);
+    ctx.appendChild(drawer);
+    if (rangeWrap && rangeWrap.parentElement) rangeWrap.remove();
+  }
+
+  /* ── 칩·건수·버튼 표시 갱신 ─────────────────────────────────────────── */
+  function renderChips(host, chips) {
+    if (!host) return;
+    if (!chips.length) {
+      host.innerHTML = '<span class="a095-none">적용 조건 없음</span>';
+      return;
+    }
+    var html = '';
+    for (var i = 0; i < chips.length; i++) {
+      var c = chips[i];
+      html += '<span class="a095-xchip">' + esc(c.label) +
+        '<button type="button" class="a095-x" data-a095-unset="' + esc(c.k) + '" title="이 조건만 해제" aria-label="' +
+        esc(c.label) + ' 해제">✕</button></span>';
+    }
+    host.innerHTML = html;
+  }
+  function updateFilterBtn(btn, n, open) {
+    if (!btn) return;
+    var b = btn.querySelector('.a095-fb-count');
+    if (b) b.textContent = n ? (' ' + n + '개 적용 중') : '';
+    btn.classList.toggle('is-open', !!open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    var a = btn.querySelector('.a095-fb-arrow');
+    if (a) a.textContent = open ? ' ▴' : ' ▾';
+  }
+  function searchQuery() {
+    var si = $('search-input');
+    return si ? String(si.value || '').trim() : '';
+  }
+
+  function quizChips() {
+    var out = [];
+    var q = searchQuery();
+    if (q) out.push({ k: 'search', label: '검색: ' + q });
+    var sel = $('quiz-type-filter');
+    if (sel && sel.value !== 'all') {
+      var ot = (sel.options[sel.selectedIndex] || {}).text || sel.value;
+      out.push({ k: 'quiz:origin', label: '출제: ' + String(ot).replace(/\s*\(.*\)\s*$/, '') });
+    }
+    var era = $('quiz-era-select');
+    if (era && era.value !== 'all') out.push({ k: 'quiz:era', label: '시기: ' + era.value });
+    var mf = $('btn-quiz-type-mode-format');
+    var mfield = $('btn-quiz-type-mode-field');
+    var isFormat = !!(mf && mf.classList.contains('on') && !(mfield && mfield.classList.contains('on')));
+    if (isFormat) out.push({ k: 'quiz:typeMode', label: '유형 기준: 출제유형별' });
+    var ts = $('quiz-type-select');
+    if (ts && ts.value !== 'all') out.push({ k: 'quiz:type', label: (isFormat ? '출제유형: ' : '분야: ') + ts.value });
+    var kwOn = document.querySelector('#quiz-kw-chips .qz-chip.on[data-qkw]');
+    if (kwOn && kwOn.getAttribute('data-qkw')) out.push({ k: 'quiz:kw', label: '키워드: ' + kwOn.getAttribute('data-qkw') });
+    var bk = $('btn-toggle-quiz-bookmarks');
+    if (bk && bk.classList.contains('is-active-toggle')) out.push({ k: 'quiz:bookmark', label: '북마크만' });
+    var act = document.querySelector('#quiz-solve-filter-group .quiz-solve-btn.is-solve-active');
+    var sf = act ? (act.getAttribute('data-solve-filter') || 'all') : 'all';
+    var solMap = { unsolved: '미풀이', solved: '풀이완료', correct: '정답', wrong: '오답' };
+    if (sf !== 'all' && solMap[sf]) out.push({ k: 'quiz:solve', label: '상태: ' + solMap[sf] });
+    if (window.__statsQuizFilter) out.push({ k: 'quiz:stats', label: '통계 조건' });
+    return out;
+  }
+
+  function docsChips() {
+    var out = [];
+    var q = searchQuery();
+    if (q) out.push({ k: 'search', label: '검색: ' + q });
+    var era = $('docs-era-filter');
+    if (era && era.value !== 'all') {
+      var o = era.options[era.selectedIndex];
+      var lbl = (o && (o.getAttribute('data-label') || o.text)) || era.value;
+      out.push({ k: 'docs:era', label: '시기: ' + String(lbl).replace(/\s*\(\d+\)\s*$/, '') });
+    }
+    var cat = $('category-filter');
+    if (cat && cat.value !== 'all') {
+      var o2 = cat.options[cat.selectedIndex];
+      var lbl2 = (o2 && (o2.getAttribute('data-label') || o2.text)) || cat.value;
+      out.push({ k: 'docs:cat', label: '영역: ' + String(lbl2).replace(/\s*\(\d+\)\s*$/, '') });
+    }
+    var unit = $('unit-mode');
+    if (unit && unit.value === 'line') out.push({ k: 'docs:unit', label: '단위: 문장 / 줄' });
+    var bk = $('btn-toggle-bookmarks');
+    if (bk && bk.classList.contains('ring-2')) out.push({ k: 'docs:bookmark', label: '북마크만' });
+    return out;
+  }
+
+  function tlChips() {
+    var out = [];
+    var q = searchQuery();
+    if (q) out.push({ k: 'search', label: '검색: ' + q });
+    var active = document.querySelector('#tl-era-tabs .tl-era-tab[class*="border-[#14968c]"]');
+    var era = active ? (active.getAttribute('data-era') || 'all') : 'all';
+    if (era && era !== 'all') out.push({ k: 'tl:era', label: '시기: ' + era });
+    var baseEl = $('tl-base-year');
+    var base = baseEl ? String(baseEl.value || '').trim() : '';
+    if (base) {
+      var rg = $('tl-range-year');
+      out.push({ k: 'tl:base', label: '연도: ' + base + ' ±' + (rg ? String(rg.value || '0').trim() : '0') + '년' });
+    }
+    var sb = $('tl-studied-badge');
+    if (sb && sb.getAttribute('aria-pressed') === 'true') out.push({ k: 'tl:studied', label: '학습 완료만' });
+    return out;
+  }
+
+  /* ── 프록시(같은 값 동기화) ─────────────────────────────────────────── */
+  function sameOptions(a, b) {
+    if (!a || !b || a.options.length !== b.options.length) return false;
+    for (var i = 0; i < a.options.length; i++) {
+      if (a.options[i].value !== b.options[i].value || a.options[i].text !== b.options[i].text) return false;
+    }
+    return true;
+  }
+  function syncSelectProxy(proxy, real) {
+    if (!proxy || !real) return;
+    if (!sameOptions(proxy, real)) {
+      proxy.innerHTML = '';
+      for (var i = 0; i < real.options.length; i++) {
+        var o = real.options[i];
+        var n = document.createElement('option');
+        n.value = o.value; n.textContent = o.text;
+        proxy.appendChild(n);
+      }
+    }
+    try { if (proxy.value !== real.value) proxy.value = real.value; } catch (e) {}
+    var sel = real.classList.contains('is-selected');
+    proxy.classList.toggle('is-selected', sel);
+  }
+  function syncQuizProxies() {
+    if (!OPEN.quiz) return;
+    var pType = document.querySelector('.a095-drawer [data-a095-proxy="quiz-type-filter"]');
+    syncSelectProxy(pType, $('quiz-type-filter'));
+    var pEra = document.querySelector('.a095-drawer [data-a095-proxy="quiz-era-select"]');
+    syncSelectProxy(pEra, $('quiz-era-select'));
+    var realBk = $('btn-toggle-quiz-bookmarks');
+    var pBk = document.querySelector('.a095-drawer [data-a095-proxybtn="btn-toggle-quiz-bookmarks"]');
+    if (realBk && pBk) {
+      var on = realBk.classList.contains('is-active-toggle');
+      pBk.classList.toggle('a095-on', on);
+      pBk.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    var cp = document.querySelector('[data-a095-copy="quiz-bookmark-count"]');
+    if (cp && $('quiz-bookmark-count')) cp.textContent = $('quiz-bookmark-count').textContent;
+    var realBtns = document.querySelectorAll('#quiz-solve-filter-group .quiz-solve-btn');
+    Array.prototype.forEach.call(realBtns, function (rb) {
+      var key = rb.getAttribute('data-solve-filter') || 'all';
+      var pb = document.querySelector('.a095-solve-proxy .quiz-solve-btn[data-a095-solve="' + key + '"]');
+      if (!pb) return;
+      var act = rb.classList.contains('is-solve-active');
+      pb.classList.toggle('is-solve-active', act);
+      pb.setAttribute('aria-pressed', act ? 'true' : 'false');
+      var rs = rb.querySelector('span');
+      var pn = pb.querySelector('.a095-n');
+      if (pn) pn.textContent = rs ? rs.textContent : '';
+    });
+    syncProxyViewBtn('btn-quiz-height-toggle', '');
+    syncProxyViewBtn('btn-quiz-fullscreen', '⛶ ');
+  }
+  function syncDocsProxies() {
+    if (!OPEN.docs) return;
+    syncSelectProxy(document.querySelector('.a095-drawer [data-a095-proxy="docs-era-filter"]'), $('docs-era-filter'));
+    syncSelectProxy(document.querySelector('.a095-drawer [data-a095-proxy="category-filter"]'), $('category-filter'));
+  }
+  function syncTlProxies() {
+    if (!OPEN.tl) return;
+    syncProxyViewBtn('btn-tl-height-toggle', '');
+    syncProxyViewBtn('btn-tl-fullscreen', '⛶ ');
+  }
+  function syncProxyViewBtn(realId, prefix) {
+    var pb = document.querySelector('.a095-drawer [data-a095-proxybtn="' + realId + '"]');
+    var rb = $(realId);
+    if (!pb || !rb) return;
+    var rs = rb.querySelector('span');
+    var t = (rs ? rs.textContent : rb.textContent).trim();
+    var txt = pb.querySelector('.a095-pb-txt');
+    if (txt && txt.textContent !== prefix + t) txt.textContent = prefix + t;
+    var active = /emerald-600|amber-300/.test(rb.className);
+    pb.classList.toggle('a095-on', active);
+    pb.setAttribute('aria-pressed', active ? 'true' : 'false');
+  }
+
+  /* ── 새로고침 ───────────────────────────────────────────────────────── */
+  function refreshDocs() {
+    var chips = docsChips();
+    renderChips($('a095-chips-docs'), chips);
+    var cnt = $('c-badge-docs'); var cEl = $('a095-count-docs');
+    if (cEl && cnt) cEl.textContent = String(cnt.textContent || '0').trim();
+    var u = $('unit-mode'); var uEl = $('a095-docs-unit');
+    if (uEl) uEl.textContent = (u && u.value === 'line') ? '문장 / 줄' : '주제/문단 블록';
+    updateFilterBtn($('a095-f-docs'), chips.length, OPEN.docs);
+    syncDocsProxies();
+  }
+  function refreshTl() {
+    var chips = tlChips();
+    renderChips($('a095-chips-tl'), chips);
+    var row3 = $('a095-tl-row3'); if (row3) row3.hidden = chips.length === 0;
+    var cnt = $('c-badge-tl'); var cEl = $('a095-count-tl'); var cEl2 = $('a095-count-tl2');
+    var v = cnt ? String(cnt.textContent || '0').trim() : '0';
+    if (cEl) cEl.textContent = v;
+    if (cEl2) cEl2.textContent = v;
+    updateFilterBtn($('a095-f-tl'), chips.length, OPEN.tl);
+    syncTlProxies();
+  }
+  function refreshQuiz() {
+    var chips = quizChips();
+    renderChips($('a095-chips-quiz'), chips);
+    var cnt = $('c-badge-quiz'); var cEl = $('a095-count-quiz');
+    if (cEl && cnt) cEl.textContent = String(cnt.textContent || '0').trim();
+    updateFilterBtn($('a095-f-quiz'), chips.length, OPEN.quiz);
+    syncQuizProxies();
+  }
+  function refreshAll() {
+    try { refreshDocs(); } catch (e) {}
+    try { refreshTl(); } catch (e) {}
+    try { refreshQuiz(); } catch (e) {}
+  }
+  function scheduleRefresh(ms) {
+    clearTimeout(TMR);
+    TMR = setTimeout(function () { TMR = 0; refreshAll(); }, ms == null ? 60 : ms);
+  }
+
+  /* ── 조작(서랍 열기·칩 ✕ 해제·프록시) ──────────────────────────────────── */
+  function toggleDrawer(p) {
+    if (!DRAWER_ID[p]) return;
+    OPEN[p] = !OPEN[p];
+    var d = $(DRAWER_ID[p]);
+    if (d) d.classList.toggle('hidden', !OPEN[p]);
+    refreshAll();
+    if (OPEN[p]) {
+      try { d.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+    }
+  }
+  function setSelect(id, val) {
+    var el = $(id); if (!el) return;
+    el.value = val;
+    try { el.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {}
+  }
+  function doUnset(k) {
+    if (k === 'search') {
+      var b = $('btn-clear-search');
+      if (b) b.click();
+      else {
+        var si = $('search-input');
+        if (si) { si.value = ''; if (typeof window.runIntegratedSearch === 'function') window.runIntegratedSearch(); }
+      }
+    }
+    else if (k === 'docs:era') setSelect('docs-era-filter', 'all');
+    else if (k === 'docs:cat') setSelect('category-filter', 'all');
+    else if (k === 'docs:unit') setSelect('unit-mode', 'section');
+    else if (k === 'docs:bookmark') { var b1 = $('btn-toggle-bookmarks'); if (b1 && b1.classList.contains('ring-2')) b1.click(); }
+    else if (k === 'tl:era') { var tab = document.querySelector('#tl-era-tabs .tl-era-tab[data-era="all"]'); if (tab) tab.click(); }
+    else if (k === 'tl:base') { var rb = $('btn-tl-reset-range'); if (rb) rb.click(); }
+    else if (k === 'tl:studied') { var sb = $('tl-studied-badge'); if (sb && sb.getAttribute('aria-pressed') === 'true') sb.click(); }
+    else if (k === 'quiz:origin') setSelect('quiz-type-filter', 'all');
+    else if (k === 'quiz:era') setSelect('quiz-era-select', 'all');
+    else if (k === 'quiz:typeMode') { var mf = $('btn-quiz-type-mode-field'); if (mf) mf.click(); }
+    else if (k === 'quiz:type') setSelect('quiz-type-select', 'all');
+    else if (k === 'quiz:kw') { var c = document.querySelector('#quiz-kw-chips [data-qkw=""]'); if (c) c.click(); }
+    else if (k === 'quiz:bookmark') { var b2 = $('btn-toggle-quiz-bookmarks'); if (b2 && b2.classList.contains('is-active-toggle')) b2.click(); }
+    else if (k === 'quiz:solve') { var ab = document.querySelector('#quiz-solve-filter-group .quiz-solve-btn[data-solve-filter="all"]'); if (ab) ab.click(); }
+    else if (k === 'quiz:stats') { var cs = $('btn-clear-stats-filter'); if (cs) cs.click(); }
+    scheduleRefresh(80);
+  }
+
+  function bindEvents() {
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var tg = t.closest('[data-a095-toggle]');
+      if (tg) { e.preventDefault(); toggleDrawer(tg.getAttribute('data-a095-toggle')); return; }
+      var un = t.closest('[data-a095-unset]');
+      if (un) { e.preventDefault(); e.stopPropagation(); doUnset(un.getAttribute('data-a095-unset')); return; }
+      var pb = t.closest('[data-a095-proxybtn]');
+      if (pb) { e.preventDefault(); var rb = $(pb.getAttribute('data-a095-proxybtn')); if (rb) rb.click(); scheduleRefresh(60); return; }
+      var ps = t.closest('[data-a095-solve]');
+      if (ps) {
+        e.preventDefault();
+        var key = ps.getAttribute('data-a095-solve');
+        var rbtn = document.querySelector('#quiz-solve-filter-group .quiz-solve-btn[data-solve-filter="' + key + '"]');
+        if (rbtn) rbtn.click();
+        scheduleRefresh(60);
+        return;
+      }
+    }, false);
+    document.addEventListener('change', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var px = t.closest('[data-a095-proxy]');
+      if (px) {
+        var real = $(px.getAttribute('data-a095-proxy'));
+        if (real) {
+          real.value = px.value;
+          try { real.dispatchEvent(new Event('change', { bubbles: true })); } catch (err) {}
+        }
+        scheduleRefresh(80);
+        return;
+      }
+      scheduleRefresh(90);
+    }, true);
+    document.addEventListener('click', function () { scheduleRefresh(90); }, true);
+    document.addEventListener('input', function () { scheduleRefresh(140); }, true);
+    document.addEventListener('keyup', function () { scheduleRefresh(160); }, true);
+
+    /* 건수·옵션·칩·버튼 상태가 바뀌면 자동 갱신 */
+    var watch = ['c-badge-docs', 'c-badge-tl', 'c-badge-quiz', 'results-count', 'tl-total-badge',
+      'tl-studied-badge', 'tl-range-hint', 'tl-era-tabs',
+      'quiz-match-count', 'quiz-kw-filter-label', 'quiz-kw-chips', 'quiz-type-select', 'quiz-era-select',
+      'quiz-solve-filter-group', 'quiz-solve-filter-desc', 'btn-toggle-quiz-bookmarks', 'btn-toggle-bookmarks',
+      'btn-reveal-all-quiz', 'btn-quiz-type-mode-field', 'btn-quiz-type-mode-format',
+      'btn-quiz-order-asc', 'btn-quiz-order-desc', 'btn-era-scope-all', 'btn-era-scope-search',
+      'quiz-type-filter', 'docs-era-filter', 'category-filter', 'unit-mode',
+      'btn-quiz-height-toggle', 'btn-quiz-fullscreen', 'btn-tl-height-toggle', 'btn-tl-fullscreen',
+      'btn-toggle-quiz', 'btn-quiz-fullscreen', 'quiz-bookmark-count', 'tl-range-year'];
+    watch.forEach(function (id) {
+      var el = $(id);
+      if (!el || !window.MutationObserver) return;
+      try {
+        new MutationObserver(function () { scheduleRefresh(50); }).observe(el, {
+          attributes: true, childList: true, subtree: true, characterData: true
+        });
+      } catch (e) {}
+    });
+  }
+
+  function init() {
+    if (READY) return;
+    READY = true;
+    try { buildDocs(); } catch (e) { try { console.warn('[095] docs layout', e); } catch (e0) {} }
+    try { buildTl(); } catch (e) { try { console.warn('[095] timeline layout', e); } catch (e0) {} }
+    try { buildQuiz(); } catch (e) { try { console.warn('[095] quiz layout', e); } catch (e0) {} }
+    try { bindEvents(); } catch (e) {}
+    refreshAll();
+    setTimeout(refreshAll, 150);
+    setTimeout(refreshAll, 600);
+    setTimeout(refreshAll, 1500);
+    window.__a095 = {
+      open: OPEN,
+      refresh: refreshAll,
+      toggle: toggleDrawer,
+      unset: doUnset
+    };
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 0); });
+  } else {
+    setTimeout(init, 0);
+  }
 })();
 </script>
 <script id="khist-preview-script-90">
