@@ -5,7 +5,7 @@
      사용자가 화면을 만지거나 스크롤하는 동안에는 멈췄다가 조용해지면 이어서 받습니다.
    · 화면에서 요청되는 사진도 받는 즉시 저장해 두어 다음부터는 오프라인에서도 보입니다.
    · 다른 사이트(네이버·백과사전 링크 등) 요청은 저장하지 않습니다. */
-const VERSION = 'khist-pwa-093-v1';
+const VERSION = 'khist-pwa-094-v1';
 const CORE = [
   './index.html',
   './manifest.json',
