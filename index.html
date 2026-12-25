@@ -3877,6 +3877,27 @@ body.dark-mode #manual-modal #img-license-note-86{ background: #1e2f40 !importan
 body.dark-mode #manual-modal #img-license-note-86 strong{ color: #bfe0ff !important; }
 body.dark-mode #manual-modal #img-license-note-86 a{ color: #7cc4f5 !important; }
 </style>
+<style id="khist-101-quizbar">
+/* ══ [101] 문제창 요약바 — 풀이 상태 알약 바를 1줄로 옮기고 문제 출처·시기 중복 칸 제거 ══
+   · 1줄: 풀이 상태 알약 바(실제 #quiz-solve-filter-group) · 북마크 · ⚙ 필터 · ↺ 초기화 · ? 사용법
+   · 2줄: 적용 조건 칩 · 조건 설명(전체 2,456제 중 · … · N문제)
+   · 문제 출처·시기 실제 셀렉트는 [⚙ 필터 ▾] 서랍 안([출제·범위]·[시기·유형·키워드])에만 있습니다. */
+#context-status-quiz .a095-row1 > #quiz-solve-filter-group{
+  flex:0 0 auto; height:32px; max-width:100%; overflow:visible;
+}
+#context-status-quiz .a095-row1 > #quiz-solve-filter-group .quiz-solve-btn{ padding:0 7px; font-size:11px; }
+/* 서랍 안 문제 출처·시기 셀렉트가 칸 너비를 꽉 채우게 */
+.a095-drawer #quiz-type-filter{ flex:1 1 0 !important; min-width:0 !important; width:100%; }
+.a095-drawer #quiz-era-select{ flex:0 0 auto !important; width:100%; min-width:0; height:32px !important; }
+/* 095 폰 규칙(.a095-ctx #quiz-era-select{flex:1 1 110px})이 세로 칸(.a095-field) 안에서 높이 110px로 늘리던 것 차단 */
+@media (max-width: 720px){
+  /* 폰: 풀이 상태 알약 바가 첫 줄을 꽉 채우고, 필터·초기화·사용법은 다음 줄 오른쪽 정렬 */
+  #context-status-quiz .a095-row1 > #quiz-solve-filter-group{ flex:1 1 100%; width:100%; }
+  #context-status-quiz .a095-row1 > #quiz-solve-filter-group .quiz-solve-btn{ flex:1 1 0; min-width:0; padding:0 4px; justify-content:center; }
+  .a095-drawer #quiz-type-filter{ flex:1 1 0 !important; }
+  .a095-drawer #quiz-era-select{ flex:0 0 auto !important; }
+}
+</style>
 </head>
 <body class="min-h-screen flex flex-col antialiased">
 
@@ -3890,7 +3911,7 @@ body.dark-mode #manual-modal #img-license-note-86 a{ color: #7cc4f5 !important; 
           <div>
             <div class="flex items-center gap-1.5 flex-wrap">
               <h1 class="text-sm sm:text-base font-bold tracking-tight text-stone-900">한국사 학습 자료(검색/수정/삭제)</h1>
-              <span id="app-version-badge-88" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">✅ v100 · 2026-12-25 · 웹주소용 · 앱 설치(PWA)</span>
+              <span id="app-version-badge-88" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">✅ v101 · 2026-12-25 · 웹주소용 · 앱 설치(PWA)</span>
               <span id="app-last-modified-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200">(최종 수정된 날짜 : 26.12.25)</span>
               <span id="khist-preview-badge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-800 border border-sky-300" role="status">체험 전용 모드 (열람·풀이만 가능 · 수정·다운로드 비활성)</span>
             </div>
@@ -20154,21 +20175,19 @@ body.dark-mode #manual-modal #img-license-note-86 a{ color: #7cc4f5 !important; 
     var btnHeight = $('btn-quiz-height-toggle');
     var btnFs = $('btn-quiz-fullscreen');
 
-    /* 요약바 1줄 */
+    /* [101] 요약바 1줄: 풀이 상태 알약 바(실제 컨트롤) | 북마크 복습 | 필터 | 초기화 | 사용법
+       · 문제 출처·시기 드롭다운은 서랍 안에만 둡니다 — 같은 설정을 두 곳에 두지 않습니다. */
     var bar = mk('div', 'a095-bar');
     var row1 = mk('div', 'a095-row a095-row1');
-    if (selType) { addCls(selType, 'a095-ctl'); row1.appendChild(selType); }
-    if (selEra) { addCls(selEra, 'a095-ctl'); row1.appendChild(selEra); }
+    if (solveSeg) { addCls(solveSeg, 'a095-seg2', 'a095-solve-top'); row1.appendChild(solveSeg); }
     if (bkBtn) row1.appendChild(bkBtn);
     row1.appendChild(mk('span', 'a095-grow'));
     row1.appendChild(filterBtn('quiz'));
     if (clearBtn) { clearBtn.textContent = '↺ 초기화'; addCls(clearBtn, 'a095-btn', 'a095-ghost'); row1.appendChild(clearBtn); }
     if (manualBtn) { manualBtn.textContent = '? 사용법'; addCls(manualBtn, 'a095-btn', 'a095-ghost'); row1.appendChild(manualBtn); }
 
-    /* 요약바 2줄: 풀이 상태 seg | 적용 조건 칩 | 표시 N문제 */
+    /* [101] 요약바 2줄: 적용 조건 칩 | 조건 설명 + 표시 N문제 */
     var row2 = mk('div', 'a095-row a095-row2');
-    if (solveSeg) { addCls(solveSeg, 'a095-seg2'); row2.appendChild(solveSeg); }
-    row2.appendChild(mk('span', 'a095-sep'));
     var chipsEl = mk('span', 'a095-chips'); chipsEl.id = 'a095-chips-quiz';
     row2.appendChild(chipsEl);
     row2.appendChild(mk('span', 'a095-grow'));
@@ -20185,7 +20204,7 @@ body.dark-mode #manual-modal #img-license-note-86 a{ color: #7cc4f5 !important; 
 
     /* 🗂️ 출제·범위 */
     var cardA = grpCard('🗂️ 출제·범위');
-    cardA._body.appendChild(frow('문제 출처', makeProxySelect('quiz-type-filter', '문제 출처 선택(같은 설정)')));
+    if (selType) { addCls(selType, 'a095-ctl'); cardA._body.appendChild(frow('문제 출처', selType)); }
     var pBk = mk('button', 'a095-btn a095-xs', '★ 북마크 복습 (<span data-a095-copy="quiz-bookmark-count">0</span>)');
     pBk.type = 'button';
     pBk.setAttribute('data-a095-proxybtn', 'btn-toggle-quiz-bookmarks');
@@ -20195,18 +20214,9 @@ body.dark-mode #manual-modal #img-license-note-86 a{ color: #7cc4f5 !important; 
     if (chkWrong) cardA._body.appendChild(chkWrong);
     grid.appendChild(cardA);
 
-    /* ✅ 풀이·상태 */
+    /* ✅ 풀이·상태 — [101] 풀이 상태 알약 바는 맨 위 요약바로 옮겼습니다(중복 제거).
+       · 안내 문구 · 풀이 현황 · 풀이 초기화만 남깁니다. */
     var cardB = grpCard('✅ 풀이·상태');
-    var pSolve = makeSegProxy('a095-solve-proxy');
-    pSolve.setAttribute('aria-label', '풀이 상태 필터(같은 설정)');
-    [['all', '전체'], ['unsolved', '미풀이'], ['solved', '풀이완료'], ['correct', '정답'], ['wrong', '오답']].forEach(function (pair) {
-      var b = mk('button', 'quiz-solve-btn', esc(pair[1]) + ' <span class="a095-n"></span>');
-      b.type = 'button';
-      b.setAttribute('data-a095-solve', pair[0]);
-      b.setAttribute('aria-pressed', 'false');
-      pSolve.appendChild(b);
-    });
-    cardB._body.appendChild(pSolve);
     if (solveDesc) cardB._body.appendChild(solveDesc);
     var rStat = mk('div', 'a095-frow wrap');
     if (scoreBox) { addCls(scoreBox, 'a095-pill'); rStat.appendChild(scoreBox); }
@@ -20225,7 +20235,7 @@ body.dark-mode #manual-modal #img-license-note-86 a{ color: #7cc4f5 !important; 
 
     var fEra = mk('div', 'a095-field');
     fEra.appendChild(mk('span', 'a095-flbl', '시기'));
-    fEra.appendChild(makeProxySelect('quiz-era-select', '시기 선택(같은 설정)'));
+    if (selEra) { addCls(selEra, 'a095-ctl'); fEra.appendChild(selEra); }
     fg.appendChild(fEra);
 
     var fMode = mk('div', 'a095-field');
@@ -20602,10 +20612,7 @@ body.dark-mode #manual-modal #img-license-note-86 a{ color: #7cc4f5 !important; 
   }
   function syncQuizProxies() {
     if (!OPEN.quiz) return;
-    var pType = document.querySelector('.a095-drawer [data-a095-proxy="quiz-type-filter"]');
-    syncSelectProxy(pType, $('quiz-type-filter'));
-    var pEra = document.querySelector('.a095-drawer [data-a095-proxy="quiz-era-select"]');
-    syncSelectProxy(pEra, $('quiz-era-select'));
+    /* [101] 문제 출처·시기·풀이 상태는 서랍/요약바에 실제 컨트롤 하나씩만 있어 프록시 동기화가 필요 없습니다. */
     var realBk = $('btn-toggle-quiz-bookmarks');
     var pBk = document.querySelector('.a095-drawer [data-a095-proxybtn="btn-toggle-quiz-bookmarks"]');
     if (realBk && pBk) {
@@ -20615,18 +20622,6 @@ body.dark-mode #manual-modal #img-license-note-86 a{ color: #7cc4f5 !important; 
     }
     var cp = document.querySelector('[data-a095-copy="quiz-bookmark-count"]');
     if (cp && $('quiz-bookmark-count')) cp.textContent = $('quiz-bookmark-count').textContent;
-    var realBtns = document.querySelectorAll('#quiz-solve-filter-group .quiz-solve-btn');
-    Array.prototype.forEach.call(realBtns, function (rb) {
-      var key = rb.getAttribute('data-solve-filter') || 'all';
-      var pb = document.querySelector('.a095-solve-proxy .quiz-solve-btn[data-a095-solve="' + key + '"]');
-      if (!pb) return;
-      var act = rb.classList.contains('is-solve-active');
-      pb.classList.toggle('is-solve-active', act);
-      pb.setAttribute('aria-pressed', act ? 'true' : 'false');
-      var rs = rb.querySelector('span');
-      var pn = pb.querySelector('.a095-n');
-      if (pn) pn.textContent = rs ? rs.textContent : '';
-    });
     syncProxyViewBtn('btn-quiz-height-toggle', '');
     syncProxyViewBtn('btn-quiz-fullscreen', '⛶ ');
   }
