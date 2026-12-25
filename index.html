@@ -4145,6 +4145,97 @@ body.dark-mode #context-status-tl .a095-bar .a095-merge-body .a095-tlm-foot108 .
   #context-status-quiz .a095-row-origin109 > #a095-f-quiz{ margin-left:auto; }
 }
 </style>
+<style id="khist-110-quiztop">
+/* ══ [110] 문제창 맨 위 🛠️ 보기·초기화 카드 · 요약 카드 2번 정렬 (사용자 지시 #24400 · 캡처 1000104015) ══
+   · 맨 위: 🛠️ 보기·초기화 카드(늘 보임 · ⚙ 필터로 접히지 않음)
+      1줄: 정렬 [정순 ↑][역순 ↓] | [미풀이 해설 펼치기] · [검색조건 .TXT 저장] · [창 높이 고정] · [⛶ 전체화면] · [+ 문제 관리 탭으로]
+      2줄: [유형 초기화] · [시기 초기화] · [전체 필터 초기화] ............ [? 사용법]
+   · 가운데: 요약 카드 2번 정렬
+      윗줄: [전체·미풀이·풀이완료·정답·오답] ............ [⚙ 필터 ▾/▴] [↺ 초기화]
+      아랫줄: [문제 출처] [문제 출처 ▾] [★ 북마크 복습 (N)] [풀이 초기화 (N건에 대한 초기화)]
+      셋째 줄: 적용 조건 칩 · 전체 N문제 · 작은 회색 안내(#quiz-solve-filter-desc)
+   · 아래 서랍: 📅 시기·유형·키워드 ([⚙ 필터 ▾/▴]로 접기/펼치기) */
+
+/* ── 1) 맨 위 🛠️ 보기·초기화 카드 ── */
+#a095-quiz-view110.a095-grp{ gap:5px; padding:7px 9px 8px; }
+#a095-quiz-view110 .a095-grp-h{ min-height:0; }
+#a095-quiz-view110 .a095-vrow110{ display:flex; flex-wrap:wrap; align-items:center; gap:5px; min-width:0; }
+#a095-quiz-view110 .a095-vrow110 > *{ flex:0 0 auto; }
+#a095-quiz-view110 .a095-vrow110 > .a095-grow{ flex:1 1 auto; min-width:4px; }
+#a095-quiz-view110 .a095-vrow110 > .a095-order-seg{ height:28px !important; padding:2px !important; }
+#a095-quiz-view110 .a095-vrow110 > .a095-order-seg > button{ height:22px !important; padding:0 8px !important; font-size:10.5px !important; }
+#a095-quiz-view110 .a095-vrow110 > .a095-btn{ height:28px; border-radius:8px; font-size:10.5px; padding:0 8px; }
+#a095-quiz-view110 .a095-vrow110 > .a095-sep{ width:1px; height:18px; background:var(--a-line); }
+#a095-quiz-view110 #btn-reveal-all-quiz{ color:#24557f; }
+#a095-quiz-view110 #btn-reveal-all-quiz.is-reveal-on{ background-color:#0f766e !important; border-color:#0f766e !important; color:#fff !important; }
+#a095-quiz-view110 .qz-reset{ height:28px; border-radius:8px; border:1px solid var(--a-line2); background:var(--a-card); color:#24557f;
+  font-size:10.5px; font-weight:800; padding:0 9px; white-space:nowrap; cursor:pointer; box-sizing:border-box; }
+#a095-quiz-view110 .qz-reset:hover{ background:#eef7ff; }
+#a095-quiz-view110 .qz-reset.qz-reset-all{ background:var(--a-sky-100); border-color:#a9d3f2; color:var(--a-sky-700); }
+body.dark-mode #a095-quiz-view110 .qz-reset{ background-color:#1e2f40; border-color:#3d5872; color:#cfe3f5; }
+body.dark-mode #a095-quiz-view110 .qz-reset.qz-reset-all{ background-color:#24405a; border-color:#3d6484; color:#bfe0ff; }
+body.dark-mode #a095-quiz-view110 #btn-reveal-all-quiz{ color:#cfe3f5; }
+body.dark-mode #a095-quiz-view110 #btn-reveal-all-quiz.is-reveal-on{ background-color:#0f766e !important; color:#fff !important; }
+#a095-quiz-view110 .a095-vrow110 > .manual-btn{ margin-left:0; }
+
+/* ── 2) 가운데 요약 카드 — 윗줄: 알약 + ⚙ 필터 + ↺ 초기화 ── */
+#context-status-quiz .a095-row1{ gap:5px; align-items:center; }
+#context-status-quiz .a095-row1 > #quiz-solve-filter-group{ flex:0 0 auto; max-width:100%; }
+#context-status-quiz .a095-row1 > .a095-fbtn{ flex:0 0 auto; padding:0 8px !important; font-size:10.5px !important; }
+#context-status-quiz .a095-row1 > .ctx-clear{
+  flex:0 0 auto; padding:0 8px !important; font-size:10.5px !important;
+  text-decoration:none !important; background:transparent !important;
+  border:1px solid var(--a-line) !important; color:var(--a-ink2) !important;
+}
+
+/* ── 3) 가운데 요약 카드 — 아랫줄(문제 출처): [문제 출처] [▾] [★ 북마크 복습] [풀이 초기화] ── */
+#context-status-quiz .a095-row-origin110{ flex-wrap:nowrap; align-items:center; gap:5px; min-width:0; }
+#context-status-quiz .a095-row-origin110 > .a095-flbl{
+  flex:0 0 auto; font-size:11px; font-weight:800; color:var(--a-ink2); white-space:nowrap;
+}
+#context-status-quiz .a095-row-origin110 > #quiz-type-filter{
+  flex:1 1 0 !important; width:auto !important; min-width:0 !important; max-width:100% !important;
+  height:32px !important; box-sizing:border-box;
+}
+#context-status-quiz .a095-row-origin110 > #btn-toggle-quiz-bookmarks{
+  flex:0 0 auto; height:32px !important; padding:0 8px !important; border-radius:9px !important;
+  font-size:10.5px !important; line-height:1.15;
+}
+#context-status-quiz .a095-row-origin110 > #btn-reset-quiz-progress{
+  flex:0 0 auto; height:32px !important; padding:0 8px !important; border-radius:9px !important;
+  font-size:10.5px !important; line-height:1.15; max-width:100%; white-space:nowrap;
+}
+@media (min-width: 601px) and (max-width: 720px){
+  #context-status-quiz .a095-row-origin110 > #btn-toggle-quiz-bookmarks{ padding:0 6px !important; }
+  #context-status-quiz .a095-row-origin110 > #btn-reset-quiz-progress{ padding:0 6px !important; }
+  #context-status-quiz .a095-row1 > .a095-fbtn{ padding:0 6px !important; }
+  #context-status-quiz .a095-row1 > .ctx-clear{ padding:0 6px !important; }
+}
+@media (max-width: 520px){
+  /* 412px 폰: [문제 출처 ▾]가 첫 줄을 꽉 채우고, [★ 북마크 복습]·[풀이 초기화]는 다음 줄 오른쪽 정렬(자연 줄바꿈). */
+  #context-status-quiz .a095-row-origin110{ flex-wrap:wrap; row-gap:5px; }
+  #context-status-quiz .a095-row-origin110 > #quiz-type-filter{ flex:1 1 280px !important; }
+  #context-status-quiz .a095-row-origin110 > #btn-toggle-quiz-bookmarks{ margin-left:auto; }
+}
+
+/* ── 4) 가운데 요약 카드 — 셋째 줄: 적용 조건 칩 · 전체 N문제 · 작은 회색 안내 ── */
+#context-status-quiz .a095-r110sum{
+  flex-wrap:wrap; overflow-x:visible; row-gap:4px; gap:4px 6px; align-items:center;
+  padding-top:6px; border-top:1px dashed var(--a-grp-line);
+}
+#context-status-quiz .a095-r110sum > .a095-chips{ flex:0 1 auto; min-width:0; }
+#context-status-quiz .a095-r110sum > .a095-grow{ flex:1 1 auto; }
+#context-status-quiz .a095-r110sum > #a095-quiz-scope{ margin-left:auto; flex:0 1 auto; min-width:0; }
+#context-status-quiz .a095-r110sum > #quiz-solve-filter-desc{
+  flex:0 1 auto; min-width:0; min-height:0; max-height:none; overflow:visible; display:block; -webkit-line-clamp:unset;
+  font-size:10.5px; font-weight:600; color:#64748b !important; padding:0 2px; line-height:1.4; white-space:normal;
+}
+#context-status-quiz .a095-r110sum > #quiz-solve-filter-desc br{ display:none; }
+body.dark-mode #context-status-quiz .a095-r110sum > #quiz-solve-filter-desc{ color:#93aec4 !important; }
+@media (max-width: 520px){
+  #context-status-quiz .a095-r110sum > #quiz-solve-filter-desc{ flex:1 1 100%; }
+}
+</style>
 </head>
 <body class="min-h-screen flex flex-col antialiased">
 
@@ -4158,7 +4249,7 @@ body.dark-mode #context-status-tl .a095-bar .a095-merge-body .a095-tlm-foot108 .
           <div>
             <div class="flex items-center gap-1.5 flex-wrap">
               <h1 class="text-sm sm:text-base font-bold tracking-tight text-stone-900">한국사 학습 자료(검색/수정/삭제)</h1>
-              <span id="app-version-badge-88" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">✅ v109 · 2026-12-25 · 웹주소용 · 앱 설치(PWA)</span>
+              <span id="app-version-badge-88" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">✅ v110 · 2026-12-25 · 웹주소용 · 앱 설치(PWA)</span>
               <span id="app-last-modified-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200">(최종 수정된 날짜 : 26.12.25)</span>
               <span id="khist-preview-badge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-800 border border-sky-300" role="status">체험 전용 모드 (열람·풀이만 가능 · 수정·다운로드 비활성)</span>
             </div>
@@ -17546,8 +17637,8 @@ body.dark-mode #context-status-tl .a095-bar .a095-merge-body .a095-tlm-foot108 .
 
 <script id="manual-script-70">
 (function () {
-  var MM_IMGS = {"d1_search": "images/img_220.webp?v=109", "d2_filter": "images/img_221.webp?v=109", "d3_card": "images/img_222.webp?v=109", "d4_viewer": "images/img_223.webp?v=109", "d5_to_quiz": "images/img_224.webp?v=109", "d6_mng": "images/img_225.webp?v=109", "t1_top": "images/img_226.webp?v=109", "g1_swipe": "images/img_227.webp?v=109", "t2_year": "images/img_228.webp?v=109", "t3_drawer": "images/img_229.webp?v=109", "t4_detail": "images/img_230.webp?v=109", "t5_detail_quiz": "images/img_231.webp?v=109", "t6_mng": "images/img_232.webp?v=109", "t7_clear": "images/img_233.webp?v=109", "q1_topbar": "images/img_234.webp?v=109", "q9_kw": "images/img_235.webp?v=109", "q2_filters": "images/img_236.webp?v=109", "q3_card": "images/img_237.webp?v=109", "q4_answered": "images/img_238.webp?v=109", "g3_quizbtns": "images/img_239.webp?v=109", "q6_reset": "images/img_240.webp?v=109", "q7_mng": "images/img_241.webp?v=109", "q8_bulk": "images/img_242.webp?v=109", "s1_summary": "images/img_243.webp?v=109", "s2_pie": "images/img_244.webp?v=109", "s3_weak_quiz": "images/img_245.webp?v=109", "s4_cards": "images/img_246.webp?v=109", "b1_mng": "images/img_247.webp?v=109", "b2_backup": "images/img_248.webp?v=109", "b3_restore": "images/img_249.webp?v=109"};
-  var MM_DATA = {"docs": [{"t": "검색해서 찾기", "img": "d1_search", "steps": ["맨 위 둥근 칸을 누르고 찾고 싶은 말을 적어요. (예: 광종)", "파란 [통합 검색] 단추를 눌러요. 폰 자판의 [검색]을 눌러도 돼요.", "몇 건을 찾았는지 [📄 표시 6건] 줄에 숫자로 알려줘요. (검색: 광종)"], "hint": "맨 위 검색칸에 적은 말은 본자료·연표·문제 세 창에 모두 걸려요. 한 창이 비어 보이면 [↺ 초기화]를 눌러요."}, {"t": "시기·영역을 골라요", "img": "d2_filter", "steps": ["[⚙ 필터 ▾]를 누르면 펼쳐지는 카드 왼쪽에 [시기]가 있어요. 선사시대·고려시대·조선시대처럼 여덟 가지 중에서 골라요. 괄호 안 숫자는 지금 조건에 그 시기에 맞는 자료 수예요.", "[영역]: 개요·왕대별·인물별 / 정치·제도 / 대외항쟁·독립운동 / 경제·사회 / 문화·학문·종교 / 전체 역사 타임라인 중에서 골라요. 여기도 괄호 안에 자료 수가 나와요.", "[단위]: 한 줄씩(문장 / 줄 단위) 볼지, 문단 덩어리(주제 / 문단 블록 단위)로 볼지 골라요.", "오른쪽 줄에 [북마크]·[암기 모드]·[글자 크기]가 나란히 있어요. [북마크]를 누르면 내가 저장해 둔 글만 모아 봐요."], "hint": "펼친 서랍은 한 카드로 합쳐져 있어요 — 왼쪽에 [시기]·[영역]·[단위], 오른쪽에 [북마크]·[암기 모드]·[글자 크기], 그 아래 점선 밑으로 학습 현황과 검색어 줄이 이어져요. 맨 위 요약바의 [시기]·[영역] 칸에서도 똑같이 고를 수 있고, 시기와 영역은 함께 걸려요(예: 고려시대 + 정치·제도). 괄호 안 숫자는 지금 고른 조건에서 그 항목에 해당하는 자료 수이고, [📄 표시 13건]과 늘 같아요. [↺ 초기화]를 누르면 시기·영역이 모두 전체로 돌아가요."}, {"t": "글 한 칸 누르기", "img": "d3_card", "steps": ["이 줄은 그 글이 어느 부분인지 알려줘요. (정치·제도 537~547줄)", "내가 찾던 말은 노란색으로 칠해져요. (광종)", "☆를 누르면 이 글을 저장해 둬요. (🔊 옆의 ☆)"]}, {"t": "크게 열린 창", "img": "d4_viewer", "steps": ["맨 위에 어느 부분의 글인지 나와요. (정치·제도 537~547줄)", "[문제 탭 이동 →]을 누르면 이 글에 맞는 문제가 열려요.", "[✕]를 누르면 닫혀요. 맨 아래 [다음자료 ↓]를 누르면 옆 글로 넘어가요."]}, {"t": "본자료에서 문제로", "img": "d5_to_quiz", "steps": ["요약바의 조건 칸을 보면 어떤 검색어·시기·영역으로 찾아왔는지 알 수 있어요. (검색: 광종 · 시기: 고려시대 · 분야: 정치·제도)", "그 조건에 맞는 문제가 몇 개인지 노란 [10문제] 표시에 보여요.", "맨 위 [고려시대 (10)]처럼 시기를 바꾸면 더 넓게 볼 수 있어요."], "hint": "조건을 모두 풀려면 [↺ 초기화]를 눌러요."}, {"t": "본자료 관리 (글 고치기)", "img": "d6_mng", "steps": ["위쪽 [⚙️ 본자료 관리] 탭을 눌러요.", "오른쪽 위 [🔒 수정 잠금] 스위치를 켜야 글을 고칠 수 있어요. 끄면 읽기만 돼요."]}], "tl": [{"t": "연표 창 둘러보기", "img": "t1_top", "steps": ["[연도 범위] 왼쪽 칸에 기준 연도를 적고, [±] 옆 칸에 몇 년까지 볼지 적어요. (예: 1392 · 50)", "시대 단추 줄은 [⏳ 한국사 연표 요점 정리] 제목 바로 아래·첫 연표 줄 바로 위에 있어요. 옆으로 밀면 더 나와요. (지금은 [남…]에서 잘려 있어요)"], "hint": "[⚙ 필터 ▾]를 누르면 열리는 서랍에 학습 완료한 연표만 보기·정렬·검색 연표 저장(.txt)·창 높이 고정·⛶ 전체화면 단추가 한 카드로 모여 있어요. 필터를 접어도 시대 단추 줄은 연표 목록 바로 위에 그대로 보여요."}, {"t": "시대 단추 줄 밀기", "img": "g1_swipe", "steps": ["연표 목록 바로 위(제목 줄 바로 아래)의 시대 단추 줄을 손가락으로 왼쪽으로 밀면 [남북국시대·고려시대·조선시대…]가 더 나와요. 오른쪽으로 밀면 되돌아가요."]}, {"t": "연도로 찾기", "img": "t2_year", "steps": ["[연도 범위] 왼쪽 칸에 기준 연도를 적어요. (예: 1392 / 기원전은 - 를 앞에 붙여요)", "[±] 옆 칸에 몇 년까지 볼지 적어요. 50이면 앞뒤 50년이에요.", "[⚙ 필터 ▾] 서랍 카드 맨 아래 안내 줄에 “1342~1442년”처럼 알려 주고 그 시대 단추로 데려다줘요. (41건)"], "hint": "연도를 적고 Enter를 누르면 요약바에 [연도: 1392 ±50년] 칸이 생겨요. 그 칸의 ✕를 누르거나 [범위 초기화]를 누르면 원래대로 돌아와요."}, {"t": "연표 서랍 — 한 카드로 합쳐진 필터", "img": "t3_drawer", "steps": ["[⚙ 필터 ▾]를 누르면 요약바 아래로 서랍이 한 카드로 펼쳐져요. [학습 완료 0건]·[정렬]·[검색 연표 저장(.txt)]·[창 높이 고정]·[⛶ 전체화면]·[+ 연표 관리 탭으로]가 같은 한 줄에 나란히 있어요.", "[정렬]에서 [연대순 (과거 → 최신)]·[역연대순 (최신 → 과거)]을 바꾸고, [검색 연표 저장(.txt)]은 지금 화면의 연표를 글로 내려받아요. [창 높이 고정]·[⛶ 전체화면]으로 연표 창을 넓게 보고, [+ 연표 관리 탭으로]를 누르면 연표를 더하거나 지우는 곳으로 가요."], "hint": "서랍 카드 맨 위 [학습 완료 0건] 단추는 학습 완료한 연표만 보여 줘요. 다시 누르면 전체 연표로 돌아와요."}, {"t": "연표 한 줄 누르기", "img": "t4_detail", "steps": ["연도·시대와 사건 이름이 나와요. (기원전 700000년 · 선사시대 · 구석기 시대 시작)", "위 탭에서 핵심 요약 / 본문 연동 자료 / 관련 문제를 골라 봐요."], "hint": "오른쪽 위 [닫기 ✕]를 누르면 닫혀요. [학습 체크]를 누르면 이 연표를 학습 완료로 표시해요."}, {"t": "관련 문제 풀기", "img": "t5_detail_quiz", "steps": ["[미풀이만 보기]에 체크하면 안 푼 문제만 남아요.", "답이라고 생각하는 번호를 톡 누르면 바로 맞았는지 알려줘요.", "오른쪽 위 [닫기 ✕]를 누르면 닫혀요."]}, {"t": "연표 관리", "img": "t6_mng", "steps": ["위쪽 [🗓️ 연표 관리] 탭을 눌러요.", "[전체 삭제]는 연표를 몽땅 지워요. 함부로 누르면 안 돼요!", "아래 칸에 시대·연도·사건을 적고 [항목 저장]을 눌러요."]}, {"t": "지우기 전 확인창", "img": "t7_clear", "steps": ["무엇이 몇 건 지워지는지 먼저 알려줘요. (현재 등록된 연표: 733건)", "[전체 삭제] 빨간 단추는 정말 지울 때만 눌러요. 무서우면 [취소]를 눌러요."]}], "quiz": [{"t": "상단 요약바 — 풀이 상태 알약 · 북마크 복습 · 풀이 초기화 · 사용법", "img": "q1_topbar", "steps": ["[전체 2456] · [미풀이 2210] · [풀이완료 246] · [정답 152] · [오답 94] — 하나를 누르면 그 상태의 문제만 모여요. 숫자는 지금 조건에 맞는 문제 수예요.", "바로 옆 [★ 북마크 복습 (0)]을 누르면 북마크한 문제만 모여요. [풀이 초기화 (246건에 대한 초기화)]는 지금 조건의 풀이 기록만 지워요.", "[? 사용법]을 누르면 이 설명서가 열려요.", "아래 [문제 출처] 줄에는 문제 출처 드롭다운 옆에 [⚙ 필터 ▾]와 [↺ 초기화]가 있어요. [⚙ 필터 ▾]를 누르면 시기·유형·키워드를 고르는 서랍이 펼쳐지고, [↺ 초기화]는 고른 조건을 모두 되돌려요.", "맨 아래 줄에는 지금 고른 조건 칩과 [전체 2,456문제]가 보여요. 고른 조건이 없으면 ‘적용 조건 없음’이라고 나와요."], "hint": "풀이 상태 알약 옆에 [★ 북마크 복습]·[풀이 초기화]·[? 사용법]이 한 줄로 나란히 있고, 그 아래 [문제 출처] 줄에 [⚙ 필터 ▾]·[↺ 초기화]가 항상 보여요. [⚙ 필터 ▾]를 누르면 서랍이 펼쳐져요."}, {"t": "문제 종류 고르기 (펼친 상단 칸)", "img": "q2_filters", "steps": ["[문제 출처]에서 한능검 기출만·공무원 기출만·예상문제만 중 하나를 골라 볼 수 있어요. (지금은 전체) 맨 위 요약바 바로 아래에 늘 보이는 줄이에요.", "작은 회색 줄은 지금 풀이 상태 설명이에요. [⚙ 필터 ▾]를 누르면 이 줄과 아래 [📅 시기·유형·키워드] 칸이 펼쳐져요.", "[시기]를 먼저 골라요. 괄호 안 숫자는 그 시기에 맞는 문제 수예요. (전체 시기 2456) 유형·키워드를 골라도 시기 숫자는 그대로예요.", "[유형 기준]을 [분야별]·[출제유형별] 중에서 골라요. 아래 유형 숫자는 위에서 고른 시기 안에서 나뉘어요. (시기를 바꾸면 유형 숫자도 그 시기 기준으로 다시 바뀌어요)", "[유형]에서 분야를 골라요. 분야는 4개예요. (전체 시기: 정치·제도 1063 · 대외항쟁·독립운동 498 · 경제·사회 446 · 문화·학문·종교 449)"], "hint": "순서는 시기 → 유형 → 키워드예요. 시기 숫자는 유형·키워드와 상관없이 그대로이고, 유형 숫자는 시기까지만 반영하며, 키워드 칩 숫자는 시기·유형을 모두 반영해요. ★ 북마크 복습·풀이 초기화·? 사용법은 맨 위 요약바 첫 줄에, 문제 출처·⚙ 필터·↺ 초기화는 그 아래 문제 출처 줄에 늘 보여요."}, {"t": "키워드로 찾기", "img": "q9_kw", "steps": ["[키워드 검색] 칸에 낱말을 적으면 그 낱말이 든 문제만 찾아요. (예: 대동법)", "아래에 나오는 키워드 단추([대동법 22])는 옆으로 밀면 더 나와요. 하나를 누르면 그 키워드 문제만 모여요."], "hint": "맨 위 통합 검색칸에 적은 말도 문제를 좁혀요. 이상하면 [전체 필터 초기화]를 눌러요."}, {"t": "문제 한 칸", "img": "q3_card", "steps": ["무슨 문제인지 알려줘요. (한능검 기출 · 선사시대 · 1번)", "답이라고 생각하는 번호를 톡 눌러요. (①~⑤)", "☆ 북마크를 누르면 나중에 다시 볼 문제로 저장해요."], "hint": "[💡 힌트]를 누르면 3단계 힌트가 나와요. [정답 보기]를 누르면 답만 바로 볼 수 있어요."}, {"t": "맞았는지 바로 알려줘요", "img": "q4_answered", "steps": ["내가 고른 답 — 틀리면 빨간 테두리와 줄이 그어져요.", "정답은 초록색으로 보여요. (정답: ④)", "아래에 설명이 나와요. [다시 풀기]를 누르면 처음부터 다시 풀 수 있어요."]}, {"t": "서랍 🛠️ 보기·초기화 — 정렬 · 미풀이 해설 · 창 높이 고정 · 전체화면", "img": "g3_quizbtns", "steps": ["[정순 ↑]·[역순 ↓]으로 문제 순서를 바꿔요. (정순: 선사시대 → 현대, 역순: 현대 → 선사시대)", "[미풀이 해설 펼치기]를 누르면 안 푼 문제의 설명까지 보여요. 다시 누르면 접혀요.", "[창 높이 고정]을 누르면 목록이 정해진 길이의 창 안에 들어가고, 그 안에서 위아래로 내려 봐요. 다시 누르면 길게 펼쳐져요.", "[⛶ 전체화면]을 누르면 화면을 꽉 채워 넓게 봐요. 다시 누르면 원래대로 돌아와요.", "[전체 필터 초기화]를 누르면 시기·유형·키워드·검색 조건이 모두 되돌아가요. ([유형 초기화]·[시기 초기화]로 하나씩만 되돌릴 수도 있어요)"], "hint": "문제 연동창 맨 위에도 같은 [창 높이 고정]·[⛶ 전체화면] 단추가 있어요. [풀이 초기화]는 맨 위 요약바 첫 줄([전체·미풀이·풀이완료·정답·오답] 옆)에 늘 보여요."}, {"t": "풀이 초기화 (되돌릴 수 없어요)", "img": "q6_reset", "steps": ["몇 개를 지우는지 큰 글씨로 먼저 알려줘요. (현재 검색된 247건의 문제를 초기화합니다)", "[초기화]를 누르면 지워져요. 되돌릴 수 없어요! 무서우면 [취소]를 눌러요."], "hint": "[풀이 초기화] 단추는 맨 위 요약바 첫 줄([전체·미풀이·풀이완료·정답·오답] 옆)에 늘 보여요. 지금 검색 조건의 풀이 기록만 지우고, 조건 밖의 기록은 그대로 남습니다."}, {"t": "문제 관리", "img": "q7_mng", "steps": ["[조회 구분]에서 어떤 문제를 볼지 골라요. (예: 1. 전체문제)", "[일괄 삭제 (2456)] — 고른 종류의 문제를 몽땅 지워요. 풀이 기록도 같이 사라져요.", "목록에서 한 문제만 [수정]하거나 [삭제]할 수 있어요."], "hint": "위쪽 [🗂️ 문제 관리] 탭에서 열려요."}, {"t": "일괄 삭제 확인창", "img": "q8_bulk", "steps": ["몇 문제가 지워지는지, 풀이 기록도 같이 지워지는지 알려줘요. (대상: 2456문제 · 이 중 풀이 기록 247건도 함께 삭제됩니다)", "[일괄 삭제] 빨간 단추를 눌러야 진짜로 지워져요. 무서우면 [취소]를 눌러요."]}], "stats": [{"t": "통계 한눈에 보기", "img": "s1_summary", "steps": ["총 오답률·복습 완료율·풀이 현황을 숫자로 보여줘요. (총 오답률 38.5% · 복습 완료율 41.1% · 풀이 현황 247 / 2456)", "원 모양 파이 4개(일자별·시기별·유형별·키워드별): 한 번 누르면 아래 순위가 그 기준으로 바뀌어요.", "취약 TOP 5: 잘 틀리는 것부터 1~5위로 보여줘요. 유형별은 4개 분야라 TOP 4예요."], "hint": "파이를 두 번 톡톡 누르면 그 항목의 상세 카드로 내려가요. 맨 위 [전체 문제] 칸에서 한능검 기출·공무원 기출·예상문제로 나눠 볼 수도 있어요."}, {"t": "파이 눌러 기준 바꾸기", "img": "s2_pie", "steps": ["누른 파이에 진한 테두리가 생겨요. (유형별 — 분야 4개 기준)", "아래 순위표도 같이 바뀌어요. (예: 유형별 → 대외항쟁·독립운동 · 정치·제도 · 경제·사회 · 문화·학문·종교)"], "hint": "다시 한 번 누르면 다른 기준으로 바꿀 수 있어요."}, {"t": "순위표에서 바로 풀기", "img": "s3_weak_quiz", "steps": ["[조건 해제]를 누르면 전체 문제로 돌아가요.", "[← 학습통계]를 누르면 통계로 돌아가요.", "통계에서 골라 온 문제만 모여 있어요. (📊 통계 조건: 대외항쟁·독립운동 오답 · 23제) 틀린 문제를 다시 풀어 볼 수 있어요."], "hint": "순위표에서 한 줄을 두 번 톡톡 누르면 바로 이 화면으로 와요."}, {"t": "통계 카드 4개", "img": "s4_cards", "steps": ["카드 4개([일자별 · 월별]·[시기별]·[유형별]·[키워드별])를 누르면 접히고 펼쳐져요. 펼치면 그래프와 [전체 N제 풀기]·[오답 N제 풀기] 단추가 나와요."], "hint": "접힌 카드에도 요약 그래프와 가장 많이 틀린 항목이 보여요. [유형별] 카드는 분야 4종(정치·대외·경제·문화) 기준이에요."}], "bk": [{"t": "백업 단추는 두 짝이에요", "img": "b1_mng", "steps": ["위쪽 [⚙️ 본자료 관리] 탭을 눌러요.", "왼쪽의 초록빛 두 단추 — [📁 본자료 .TXT 등록]·[📄 본자료 .TXT 저장]: 내가 쓴 본문 글자만 다뤄요.", "오른쪽의 파란 두 단추 — [📤 전체 백업 (.json)]·[📥 전체 복원 (.json)]: 본문·연표·문제·기록을 통째로 다뤄요."], "hint": "연표 관리와 문제 관리에도 같은 짝이 있어요. 연표는 [📄 연표 .TXT 저장]·[📁 연표 .TXT 등록], 문제는 [📄 문제 .TXT 저장]·[📁 문제 .TXT 등록]이에요."}, {"t": "전체 백업 (.json) — 창 없이 한 번", "img": "b2_backup", "steps": ["[📤 전체 백업 (.json)]을 한 번 눌러요. 따로 뜨는 창이 없어요.", "크롬에서는 곧바로 백업 파일이 내려받아져요. 아래 알림줄에 파일 이름이 나와요. (한국사_데이터백업_261225.json) 앱(.apk)에서는 공유 창이 떠요 — 드라이브·내 파일·카톡으로 보내 두세요."], "hint": "백업 파일 하나에 본자료·연표·문제·풀이 기록·북마크·연표 학습 체크·설정이 모두 들어 있어요. 공유도 막히면 백업 글자를 복사해 두었다고 알려 줘요."}, {"t": "전체 복원 (.json) — 확인 한 번", "img": "b3_restore", "steps": ["[📥 전체 복원 (.json)]을 눌러요. 파일 고르는 창이 떠서 백업 파일(.json)을 고르면, 문제 2456개·풀이 기록 247건이 어떻게 바뀌는지 딱 한 번 물어봐요. [확인]을 누르면 그대로 복원되고 화면이 새로 고쳐져요.", "무서우면 [취소]를 눌러요. 아래 알림줄처럼 ‘복원을 취소했습니다’가 뜨고 지금 기록은 그대로 남아요."], "hint": "복원은 되돌릴 수 없어요. 먼저 [📤 전체 백업 (.json)]으로 지금 기록을 저장해 두세요."}]};
+  var MM_IMGS = {"d1_search": "images/img_220.webp?v=110", "d2_filter": "images/img_221.webp?v=110", "d3_card": "images/img_222.webp?v=110", "d4_viewer": "images/img_223.webp?v=110", "d5_to_quiz": "images/img_224.webp?v=110", "d6_mng": "images/img_225.webp?v=110", "t1_top": "images/img_226.webp?v=110", "g1_swipe": "images/img_227.webp?v=110", "t2_year": "images/img_228.webp?v=110", "t3_drawer": "images/img_229.webp?v=110", "t4_detail": "images/img_230.webp?v=110", "t5_detail_quiz": "images/img_231.webp?v=110", "t6_mng": "images/img_232.webp?v=110", "t7_clear": "images/img_233.webp?v=110", "q1_topbar": "images/img_234.webp?v=110", "q9_kw": "images/img_235.webp?v=110", "q2_filters": "images/img_236.webp?v=110", "q3_card": "images/img_237.webp?v=110", "q4_answered": "images/img_238.webp?v=110", "g3_quizbtns": "images/img_239.webp?v=110", "q6_reset": "images/img_240.webp?v=110", "q7_mng": "images/img_241.webp?v=110", "q8_bulk": "images/img_242.webp?v=110", "s1_summary": "images/img_243.webp?v=110", "s2_pie": "images/img_244.webp?v=110", "s3_weak_quiz": "images/img_245.webp?v=110", "s4_cards": "images/img_246.webp?v=110", "b1_mng": "images/img_247.webp?v=110", "b2_backup": "images/img_248.webp?v=110", "b3_restore": "images/img_249.webp?v=110"};
+  var MM_DATA = {"docs": [{"t": "검색해서 찾기", "img": "d1_search", "steps": ["맨 위 둥근 칸을 누르고 찾고 싶은 말을 적어요. (예: 광종)", "파란 [통합 검색] 단추를 눌러요. 폰 자판의 [검색]을 눌러도 돼요.", "몇 건을 찾았는지 [📄 표시 6건] 줄에 숫자로 알려줘요. (검색: 광종)"], "hint": "맨 위 검색칸에 적은 말은 본자료·연표·문제 세 창에 모두 걸려요. 한 창이 비어 보이면 [↺ 초기화]를 눌러요."}, {"t": "시기·영역을 골라요", "img": "d2_filter", "steps": ["[⚙ 필터 ▾]를 누르면 펼쳐지는 카드 왼쪽에 [시기]가 있어요. 선사시대·고려시대·조선시대처럼 여덟 가지 중에서 골라요. 괄호 안 숫자는 지금 조건에 그 시기에 맞는 자료 수예요.", "[영역]: 개요·왕대별·인물별 / 정치·제도 / 대외항쟁·독립운동 / 경제·사회 / 문화·학문·종교 / 전체 역사 타임라인 중에서 골라요. 여기도 괄호 안에 자료 수가 나와요.", "[단위]: 한 줄씩(문장 / 줄 단위) 볼지, 문단 덩어리(주제 / 문단 블록 단위)로 볼지 골라요.", "오른쪽 줄에 [북마크]·[암기 모드]·[글자 크기]가 나란히 있어요. [북마크]를 누르면 내가 저장해 둔 글만 모아 봐요."], "hint": "펼친 서랍은 한 카드로 합쳐져 있어요 — 왼쪽에 [시기]·[영역]·[단위], 오른쪽에 [북마크]·[암기 모드]·[글자 크기], 그 아래 점선 밑으로 학습 현황과 검색어 줄이 이어져요. 맨 위 요약바의 [시기]·[영역] 칸에서도 똑같이 고를 수 있고, 시기와 영역은 함께 걸려요(예: 고려시대 + 정치·제도). 괄호 안 숫자는 지금 고른 조건에서 그 항목에 해당하는 자료 수이고, [📄 표시 13건]과 늘 같아요. [↺ 초기화]를 누르면 시기·영역이 모두 전체로 돌아가요."}, {"t": "글 한 칸 누르기", "img": "d3_card", "steps": ["이 줄은 그 글이 어느 부분인지 알려줘요. (정치·제도 537~547줄)", "내가 찾던 말은 노란색으로 칠해져요. (광종)", "☆를 누르면 이 글을 저장해 둬요. (🔊 옆의 ☆)"]}, {"t": "크게 열린 창", "img": "d4_viewer", "steps": ["맨 위에 어느 부분의 글인지 나와요. (정치·제도 537~547줄)", "[문제 탭 이동 →]을 누르면 이 글에 맞는 문제가 열려요.", "[✕]를 누르면 닫혀요. 맨 아래 [다음자료 ↓]를 누르면 옆 글로 넘어가요."]}, {"t": "본자료에서 문제로", "img": "d5_to_quiz", "steps": ["요약바의 조건 칸을 보면 어떤 검색어·시기·영역으로 찾아왔는지 알 수 있어요. (검색: 광종 · 시기: 고려시대 · 분야: 정치·제도)", "그 조건에 맞는 문제가 몇 개인지 노란 [10문제] 표시에 보여요.", "맨 위 [고려시대 (10)]처럼 시기를 바꾸면 더 넓게 볼 수 있어요."], "hint": "조건을 모두 풀려면 [↺ 초기화]를 눌러요."}, {"t": "본자료 관리 (글 고치기)", "img": "d6_mng", "steps": ["위쪽 [⚙️ 본자료 관리] 탭을 눌러요.", "오른쪽 위 [🔒 수정 잠금] 스위치를 켜야 글을 고칠 수 있어요. 끄면 읽기만 돼요."]}], "tl": [{"t": "연표 창 둘러보기", "img": "t1_top", "steps": ["[연도 범위] 왼쪽 칸에 기준 연도를 적고, [±] 옆 칸에 몇 년까지 볼지 적어요. (예: 1392 · 50)", "시대 단추 줄은 [⏳ 한국사 연표 요점 정리] 제목 바로 아래·첫 연표 줄 바로 위에 있어요. 옆으로 밀면 더 나와요. (지금은 [남…]에서 잘려 있어요)"], "hint": "[⚙ 필터 ▾]를 누르면 열리는 서랍에 학습 완료한 연표만 보기·정렬·검색 연표 저장(.txt)·창 높이 고정·⛶ 전체화면 단추가 한 카드로 모여 있어요. 필터를 접어도 시대 단추 줄은 연표 목록 바로 위에 그대로 보여요."}, {"t": "시대 단추 줄 밀기", "img": "g1_swipe", "steps": ["연표 목록 바로 위(제목 줄 바로 아래)의 시대 단추 줄을 손가락으로 왼쪽으로 밀면 [남북국시대·고려시대·조선시대…]가 더 나와요. 오른쪽으로 밀면 되돌아가요."]}, {"t": "연도로 찾기", "img": "t2_year", "steps": ["[연도 범위] 왼쪽 칸에 기준 연도를 적어요. (예: 1392 / 기원전은 - 를 앞에 붙여요)", "[±] 옆 칸에 몇 년까지 볼지 적어요. 50이면 앞뒤 50년이에요.", "[⚙ 필터 ▾] 서랍 카드 맨 아래 안내 줄에 “1342~1442년”처럼 알려 주고 그 시대 단추로 데려다줘요. (41건)"], "hint": "연도를 적고 Enter를 누르면 요약바에 [연도: 1392 ±50년] 칸이 생겨요. 그 칸의 ✕를 누르거나 [범위 초기화]를 누르면 원래대로 돌아와요."}, {"t": "연표 서랍 — 한 카드로 합쳐진 필터", "img": "t3_drawer", "steps": ["[⚙ 필터 ▾]를 누르면 요약바 아래로 서랍이 한 카드로 펼쳐져요. [학습 완료 0건]·[정렬]·[검색 연표 저장(.txt)]·[창 높이 고정]·[⛶ 전체화면]·[+ 연표 관리 탭으로]가 같은 한 줄에 나란히 있어요.", "[정렬]에서 [연대순 (과거 → 최신)]·[역연대순 (최신 → 과거)]을 바꾸고, [검색 연표 저장(.txt)]은 지금 화면의 연표를 글로 내려받아요. [창 높이 고정]·[⛶ 전체화면]으로 연표 창을 넓게 보고, [+ 연표 관리 탭으로]를 누르면 연표를 더하거나 지우는 곳으로 가요."], "hint": "서랍 카드 맨 위 [학습 완료 0건] 단추는 학습 완료한 연표만 보여 줘요. 다시 누르면 전체 연표로 돌아와요."}, {"t": "연표 한 줄 누르기", "img": "t4_detail", "steps": ["연도·시대와 사건 이름이 나와요. (기원전 700000년 · 선사시대 · 구석기 시대 시작)", "위 탭에서 핵심 요약 / 본문 연동 자료 / 관련 문제를 골라 봐요."], "hint": "오른쪽 위 [닫기 ✕]를 누르면 닫혀요. [학습 체크]를 누르면 이 연표를 학습 완료로 표시해요."}, {"t": "관련 문제 풀기", "img": "t5_detail_quiz", "steps": ["[미풀이만 보기]에 체크하면 안 푼 문제만 남아요.", "답이라고 생각하는 번호를 톡 누르면 바로 맞았는지 알려줘요.", "오른쪽 위 [닫기 ✕]를 누르면 닫혀요."]}, {"t": "연표 관리", "img": "t6_mng", "steps": ["위쪽 [🗓️ 연표 관리] 탭을 눌러요.", "[전체 삭제]는 연표를 몽땅 지워요. 함부로 누르면 안 돼요!", "아래 칸에 시대·연도·사건을 적고 [항목 저장]을 눌러요."]}, {"t": "지우기 전 확인창", "img": "t7_clear", "steps": ["무엇이 몇 건 지워지는지 먼저 알려줘요. (현재 등록된 연표: 733건)", "[전체 삭제] 빨간 단추는 정말 지울 때만 눌러요. 무서우면 [취소]를 눌러요."]}], "quiz": [{"t": "맨 위 🛠️ 보기·초기화 카드 · 요약 카드 2번 정렬(풀이 상태 알약 · 문제 출처 · 북마크 복습 · 풀이 초기화)", "img": "q1_topbar", "steps": ["맨 위 [🛠️ 보기·초기화] 카드 첫 줄: [정렬 정순 ↑·역순 ↓] | [미풀이 해설 펼치기] · [검색조건 .TXT 저장] · [창 높이 고정] · [⛶ 전체화면] · [+ 문제 관리 탭으로] — ⚙ 필터를 접어도 늘 보여요.", "같은 카드 둘째 줄: [유형 초기화] · [시기 초기화] · [전체 필터 초기화]이고, 오른쪽 끝 [? 사용법]을 누르면 이 설명서가 열려요.", "그 아래 요약 카드 윗줄: [전체 2456] · [미풀이 2210] · [풀이완료 246] · [정답 152] · [오답 94] — 하나를 누르면 그 상태의 문제만 모여요. 오른쪽 끝 [⚙ 필터 ▾]를 누르면 [📅 시기·유형·키워드] 서랍이 펼쳐지고, [↺ 초기화]는 고른 조건을 모두 되돌려요.", "요약 카드 아랫줄: [문제 출처] 드롭다운 옆에 [★ 북마크 복습 (0)]과 [풀이 초기화 (0건에 대한 초기화)]가 나란히 있어요. [★ 북마크 복습]은 북마크한 문제만, [풀이 초기화]는 지금 조건의 풀이 기록만 다뤄요.", "맨 아래 줄: 지금 고른 조건 칩([적용 조건 없음])과 [전체 2,456문제], 그리고 작은 회색 안내(전체(2456제) · 푼 문제와 안 푼 문제를 모두 봅니다.)가 보여요."], "hint": "[🛠️ 보기·초기화] 카드가 맨 위에 늘 있고, 그 아래 요약 카드는 두 줄이에요 — 윗줄에 풀이 상태 알약과 [⚙ 필터 ▾]·[↺ 초기화], 아랫줄에 [문제 출처 ▾]·[★ 북마크 복습]·[풀이 초기화]. [? 사용법]은 맨 위 [🛠️ 보기·초기화] 카드 둘째 줄 오른쪽 끝에 있어요."}, {"t": "문제 종류 고르기 (펼친 📅 시기·유형·키워드 서랍)", "img": "q2_filters", "steps": ["[문제 출처]에서 한능검 기출만·공무원 기출만·예상문제만 중 하나를 골라 볼 수 있어요. (지금은 전체) 요약 카드 아랫줄에 늘 보여요.", "작은 회색 줄은 지금 풀이 상태 설명이에요. [⚙ 필터 ▾]를 누르면 요약 카드 아래로 [📅 시기·유형·키워드] 서랍이 펼쳐져요.", "[시기]를 먼저 골라요. 괄호 안 숫자는 그 시기에 맞는 문제 수예요. (전체 시기 2456) 유형·키워드를 골라도 시기 숫자는 그대로예요.", "[유형 기준]을 [분야별]·[출제유형별] 중에서 골라요. 아래 유형 숫자는 위에서 고른 시기 안에서 나뉘어요. (시기를 바꾸면 유형 숫자도 그 시기 기준으로 다시 바뀌어요)", "[유형]에서 분야를 골라요. 분야는 4개예요. (전체 시기: 정치·제도 1063 · 대외항쟁·독립운동 498 · 경제·사회 446 · 문화·학문·종교 449)"], "hint": "순서는 시기 → 유형 → 키워드예요. 시기 숫자는 유형·키워드와 상관없이 그대로이고, 유형 숫자는 시기까지만 반영하며, 키워드 칩 숫자는 시기·유형을 모두 반영해요. [문제 출처]는 요약 카드 아랫줄에 늘 보이고, 시기·유형·키워드는 [⚙ 필터 ▾] 서랍에 있어요. ★ 북마크 복습·풀이 초기화는 [문제 출처] 옆에, 풀이 상태 알약·⚙ 필터·↺ 초기화는 요약 카드 윗줄에 있어요."}, {"t": "키워드로 찾기", "img": "q9_kw", "steps": ["[키워드 검색] 칸에 낱말을 적으면 그 낱말이 든 문제만 찾아요. (예: 대동법)", "아래에 나오는 키워드 단추([대동법 22])는 옆으로 밀면 더 나와요. 하나를 누르면 그 키워드 문제만 모여요."], "hint": "맨 위 통합 검색칸에 적은 말도 문제를 좁혀요. 이상하면 [전체 필터 초기화]를 눌러요."}, {"t": "문제 한 칸", "img": "q3_card", "steps": ["무슨 문제인지 알려줘요. (한능검 기출 · 선사시대 · 1번)", "답이라고 생각하는 번호를 톡 눌러요. (①~⑤)", "☆ 북마크를 누르면 나중에 다시 볼 문제로 저장해요."], "hint": "[💡 힌트]를 누르면 3단계 힌트가 나와요. [정답 보기]를 누르면 답만 바로 볼 수 있어요."}, {"t": "맞았는지 바로 알려줘요", "img": "q4_answered", "steps": ["내가 고른 답 — 틀리면 빨간 테두리와 줄이 그어져요.", "정답은 초록색으로 보여요. (정답: ④)", "아래에 설명이 나와요. [다시 풀기]를 누르면 처음부터 다시 풀 수 있어요."]}, {"t": "맨 위 🛠️ 보기·초기화 카드 — 정렬 · 미풀이 해설 · 저장 · 창 높이 고정 · 전체화면 · 초기화", "img": "g3_quizbtns", "steps": ["[정순 ↑]·[역순 ↓]으로 문제 순서를 바꿔요. (정순: 선사시대 → 현대, 역순: 현대 → 선사시대)", "[미풀이 해설 펼치기]를 누르면 안 푼 문제의 설명까지 보여요. 다시 누르면 접혀요.", "[검색조건 .TXT 저장]은 지금 화면의 문제를 글로 내려받아요.", "[창 높이 고정]을 누르면 목록이 정해진 길이의 창 안에 들어가고, 그 안에서 위아래로 내려 봐요. [⛶ 전체화면]을 누르면 화면을 꽉 채워 넓게 봐요. 다시 누르면 원래대로 돌아와요.", "[전체 필터 초기화]를 누르면 시기·유형·키워드·검색 조건이 모두 되돌아가요. ([유형 초기화]·[시기 초기화]로 하나씩만 되돌릴 수도 있고, [+ 문제 관리 탭으로]는 문제를 더하거나 지우는 곳으로 가요)"], "hint": "이 카드는 문제 탭 맨 위에 늘 보여요(⚙ 필터로 접히지 않아요). 둘째 줄 오른쪽 끝 [? 사용법]을 누르면 이 설명서가 열려요. [풀이 초기화]는 그 아래 요약 카드 아랫줄([문제 출처] 줄)에 늘 보여요."}, {"t": "풀이 초기화 (되돌릴 수 없어요)", "img": "q6_reset", "steps": ["몇 개를 지우는지 큰 글씨로 먼저 알려줘요. (현재 검색된 247건의 문제를 초기화합니다)", "[초기화]를 누르면 지워져요. 되돌릴 수 없어요! 무서우면 [취소]를 눌러요."], "hint": "[풀이 초기화] 단추는 요약 카드 아랫줄([문제 출처] 줄)에 늘 보여요. 지금 검색 조건의 풀이 기록만 지우고, 조건 밖의 기록은 그대로 남습니다."}, {"t": "문제 관리", "img": "q7_mng", "steps": ["[조회 구분]에서 어떤 문제를 볼지 골라요. (예: 1. 전체문제)", "[일괄 삭제 (2456)] — 고른 종류의 문제를 몽땅 지워요. 풀이 기록도 같이 사라져요.", "목록에서 한 문제만 [수정]하거나 [삭제]할 수 있어요."], "hint": "위쪽 [🗂️ 문제 관리] 탭에서 열려요."}, {"t": "일괄 삭제 확인창", "img": "q8_bulk", "steps": ["몇 문제가 지워지는지, 풀이 기록도 같이 지워지는지 알려줘요. (대상: 2456문제 · 이 중 풀이 기록 247건도 함께 삭제됩니다)", "[일괄 삭제] 빨간 단추를 눌러야 진짜로 지워져요. 무서우면 [취소]를 눌러요."]}], "stats": [{"t": "통계 한눈에 보기", "img": "s1_summary", "steps": ["총 오답률·복습 완료율·풀이 현황을 숫자로 보여줘요. (총 오답률 38.5% · 복습 완료율 41.1% · 풀이 현황 247 / 2456)", "원 모양 파이 4개(일자별·시기별·유형별·키워드별): 한 번 누르면 아래 순위가 그 기준으로 바뀌어요.", "취약 TOP 5: 잘 틀리는 것부터 1~5위로 보여줘요. 유형별은 4개 분야라 TOP 4예요."], "hint": "파이를 두 번 톡톡 누르면 그 항목의 상세 카드로 내려가요. 맨 위 [전체 문제] 칸에서 한능검 기출·공무원 기출·예상문제로 나눠 볼 수도 있어요."}, {"t": "파이 눌러 기준 바꾸기", "img": "s2_pie", "steps": ["누른 파이에 진한 테두리가 생겨요. (유형별 — 분야 4개 기준)", "아래 순위표도 같이 바뀌어요. (예: 유형별 → 대외항쟁·독립운동 · 정치·제도 · 경제·사회 · 문화·학문·종교)"], "hint": "다시 한 번 누르면 다른 기준으로 바꿀 수 있어요."}, {"t": "순위표에서 바로 풀기", "img": "s3_weak_quiz", "steps": ["[조건 해제]를 누르면 전체 문제로 돌아가요.", "[← 학습통계]를 누르면 통계로 돌아가요.", "통계에서 골라 온 문제만 모여 있어요. (📊 통계 조건: 대외항쟁·독립운동 오답 · 23제) 틀린 문제를 다시 풀어 볼 수 있어요."], "hint": "순위표에서 한 줄을 두 번 톡톡 누르면 바로 이 화면으로 와요."}, {"t": "통계 카드 4개", "img": "s4_cards", "steps": ["카드 4개([일자별 · 월별]·[시기별]·[유형별]·[키워드별])를 누르면 접히고 펼쳐져요. 펼치면 그래프와 [전체 N제 풀기]·[오답 N제 풀기] 단추가 나와요."], "hint": "접힌 카드에도 요약 그래프와 가장 많이 틀린 항목이 보여요. [유형별] 카드는 분야 4종(정치·대외·경제·문화) 기준이에요."}], "bk": [{"t": "백업 단추는 두 짝이에요", "img": "b1_mng", "steps": ["위쪽 [⚙️ 본자료 관리] 탭을 눌러요.", "왼쪽의 초록빛 두 단추 — [📁 본자료 .TXT 등록]·[📄 본자료 .TXT 저장]: 내가 쓴 본문 글자만 다뤄요.", "오른쪽의 파란 두 단추 — [📤 전체 백업 (.json)]·[📥 전체 복원 (.json)]: 본문·연표·문제·기록을 통째로 다뤄요."], "hint": "연표 관리와 문제 관리에도 같은 짝이 있어요. 연표는 [📄 연표 .TXT 저장]·[📁 연표 .TXT 등록], 문제는 [📄 문제 .TXT 저장]·[📁 문제 .TXT 등록]이에요."}, {"t": "전체 백업 (.json) — 창 없이 한 번", "img": "b2_backup", "steps": ["[📤 전체 백업 (.json)]을 한 번 눌러요. 따로 뜨는 창이 없어요.", "크롬에서는 곧바로 백업 파일이 내려받아져요. 아래 알림줄에 파일 이름이 나와요. (한국사_데이터백업_261225.json) 앱(.apk)에서는 공유 창이 떠요 — 드라이브·내 파일·카톡으로 보내 두세요."], "hint": "백업 파일 하나에 본자료·연표·문제·풀이 기록·북마크·연표 학습 체크·설정이 모두 들어 있어요. 공유도 막히면 백업 글자를 복사해 두었다고 알려 줘요."}, {"t": "전체 복원 (.json) — 확인 한 번", "img": "b3_restore", "steps": ["[📥 전체 복원 (.json)]을 눌러요. 파일 고르는 창이 떠서 백업 파일(.json)을 고르면, 문제 2456개·풀이 기록 247건이 어떻게 바뀌는지 딱 한 번 물어봐요. [확인]을 누르면 그대로 복원되고 화면이 새로 고쳐져요.", "무서우면 [취소]를 눌러요. 아래 알림줄처럼 ‘복원을 취소했습니다’가 뜨고 지금 기록은 그대로 남아요."], "hint": "복원은 되돌릴 수 없어요. 먼저 [📤 전체 백업 (.json)]으로 지금 기록을 저장해 두세요."}]};
   var MM_TABS = [["docs", "📖 본자료"], ["tl", "⏳ 연표"], ["quiz", "📝 문제"], ["stats", "📊 통계"], ["bk", "💾 백업·관리"]];
   var MM_TIPS = [["↔️", "옆으로 밀기", "버튼 줄이 잘려 보이면 그 줄을 손가락으로 옆으로 밀어요."], ["↕️", "위아래로 내리기", "화면을 위로 쓸어 올리면 아래 내용이 더 나와요."], ["👆👆", "두 번 톡톡", "목록 한 줄을 두 번 톡톡 누르면 그 문제만 바로 풀려요."], ["↗️", "넓게 보기", "[전체화면]·[창 높이 고정] 단추로 화면을 넓게 쓰거나 창 길이를 고정해요."], ["⚙️", "조건은 접이식 필터에", "095부터 시기·문제 출처·키워드 같은 조건은 [⚙ 필터 ▾]를 누르면 펼쳐지는 서랍 안에 모여 있어요. 적용 중인 조건 수는 단추에 숫자로 보여요."]];
   var NUM = ['①', '②', '③', '④', '⑤'];
@@ -20405,6 +20496,13 @@ body.dark-mode #context-status-tl .a095-bar .a095-merge-body .a095-tlm-foot108 .
         if ((b.getAttribute('onclick') || '').indexOf('mng-quiz') >= 0) btnMngQuiz = b;
       });
     }
+    /* [110] 저장본(통합 HTML)을 다시 열어 buildQuiz 가 두 번째로 돌 때도 정렬 알약·[+ 문제 관리 탭으로]를 찾습니다. */
+    if (!orderSeg && $('btn-quiz-order-asc')) orderSeg = $('btn-quiz-order-asc').parentElement;
+    if (!btnMngQuiz) {
+      Array.prototype.forEach.call(ctx.querySelectorAll('button'), function (b) {
+        if (!btnMngQuiz && (b.getAttribute('onclick') || '').indexOf('mng-quiz') >= 0) btnMngQuiz = b;
+      });
+    }
     var btnExport = $('btn-export-search-txt');
     var btnReveal = $('btn-reveal-all-quiz');
     var eraBar = $('quiz-era-bar');
@@ -20413,12 +20511,15 @@ body.dark-mode #context-status-tl .a095-bar .a095-merge-body .a095-tlm-foot108 .
     var btnResetEra = $('btn-reset-era-filter');
     var kwBar = $('quiz-type-kw-bar');
     var typeSeg = kwBar ? kwBar.querySelector('.qz-seg') : null;
+    /* [110] 저장본(통합 HTML)을 다시 열 때도 유형 기준 알약·키워드 검색칸을 찾습니다. */
+    if (!typeSeg) typeSeg = ctx.querySelector('.a095-field .qz-seg');
     var selQType = $('quiz-type-select');
     var typeDesc = $('quiz-type-scope-desc');
     var btnResetType = $('btn-reset-type-filter');
     var btnResetKw = $('btn-reset-kw-filter');
     var btnResetAll = $('btn-reset-quiz-filters');
     var kwBox = kwBar ? kwBar.querySelector('label.qz-kwbox') : null;
+    if (!kwBox) kwBox = ctx.querySelector('label.qz-kwbox');
     var kwLabel = $('quiz-kw-filter-label');
     var kwChips = $('quiz-kw-chips');
 
@@ -20428,30 +20529,58 @@ body.dark-mode #context-status-tl .a095-bar .a095-merge-body .a095-tlm-foot108 .
     var btnHeight = $('btn-quiz-height-toggle');
     var btnFs = $('btn-quiz-fullscreen');
 
-    /* [109] 요약바 1줄 — 사용자 지시(문제창 상단 재배치):
-       · [전체·미풀이·풀이완료·정답·오답] → [★ 북마크 복습] → [풀이 초기화] → [? 사용법] 을 같은 줄에 나란히.
-       · [? 사용법]은 [풀이 초기화] 바로 옆으로 이동했습니다.
-       · [풀이 현황] 배지는 삭제했습니다. */
+    /* [110] 맨 위 카드 — 🛠️ 보기·초기화 (늘 보임 · ⚙ 필터로 접히지 않음)
+       · 사용자 지시(#24400 · 캡처 1000104015): "2번으로 예쁘게 정렬하고 사진처럼 보기 초기화를 맨위로 올리고
+         사용법을 보기 초기화로 이동해줘"
+       · 1줄: 정렬 [정순 ↑][역순 ↓] | [미풀이 해설 펼치기] · [검색조건 .TXT 저장] · [창 높이 고정] · [⛶ 전체화면] · [+ 문제 관리 탭으로]
+       · 2줄: [유형 초기화] · [시기 초기화] · [전체 필터 초기화] ......... [? 사용법]
+       · v109 서랍(📅 시기·유형·키워드 아래)에 있던 🛠️ 보기·초기화 카드를 맨 위로 올리고, [? 사용법]도 이 카드로 옮겼습니다. */
+    var viewCard = grpCard('🛠️ 보기·초기화');
+    viewCard.id = 'a095-quiz-view110';
+    viewCard.classList.add('a095-wide', 'a095-qview110');
+    var vRow1 = mk('div', 'a095-frow wrap a095-vrow110');
+    vRow1.id = 'a095-vrow1-110';
+    if (orderSeg) { addCls(orderSeg, 'a095-seg2', 'a095-order-seg'); vRow1.appendChild(mk('span', 'a095-flbl', '정렬')); vRow1.appendChild(orderSeg); }
+    if (orderSeg) vRow1.appendChild(mk('span', 'a095-sep'));
+    if (btnReveal) { addCls(btnReveal, 'a095-btn', 'a095-xs'); vRow1.appendChild(btnReveal); }
+    if (btnExport) { addCls(btnExport, 'a095-btn', 'a095-xs'); vRow1.appendChild(btnExport); }
+    if (btnHeight) vRow1.appendChild(makeProxyBtn('btn-quiz-height-toggle', '창 높이 고정', ''));
+    if (btnFs) vRow1.appendChild(makeProxyBtn('btn-quiz-fullscreen', '⛶ 전체화면', ''));
+    if (btnMngQuiz) { addCls(btnMngQuiz, 'a095-btn', 'a095-xs', 'a095-soft'); vRow1.appendChild(btnMngQuiz); }
+    viewCard._body.appendChild(vRow1);
+
+    var vRow2 = mk('div', 'a095-frow wrap a095-vrow110');
+    vRow2.id = 'a095-vrow2-110';
+    if (btnResetType) vRow2.appendChild(btnResetType);
+    if (btnResetEra) vRow2.appendChild(btnResetEra);
+    if (btnResetAll) vRow2.appendChild(btnResetAll);
+    vRow2.appendChild(mk('span', 'a095-grow'));
+    if (manualBtn) { manualBtn.textContent = '? 사용법'; addCls(manualBtn, 'a095-btn', 'a095-ghost'); vRow2.appendChild(manualBtn); }
+    viewCard._body.appendChild(vRow2);
+
+    /* [110] 가운데 카드 — 요약 카드 2번 정렬:
+       · 윗줄: [전체·미풀이·풀이완료·정답·오답] ............ [⚙ 필터 ▾/▴] [↺ 초기화]
+       · 아랫줄: [문제 출처] [문제 출처 ▾] ... [★ 북마크 복습 (N)] [풀이 초기화 (N건에 대한 초기화)]
+       · 셋째 줄: 적용 조건 칩 · 전체 N문제 · 작은 회색 안내(#quiz-solve-filter-desc) */
     var bar = mk('div', 'a095-bar');
     var row1 = mk('div', 'a095-row a095-row1');
     if (solveSeg) { addCls(solveSeg, 'a095-seg2', 'a095-solve-top'); row1.appendChild(solveSeg); }
-    if (bkBtn) { addCls(bkBtn, 'a095-btn', 'a095-xs'); row1.appendChild(bkBtn); }
-    if (btnResetProgress) { addCls(btnResetProgress, 'a095-btn', 'a095-xs'); row1.appendChild(btnResetProgress); }
-    if (manualBtn) { manualBtn.textContent = '? 사용법'; addCls(manualBtn, 'a095-btn', 'a095-ghost'); row1.appendChild(manualBtn); }
+    row1.appendChild(mk('span', 'a095-grow'));
+    row1.appendChild(filterBtn('quiz'));
+    if (clearBtn) { clearBtn.textContent = '↺ 초기화'; addCls(clearBtn, 'a095-btn', 'a095-ghost'); row1.appendChild(clearBtn); }
 
-    /* [109] 둘째 줄(접힘/펼침 모두 항상 보임) — [문제 출처 ▾] 옆으로 [⚙ 필터 ▾/▴] · [↺ 초기화]를 한칸 아래로 옮겼습니다. */
-    var rowOrigin = mk('div', 'a095-row a095-row-origin109');
+    var rowOrigin = mk('div', 'a095-row a095-row-origin110');
     if (selType) {
       addCls(selType, 'a095-ctl');
       rowOrigin.appendChild(mk('span', 'a095-flbl', '문제 출처'));
       rowOrigin.appendChild(selType);
     }
     if (chkWrong) rowOrigin.appendChild(chkWrong);
-    rowOrigin.appendChild(filterBtn('quiz'));
-    if (clearBtn) { clearBtn.textContent = '↺ 초기화'; addCls(clearBtn, 'a095-btn', 'a095-ghost'); rowOrigin.appendChild(clearBtn); }
+    if (bkBtn) { addCls(bkBtn, 'a095-btn', 'a095-xs'); rowOrigin.appendChild(bkBtn); }
+    if (btnResetProgress) { addCls(btnResetProgress, 'a095-btn', 'a095-xs'); rowOrigin.appendChild(btnResetProgress); }
 
-    /* [101] 셋째 줄: 적용 조건 칩 | 조건 설명 + 표시 N문제 */
-    var row2 = mk('div', 'a095-row a095-row2');
+    /* [110] 셋째 줄: 적용 조건 칩 · 전체 N문제 · 작은 회색 안내(늘 보임) */
+    var row2 = mk('div', 'a095-row a095-r110sum');
     var chipsEl = mk('span', 'a095-chips'); chipsEl.id = 'a095-chips-quiz';
     row2.appendChild(chipsEl);
     row2.appendChild(mk('span', 'a095-grow'));
@@ -20459,18 +20588,11 @@ body.dark-mode #context-status-tl .a095-bar .a095-merge-body .a095-tlm-foot108 .
     var scopeEl99 = mk('span', 'a095-meta a095-scope99', '전체 <b id="a095-count-quiz">0</b>문제');
     scopeEl99.id = 'a095-quiz-scope';
     row2.appendChild(scopeEl99);
+    if (solveDesc) { addCls(solveDesc, 'a095-desc110'); row2.appendChild(solveDesc); }
 
     bar.appendChild(row1); bar.appendChild(rowOrigin); bar.appendChild(row2);
 
-    /* [105/109] 상단 1개 통합 카드 — 이제 펼침 본문(.a095-merge-body)에는
-       작은 회색 안내 한 줄(#quiz-solve-filter-desc)만 남습니다.
-       (문제 출처·북마크 복습·풀이 초기화는 위 요약바로 옮기고, 풀이 현황은 삭제) */
-    var mergeBody = mk('div', 'a095-merge-body');
-    mergeBody.id = 'a095-quiz-merge';
-    if (solveDesc) mergeBody.appendChild(solveDesc);
-    bar.appendChild(mergeBody);
-
-    /* 서랍 — [105] 출제·범위·풀이·상태는 위 통합 카드로 합쳐져, 서랍에는 📅 시기·유형·키워드와 🛠️ 보기·초기화만 남습니다. */
+    /* 서랍 — [110] 🛠️ 보기·초기화 카드는 맨 위(viewCard)로 올라갔고, 서랍에는 📅 시기·유형·키워드 카드만 남습니다. */
     var drawer = mk('div', 'a095-drawer hidden'); drawer.id = DRAWER_ID.quiz;
     var grid = mk('div', 'a095-grid');
 
@@ -20524,26 +20646,6 @@ body.dark-mode #context-status-tl .a095-bar .a095-merge-body .a095-tlm-foot108 .
     if (kwChips) { addCls(kwChips, 'a095-kwbox'); cardC._body.appendChild(kwChips); }
     grid.appendChild(cardC);
 
-    /* 🛠️ 보기·초기화 (2칸 전체) */
-    var cardD = grpCard('🛠️ 보기·초기화');
-    cardD.classList.add('a095-wide');
-    var rD1 = mk('div', 'a095-frow wrap');
-    if (orderSeg) { addCls(orderSeg, 'a095-seg2', 'a095-order-seg'); rD1.appendChild(mk('span', 'a095-flbl', '정렬')); rD1.appendChild(orderSeg); }
-    rD1.appendChild(mk('span', 'a095-sep'));
-    if (btnReveal) { addCls(btnReveal, 'a095-btn', 'a095-xs'); rD1.appendChild(btnReveal); }
-    if (btnExport) { addCls(btnExport, 'a095-btn', 'a095-xs'); rD1.appendChild(btnExport); }
-    if (btnHeight) rD1.appendChild(makeProxyBtn('btn-quiz-height-toggle', '창 높이 고정', ''));
-    if (btnFs) rD1.appendChild(makeProxyBtn('btn-quiz-fullscreen', '⛶ 전체화면', ''));
-    if (btnMngQuiz) { addCls(btnMngQuiz, 'a095-btn', 'a095-xs', 'a095-soft'); rD1.appendChild(btnMngQuiz); }
-    cardD._body.appendChild(rD1);
-
-    var rD2 = mk('div', 'a095-frow wrap');
-    if (btnResetType) rD2.appendChild(btnResetType);
-    if (btnResetEra) rD2.appendChild(btnResetEra);
-    if (btnResetAll) rD2.appendChild(btnResetAll);
-    cardD._body.appendChild(rD2);
-    grid.appendChild(cardD);
-
     drawer.appendChild(grid);
     var info = mk('div', 'a095-ctxinfo');
     if (label) info.appendChild(label);
@@ -20552,6 +20654,7 @@ body.dark-mode #context-status-tl .a095-bar .a095-merge-body .a095-tlm-foot108 .
 
     while (ctx.firstChild) ctx.removeChild(ctx.firstChild);
     ctx.classList.add('a095-ctx');
+    ctx.appendChild(viewCard);
     ctx.appendChild(bar);
     ctx.appendChild(drawer);
     if (rows) rows.remove();
