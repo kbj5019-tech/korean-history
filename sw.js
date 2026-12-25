@@ -1,11 +1,13 @@
-/* 한국사 자료 탐색기 102 — 서비스워커(오프라인 지원)
+/* 한국사 자료 탐색기 103 — 서비스워커(오프라인 지원)
    · 핵심 파일(index.html·manifest·정적 CSS·아이콘)을 먼저 저장하고 바로 활성화합니다.
    · 앱을 열 때(창 이동)는 저장해 둔 index.html 을 즉시 보여 주고, 새 화면은 뒤에서 조용히 갱신합니다.
    · 사진 249장(images/*.webp)은 화면이 한가할 때(로드 5초 뒤 유휴)에만, 한 번에 3장씩 천천히 저장합니다.
      사용자가 화면을 만지거나 스크롤하는 동안에는 멈췄다가 조용해지면 이어서 받습니다.
    · 화면에서 요청되는 사진도 받는 즉시 저장해 두어 다음부터는 오프라인에서도 보입니다.
    · 다른 사이트(네이버·백과사전 링크 등) 요청은 저장하지 않습니다. */
-const VERSION = 'khist-pwa-102-v2';
+const VERSION = 'khist-pwa-103-v1';
+/* [103] 설명서 그림 캐시 버스터 — 사진 요청·사전저장 모두 이 쿼리를 붙여 옛 그림과 캐시 키를 나눕니다. */
+const IMG_Q = '?v=103';
 const CORE = [
   './index.html',
   './manifest.json',
@@ -300,11 +302,11 @@ async function precacheImages() {
           await new Promise((r) => setTimeout(r, 250));
           guard++;
         }
-        const url = list[i];
+        const url = list[i] + IMG_Q;
         try {
           const hit = await cache.match(url);
           if (!hit) {
-            const res = await fetch(url, { cache: 'force-cache' });
+            const res = await fetch(url, { cache: 'reload' });
             if (res && res.ok) await cache.put(url, res.clone()); else imgState.failed++;
           }
           imgState.cached++;
@@ -388,8 +390,9 @@ self.addEventListener('fetch', (event) => {
   event.respondWith((async () => {
     let cache = null;
     try { cache = await caches.open(VERSION); } catch (e) {}
+    const matchReq = () => (url.search ? cache.match(req) : cache.match(req, { ignoreSearch: true }));
     if (cache) {
-      const hit = await cache.match(req, { ignoreSearch: true });
+      const hit = await matchReq();
       if (hit) return hit;
     }
     try {
@@ -399,7 +402,7 @@ self.addEventListener('fetch', (event) => {
       }
       return res;
     } catch (e) {
-      const alt = cache ? await cache.match(req, { ignoreSearch: true }) : null;
+      const alt = cache ? await matchReq() : null;
       if (alt) return alt;
       return new Response('', { status: 504, statusText: 'offline' });
     }
