@@ -3655,6 +3655,20 @@ body.dark-mode .a095-ctxinfo > #ctx-docs-text, body.dark-mode .a095-ctxinfo > #c
   #btn-toggle-quiz-bookmarks{ display:none !important; }
 }
 </style>
+<style id="khist-099-scope">
+/* ══ [099] 결과 머리 'N건' 옆 설명 라벨 · 문제창 요약바 'N문제' 조건 설명 ══════════════ */
+.docs-scope99{ font-size:11px; font-weight:600; color:#78716c; line-height:1.4; }
+body.dark-mode .docs-scope99{ color:#a8a29e; }
+.a095-meta.a095-scope99{ white-space:normal; line-height:1.35; text-align:right; overflow-wrap:break-word; }
+.a095-meta.a095-scope99 b{ white-space:nowrap; }
+/* [099] 문제창 2줄 요약바: 조건 설명이 길어지면 잘리지 않고 자연스럽게 다음 줄로 넘어가게 */
+#context-status-quiz .a095-row2{ flex-wrap:wrap; overflow-x:visible; row-gap:5px; }
+#context-status-quiz .a095-row2 > .a095-meta{ margin-left:auto; flex:0 1 auto; min-width:0; max-width:100%; }
+@media (max-width: 720px){
+  /* [099] 폰에서 '문제 출처 (한능검·공무원·예상)' 글자가 잘리지 않게 제 너비를 지키고 줄을 넘김 */
+  .a095-ctx #quiz-type-filter{ flex:1 1 auto !important; }
+}
+</style>
 <style id="manual-a096-style">
 /* ══ [096] 모든 창 '? 사용법' 모달(#manual-modal) — 095 메인 A안 하늘·파랑 디자인 통일 ══════════
    · 095 A안 토큰(--a-sky-*, --a-line, --a-card …)과 같은 팔레트:
@@ -3876,7 +3890,7 @@ body.dark-mode #manual-modal #img-license-note-86 a{ color: #7cc4f5 !important; 
           <div>
             <div class="flex items-center gap-1.5 flex-wrap">
               <h1 class="text-sm sm:text-base font-bold tracking-tight text-stone-900">한국사 학습 자료(검색/수정/삭제)</h1>
-              <span id="app-version-badge-88" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">✅ v098 · 2026-12-25 · 웹주소용 · 앱 설치(PWA)</span>
+              <span id="app-version-badge-88" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">✅ v099 · 2026-12-25 · 웹주소용 · 앱 설치(PWA)</span>
               <span id="app-last-modified-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200">(최종 수정된 날짜 : 26.12.25)</span>
               <span id="khist-preview-badge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-800 border border-sky-300" role="status">체험 전용 모드 (열람·풀이만 가능 · 수정·다운로드 비활성)</span>
             </div>
@@ -4064,10 +4078,11 @@ body.dark-mode #manual-modal #img-license-note-86 a{ color: #7cc4f5 !important; 
 
       <div id="results-section" class="bg-white rounded-2xl border border-stone-200 shadow-sm flex flex-col overflow-hidden">
         <div class="px-4 py-2.5 bg-stone-50 border-b border-stone-200 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="book-open" class="lucide lucide-book-open w-4 h-4 text-[#2d6a4f]"><path d="M12 7v14"></path><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"></path></svg>
             <h2 id="results-title" class="text-sm font-bold text-stone-800">전체 한국사 자료</h2>
             <span id="results-count" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-[#e8f3ed] text-[#2d6a4f]">394건</span>
+            <span id="docs-count-explain" class="docs-scope99">전체 본자료 카드</span>
             <button type="button" id="badge-quiz-jump" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 hover:bg-amber-200 text-amber-900 transition-colors">연동 문제 1435제 →</button>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap text-xs">
@@ -5284,6 +5299,8 @@ body.dark-mode #manual-modal #img-license-note-86 a{ color: #7cc4f5 !important; 
           if (typeof renderTimelineMain === 'function') renderTimelineMain();
         } else if (tabId === 'out-docs') {
           if (typeof window.__ensureDocsOnEnter89 === 'function') window.__ensureDocsOnEnter89();
+          /* [099] 문제창에서 필터를 바꾸다 돌아와도, 본자료 배지는 본자료 조건 기준으로 다시 맞춥니다. */
+          if (typeof updateDocsLinkedQuizBadge99 === 'function') updateDocsLinkedQuizBadge99();
         } else if (tabId === 'out-quiz') {
           if (typeof window.__ensureQuizOnEnter89 === 'function') window.__ensureQuizOnEnter89();
         } else if (tabId === 'out-stats') {
@@ -6861,6 +6878,77 @@ body.dark-mode #manual-modal #img-license-note-86 a{ color: #7cc4f5 !important; 
       fill(document.getElementById('category-filter'), catCounts || {}, catAll || 0);
     }
 
+    /* ══ [099] 결과 머리 숫자 옆 설명 ──────────────────────────────────────
+       '40건' 같은 숫자가 무엇을 센 것인지 한눈에 알 수 있게,
+       지금 걸린 조건(시기·영역·검색어·북마크)과 전체 자료 수를 함께 적습니다.
+       · 문장/줄 단위면 전체 수도 줄 수로, 낱말도 '문장·줄 카드'로 바꿉니다.
+       · 필터가 없으면 '전체 본자료 카드' 한 마디로 간결하게. */
+    function fmtCount99(n) { return String(Number(n) || 0).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+    window.getQuizTotalCount99 = function () { return Array.isArray(QUIZ_DATA) ? QUIZ_DATA.length : 0; };
+    function docsCountExplainText99() {
+      const blocks = Array.isArray(parsedBlocks) ? parsedBlocks : [];
+      let lineCount = 0;
+      blocks.forEach(b => { if (b && Array.isArray(b.lineEntries)) lineCount += b.lineEntries.length; });
+      const isLine = ((document.getElementById('unit-mode') || {}).value || 'section') === 'line';
+      const { era, cat } = docsFilterValues80();
+      const q = ((document.getElementById('search-input') || {}).value || '').trim();
+      const cardWord = isLine ? '문장·줄 카드' : '본자료 카드';
+      const parts = [];
+      if (era !== 'all') parts.push(era);
+      if (cat !== 'all') parts.push(cat);
+      if (q) parts.push(`'${q}' 검색`);
+      if (showBookmarksOnly) parts.push('북마크한');
+      if (!parts.length) return `전체 ${cardWord}`;
+      const totalTxt = isLine ? `${fmtCount99(lineCount)}줄` : `${fmtCount99(blocks.length)}건`;
+      return `전체 ${totalTxt} 중 · ${parts.join(' · ')} ${cardWord}`;
+    }
+    function updateDocsCountExplain99() {
+      const el = document.getElementById('docs-count-explain');
+      if (el) el.textContent = docsCountExplainText99();
+    }
+    window.__docsCountExplainText99 = docsCountExplainText99;
+
+    /* ══ [099] '연동 문제 N제 →' 를 지금 본자료 조건으로 다시 계산 ────────────
+       · 098까지는 문제창의 지난 필터(quizEraFilter·quizTypeKey)를 그대로 써서,
+         본자료에서 영역을 바꿔도 배지가 이전 영역 숫자로 남았습니다.
+         (경제·사회·신분 52건 → 교육·문화·종교·예술 40건 으로 바꿔도 '442제' 잔류)
+       · 이제는 080 매핑(DOCS_TO_QUIZ_ERA_80·DOCS_TO_QUIZ_TYPE_80)으로 지금 본자료
+         시기·영역을 문제 조건으로 바꿔 읽기만 하고, 문제창과 같은 quizBasePool 로 셉니다.
+       · 매핑에 없는 영역(개요·왕대별·인물별 / 전체 역사 타임라인)은 '전체 유형'으로 셉니다.
+       · '연동 문제 N제 →' 를 누르면 syncQuizToDocsFilter80 로 같은 조건을 문제창에
+         적용하므로, 배지 숫자와 실제 문제창 건수가 1건까지 같습니다. */
+    function docsLinkedQuizCount99() {
+      const { era, cat } = docsFilterValues80();
+      const mappedEra = (era === 'all') ? 'all' : (DOCS_TO_QUIZ_ERA_80[era] || 'all');
+      const mappedType = (cat === 'all' || !DOCS_TO_QUIZ_TYPE_80[cat]) ? 'all' : DOCS_TO_QUIZ_TYPE_80[cat];
+      const rawQuery = ((document.getElementById('search-input') || {}).value || '').trim();
+      const searchMode = (document.getElementById('search-mode') || {}).value || 'and';
+      const fieldOf = q => (window.getQuizField ? window.getQuizField(q) : (q.fieldCategory || ''));
+      return quizBasePool(rawQuery, searchMode).filter(q =>
+        (mappedEra === 'all' || getQuizEra(q) === mappedEra) &&
+        (mappedType === 'all' || fieldOf(q) === mappedType) &&
+        quizKwOk(q)
+      ).length;
+    }
+    function updateDocsLinkedQuizBadge99() {
+      try {
+        const n = docsLinkedQuizCount99();
+        const badge = document.getElementById('c-badge-quiz');
+        if (badge) badge.textContent = n;
+        const jump = document.getElementById('badge-quiz-jump');
+        if (jump) jump.textContent = '연동 문제 ' + n + '제 →';
+      } catch (e) {}
+    }
+    window.__docsLinkedQuizInfo99 = function () {
+      const { era, cat } = docsFilterValues80();
+      return {
+        era: era, cat: cat,
+        mappedEra: (era === 'all') ? 'all' : (DOCS_TO_QUIZ_ERA_80[era] || 'all'),
+        mappedType: (cat === 'all' || !DOCS_TO_QUIZ_TYPE_80[cat]) ? 'all' : DOCS_TO_QUIZ_TYPE_80[cat],
+        count: docsLinkedQuizCount99()
+      };
+    };
+
     /* ══ [083-2] 비활성 탭 배지 즉시 반영 ═══════════════════════════════════
        검색을 바꿀 때 연표·문제 목록 DOM은 (속도 최적화를 위해) 그리지 않으므로
        상단 배지 숫자가 옛 값으로 남았습니다. 여기서는 DOM 을 만들지 않고
@@ -6892,15 +6980,8 @@ body.dark-mode #manual-modal #img-license-note-86 a{ color: #7cc4f5 !important; 
       try {
         const qzPanel = document.getElementById('panel-out-quiz');
         if (!qzPanel || qzPanel.classList.contains('hidden')) {
-          const badge = document.getElementById('c-badge-quiz');
-          if (badge) {
-            const rawQuery = document.getElementById('search-input').value.trim();
-            const searchMode = document.getElementById('search-mode').value;
-            const n = quizBasePool(rawQuery, searchMode).filter(q => quizEraOk(q) && quizTypeOk(q) && quizKwOk(q)).length;
-            badge.textContent = n;
-            const jump = document.getElementById('badge-quiz-jump');
-            if (jump) jump.textContent = '연동 문제 ' + n + '제 →';
-          }
+          /* [099] 문제창의 지난 필터가 아니라, 지금 본자료 시기·영역의 매핑(080)으로 셉니다. */
+          updateDocsLinkedQuizBadge99();
         }
       } catch (e) {}
     }
@@ -7510,6 +7591,7 @@ body.dark-mode #manual-modal #img-license-note-86 a{ color: #7cc4f5 !important; 
       document.getElementById('c-badge-docs').textContent = items.length;
       document.getElementById('results-count').textContent = `${items.length}건`;
       document.getElementById('results-title').textContent = showBookmarksOnly ? '북마크 자료' : (rawQuery ? `'${rawQuery}' 검색 결과` : '전체 한국사 자료');
+      try { updateDocsCountExplain99(); } catch (e) {}   /* [099] 'N건' 옆 설명 라벨 */
 
       const container = document.getElementById('results-container');
       container.classList.toggle('quiz-blur', quizMode);
@@ -10251,7 +10333,19 @@ body.dark-mode #manual-modal #img-license-note-86 a{ color: #7cc4f5 !important; 
         });
       });
 
-      document.getElementById('badge-quiz-jump').addEventListener('click', () => switchCTab('out-quiz'));
+      /* [099] '연동 문제 N제 →' — 배지 숫자와 문제창 건수가 1건까지 같도록,
+         문제창에 본자료 시기·영역(080 매핑)을 적용한 뒤 옮겨 갑니다. */
+      document.getElementById('badge-quiz-jump').addEventListener('click', () => {
+        try {
+          const moved = syncQuizToDocsFilter80();
+          switchCTab('out-quiz');
+          if (moved.era !== 'all' || moved.type !== 'all') {
+            const shown = (document.getElementById('c-badge-quiz') || {}).textContent || '';
+            const label = [moved.era !== 'all' ? moved.era : '', moved.type !== 'all' ? moved.type : ''].filter(Boolean).join(' · ');
+            showToast(`본자료 조건(${label})으로 문제를 찾았습니다. (${shown}문제)`);
+          }
+        } catch (e) { switchCTab('out-quiz'); }
+      });
 
       document.getElementById('btn-toggle-bookmarks').addEventListener('click', (e) => {
         showBookmarksOnly = !showBookmarksOnly;
@@ -20077,7 +20171,10 @@ body.dark-mode #manual-modal #img-license-note-86 a{ color: #7cc4f5 !important; 
     var chipsEl = mk('span', 'a095-chips'); chipsEl.id = 'a095-chips-quiz';
     row2.appendChild(chipsEl);
     row2.appendChild(mk('span', 'a095-grow'));
-    row2.appendChild(mk('span', 'a095-meta', '표시 <b id="a095-count-quiz">0</b>문제'));
+    /* [099] '표시 N문제' 자리에 지금 걸린 조건 설명을 함께 적습니다. (refreshQuiz 가 채움) */
+    var scopeEl99 = mk('span', 'a095-meta a095-scope99', '전체 <b id="a095-count-quiz">0</b>문제');
+    scopeEl99.id = 'a095-quiz-scope';
+    row2.appendChild(scopeEl99);
 
     bar.appendChild(row1); bar.appendChild(row2);
 
@@ -20577,11 +20674,26 @@ body.dark-mode #manual-modal #img-license-note-86 a{ color: #7cc4f5 !important; 
     updateFilterBtn($('a095-f-tl'), chips.length, OPEN.tl);
     syncTlProxies();
   }
+  /* [099] 문제창 요약바 오른쪽 — 지금 걸린 조건(검색어·문제 출처·시기·유형·키워드·북마크·풀이 상태 등)을
+     실제 적용된 것만 '·'로 이어 한눈에 보여 줍니다.
+     · 조건이 있을 때: 전체 2,456제 중 · 분야: 문화·학문·종교 · 420문제
+     · 조건이 없을 때: 전체 2,456문제 */
+  function fmt99(v) { return String(Number(v) || 0).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function quizScopeHtml99(chips, n) {
+    var total = window.getQuizTotalCount99 ? window.getQuizTotalCount99() : 0;
+    var labels = [];
+    for (var i = 0; i < (chips || []).length; i++) labels.push(chips[i].label);
+    if (!labels.length) return '전체 ' + fmt99(n) + '문제';
+    return '전체 ' + fmt99(total) + '제 중 · ' + esc(labels.join(' · ')) + ' · <b id="a095-count-quiz">' + fmt99(n) + '</b>문제';
+  }
   function refreshQuiz() {
     var chips = quizChips();
     renderChips($('a095-chips-quiz'), chips);
-    var cnt = $('c-badge-quiz'); var cEl = $('a095-count-quiz');
-    if (cEl && cnt) cEl.textContent = String(cnt.textContent || '0').trim();
+    var cnt = $('c-badge-quiz');
+    var scopeEl = $('a095-quiz-scope');
+    var n = cnt ? String(cnt.textContent || '0').trim() : '0';
+    if (scopeEl) scopeEl.innerHTML = quizScopeHtml99(chips, n);
+    else { var cEl = $('a095-count-quiz'); if (cEl && cnt) cEl.textContent = n; }
     updateFilterBtn($('a095-f-quiz'), chips.length, OPEN.quiz);
     syncQuizProxies();
   }
