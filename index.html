@@ -3685,6 +3685,214 @@ body.dark-mode .a095-ctxinfo > #ctx-docs-text, body.dark-mode .a095-ctxinfo > #c
   #btn-toggle-quiz-bookmarks{ display:none !important; }
 }
 </style>
+<style id="manual-a096-style">
+/* ══ [096] 모든 창 '? 사용법' 모달(#manual-modal) — 095 메인 A안 하늘·파랑 디자인 통일 ══════════
+   · 095 A안 토큰(--a-sky-*, --a-line, --a-card …)과 같은 팔레트:
+     #f4fbff 바탕 · #e6f3ff 연한 칸 · #3b8ed6→#2b73b8 그라데이션 · #cfe4f6/#d6e8f7 테두리
+   · 상단 제목바(연한 하늘 그라데이션) + 우상단 ✕ 닫기, 알약 탭, 2열/1열 팁 카드,
+     둥근 번호 배지 + 흰 카드 섹션, 파란 번호 원, 하늘색 힌트 상자, 다크 모드 대응.
+   · 열기/닫기(✕·바깥 클릭·ESC) 동작과 탭 5개(본자료·연표·문제·통계·백업·관리)는 기존 그대로. */
+
+/* ── 바깥 어두운 막 + 카드 ── */
+#manual-modal{
+  background: rgba(12,26,40,.38);
+  padding: 10px; box-sizing: border-box;
+}
+#manual-modal > .mm-card{
+  width: 100% !important; max-width: 700px !important;
+  height: 100% !important; max-height: 100% !important;
+  background: #ffffff !important;
+  border: 1px solid #bcdaef !important;
+  border-radius: 20px !important;
+  box-shadow: 0 20px 60px rgba(22,60,102,.26) !important;
+  color: #29445d;
+  display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box;
+}
+@media (min-width: 700px){
+  #manual-modal{ padding: 16px; }
+  #manual-modal > .mm-card{ height: calc(100% - 4px) !important; max-height: 92vh !important; }
+}
+@media (max-width: 699px){
+  #manual-modal{ padding: 8px; }
+  #manual-modal > .mm-card{ border-radius: 18px !important; }
+}
+
+/* ── 상단 제목바 ── */
+#manual-modal .mm-head{
+  flex: none; display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px 11px !important;
+  background: linear-gradient(110deg,#deefff 0%,#eff8ff 66%,#f8fcff 100%) !important;
+  color: #193f61 !important;
+  border-bottom: 1px solid #c1daec !important;
+}
+#manual-modal .mm-head h2{
+  color: #1a507e !important; font-size: 16px !important; font-weight: 900 !important;
+  line-height: 1.25 !important; letter-spacing: -.01em;
+}
+#manual-modal .mm-head p{
+  font-size: 11.5px !important; font-weight: 600 !important;
+  color: #3f5871 !important; margin-top: 3px !important; line-height: 1.35;
+}
+#manual-modal .mm-close{
+  margin-left: auto; flex: none; width: 34px !important; height: 34px !important;
+  border-radius: 999px !important;
+  background: #e6f4ff !important; border: 1px solid #c3e2fb !important;
+  color: #2b73b8 !important; font-size: 15px !important; font-weight: 800 !important;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: none !important; cursor: pointer;
+}
+#manual-modal .mm-close:hover, #manual-modal .mm-close:active{ background: #3b8ed6 !important; border-color: #2b73b8 !important; color: #fff !important; }
+
+/* ── 탭 알약 줄 ── */
+#manual-modal .mm-tabs{
+  flex: none; display: flex; gap: 5px; padding: 8px 10px 9px !important;
+  background: #eef7ff !important; border-bottom: 1px solid #cfe4f6 !important;
+  overflow-x: auto; scrollbar-width: auto;
+}
+#manual-modal .mm-tabs::-webkit-scrollbar{ display: block; height: 5px; background: transparent; }
+#manual-modal .mm-tabs::-webkit-scrollbar-track{ background: transparent; }
+#manual-modal .mm-tabs::-webkit-scrollbar-thumb{ background: #b9d7ee; border-radius: 999px; border: none; }
+#manual-modal .mm-tab{
+  flex: 0 0 auto; height: 30px; padding: 0 11px !important;
+  border-radius: 999px !important; border: 1px solid #c9e0f4 !important;
+  background: #ffffff !important; color: #24557f !important;
+  font-size: 11.5px !important; font-weight: 800 !important; line-height: 1 !important;
+  display: inline-flex; align-items: center; white-space: nowrap; cursor: pointer;
+  transition: background .12s ease, color .12s ease;
+}
+#manual-modal .mm-tab:hover{ background: #f4fbff !important; border-color: #a9d3f2 !important; }
+#manual-modal .mm-tab.on{
+  background: linear-gradient(135deg,#3b8ed6,#2b73b8) !important;
+  border-color: #2b73b8 !important; color: #ffffff !important;
+  box-shadow: 0 2px 6px rgba(43,115,184,.28);
+}
+
+/* ── 내용 스크롤 영역 ── */
+#manual-modal .mm-body{
+  flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  background: #f4fbff !important; padding: 12px 12px 28px !important;
+}
+#manual-modal .mm-body::-webkit-scrollbar{ width: 8px; background: #e6f3ff; }
+#manual-modal .mm-body::-webkit-scrollbar-track{ background: #e6f3ff; border-radius: 999px; }
+#manual-modal .mm-body::-webkit-scrollbar-thumb{ background: #a9d3f2; border: 1px solid #e6f3ff; border-radius: 999px; }
+#manual-modal .mm-body::-webkit-scrollbar-thumb:hover{ background: #7db9e6; }
+
+/* ── 팁 카드 (2열/1열) ── */
+#manual-modal .mm-tipbox{
+  display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px 14px;
+  background: #f7fbff !important; border: 1px solid #d6e8f7 !important;
+  border-radius: 14px !important; padding: 10px 12px 11px !important; margin-bottom: 12px !important;
+  box-shadow: 0 1px 2px rgba(23,50,74,.04);
+}
+#manual-modal .mm-tipbox h3{
+  grid-column: 1 / -1; font-size: 11.5px !important; font-weight: 800 !important;
+  color: #2b73b8 !important; letter-spacing: .01em; margin: 0 0 2px !important;
+}
+#manual-modal .mm-tip{
+  display: flex; gap: 6px; align-items: flex-start; padding: 0 !important;
+  font-size: 12px !important; color: #29445d !important; line-height: 1.5 !important; min-width: 0;
+}
+#manual-modal .mm-tip b{
+  flex: none; width: 24px; height: 24px; border-radius: 8px;
+  background: #e6f3ff; border: 1px solid #cfe4f6;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 800; text-align: center;
+}
+#manual-modal .mm-tip strong{ color: #17324a !important; font-weight: 800 !important; }
+#manual-modal .mm-tipbox .mm-tip:nth-child(6){ grid-column: 1 / -1; } /* 팁 5개 중 마지막(⚙ 필터 안내)은 넓게 */
+
+/* ── 설명 섹션 카드 ── */
+#manual-modal .mm-sec{
+  background: #ffffff !important; border: 1px solid #cfe4f6 !important;
+  border-radius: 16px !important; padding: 11px 11px 13px !important; margin-bottom: 12px !important;
+  box-shadow: 0 1px 3px rgba(23,50,74,.06) !important;
+}
+#manual-modal .mm-sec > h3{
+  display: flex; align-items: center; gap: 7px;
+  font-size: 14px !important; font-weight: 800 !important; color: #17324a !important;
+  margin: 1px 2px 9px !important; line-height: 1.3 !important;
+}
+#manual-modal .mm-sec > h3 span{
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 23px; height: 23px; border-radius: 999px; margin: 0 !important;
+  background: linear-gradient(135deg,#3b8ed6,#2b73b8); color: #ffffff !important;
+  font-size: 10.5px; font-weight: 800; line-height: 1;
+  box-shadow: 0 2px 5px rgba(43,115,184,.25);
+}
+#manual-modal .mm-img{
+  display: block; width: 100%; height: auto;
+  border: 1px solid #d6e8f7 !important; border-radius: 12px !important;
+  background: #ffffff !important; box-shadow: 0 1px 2px rgba(23,50,74,.05);
+}
+#manual-modal .mm-steps{ margin-top: 9px; display: flex; flex-direction: column; gap: 7px; }
+#manual-modal .mm-step{ display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.55 !important; color: #29445d !important; }
+#manual-modal .mm-num{
+  flex: none; width: 22px; height: 22px; border-radius: 999px;
+  border: 1.5px solid #3b8ed6 !important; background: #e6f3ff;
+  color: #2b73b8 !important; font-size: 11.5px !important; font-weight: 900;
+  display: flex; align-items: center; justify-content: center; margin-top: 1px;
+}
+#manual-modal .mm-hint{
+  margin-top: 10px; font-size: 11.5px !important; font-weight: 700 !important; line-height: 1.5 !important;
+  color: #24557f !important; background: #f0f8ff !important;
+  border: 1px solid #cfe4f6 !important; border-left: 3px solid #5aa9e6 !important;
+  border-radius: 10px !important; padding: 8px 10px !important;
+}
+
+/* ── 출처·라이선스 안내 ── */
+#manual-modal #img-license-note-86{
+  margin: 12px 2px 6px !important; padding: 9px 11px !important; border-radius: 12px !important;
+  background: #eef7ff !important; border: 1px solid #cfe4f6 !important;
+  font-size: 11px !important; line-height: 1.6 !important; color: #3f5871 !important;
+}
+#manual-modal #img-license-note-86 strong{ color: #1f5a93 !important; font-weight: 800; }
+#manual-modal #img-license-note-86 a{ color: #2b73b8 !important; text-decoration: underline; text-underline-offset: 2px; font-weight: 700; }
+
+@media (max-width: 560px){
+  #manual-modal .mm-tipbox{ grid-template-columns: minmax(0,1fr); }
+  #manual-modal .mm-body{ padding: 10px 10px 24px !important; }
+}
+
+/* ── 다크 모드 (095 A안 다크 토큰: #1b2a3a 카드 · #1e2f40 그룹 · #2f465c 선 · #7cbcf0 강조) ── */
+body.dark-mode #manual-modal{ background: rgba(4,12,20,.62); }
+body.dark-mode #manual-modal > .mm-card{
+  background: #1b2a3a !important; border-color: #35506a !important;
+  box-shadow: 0 20px 60px rgba(0,0,0,.5) !important; color: #cfe3f5;
+}
+body.dark-mode #manual-modal .mm-head{
+  background: linear-gradient(110deg,#1e2f40 0%,#1b2a3a 100%) !important;
+  border-bottom-color: #31495f !important; color: #e6f1fa !important;
+}
+body.dark-mode #manual-modal .mm-head h2{ color: #e6f1fa !important; }
+body.dark-mode #manual-modal .mm-head p{ color: #a9c3d8 !important; }
+body.dark-mode #manual-modal .mm-close{ background: #24384b !important; border-color: #3d5872 !important; color: #bcd7ec !important; }
+body.dark-mode #manual-modal .mm-close:hover, body.dark-mode #manual-modal .mm-close:active{ background: #3b8ed6 !important; border-color: #2b73b8 !important; color: #fff !important; }
+body.dark-mode #manual-modal .mm-tabs{ background: #16232f !important; border-bottom-color: #31495f !important; }
+body.dark-mode #manual-modal .mm-tabs::-webkit-scrollbar-thumb{ background: #3d5872; }
+body.dark-mode #manual-modal .mm-tab{ background: #1e2f40 !important; border-color: #3d5872 !important; color: #cfe3f5 !important; }
+body.dark-mode #manual-modal .mm-tab:hover{ background: #24405a !important; border-color: #5aa9e6 !important; }
+body.dark-mode #manual-modal .mm-tab.on{ background: linear-gradient(135deg,#3b8ed6,#2b73b8) !important; border-color: #2b73b8 !important; color: #ffffff !important; }
+body.dark-mode #manual-modal .mm-body{ background: #121f2c !important; }
+body.dark-mode #manual-modal .mm-body::-webkit-scrollbar{ background: #16232f; }
+body.dark-mode #manual-modal .mm-body::-webkit-scrollbar-track{ background: #16232f; }
+body.dark-mode #manual-modal .mm-body::-webkit-scrollbar-thumb{ background: #3d5872; border-color: #16232f; }
+body.dark-mode #manual-modal .mm-tipbox{ background: #1e2f40 !important; border-color: #31495f !important; box-shadow: none; }
+body.dark-mode #manual-modal .mm-tipbox h3{ color: #7cbcf0 !important; }
+body.dark-mode #manual-modal .mm-tip{ color: #cfe3f5 !important; }
+body.dark-mode #manual-modal .mm-tip b{ background: #24405a; border-color: #3d6484; }
+body.dark-mode #manual-modal .mm-tip strong{ color: #eef6fd !important; }
+body.dark-mode #manual-modal .mm-sec{ background: #1b2a3a !important; border-color: #2f465c !important; box-shadow: 0 1px 3px rgba(0,0,0,.35) !important; }
+body.dark-mode #manual-modal .mm-sec > h3{ color: #e6f1fa !important; }
+body.dark-mode #manual-modal .mm-sec > h3 span{ background: linear-gradient(135deg,#3b8ed6,#2b73b8); color: #fff !important; box-shadow: 0 2px 5px rgba(0,0,0,.3); }
+body.dark-mode #manual-modal .mm-img{ border-color: #3d5872 !important; }
+body.dark-mode #manual-modal .mm-step{ color: #cfe3f5 !important; }
+body.dark-mode #manual-modal .mm-num{ background: #24405a; border-color: #5aa9e6 !important; color: #bfe0ff !important; }
+body.dark-mode #manual-modal .mm-hint{ background: #20313f !important; border-color: #31495f !important; border-left-color: #5aa9e6 !important; color: #bfd9ee !important; }
+body.dark-mode #manual-modal #img-license-note-86{ background: #1e2f40 !important; border-color: #31495f !important; color: #a9c3d8 !important; }
+body.dark-mode #manual-modal #img-license-note-86 strong{ color: #bfe0ff !important; }
+body.dark-mode #manual-modal #img-license-note-86 a{ color: #7cc4f5 !important; }
+</style>
 </head>
 <body class="min-h-screen flex flex-col antialiased">
 
@@ -3698,7 +3906,7 @@ body.dark-mode .a095-ctxinfo > #ctx-docs-text, body.dark-mode .a095-ctxinfo > #c
           <div>
             <div class="flex items-center gap-1.5 flex-wrap">
               <h1 class="text-sm sm:text-base font-bold tracking-tight text-stone-900">한국사 학습 자료(검색/수정/삭제)</h1>
-              <span id="app-version-badge-88" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">✅ v095 · 2026-12-25 · 웹주소용 · 앱 설치(PWA)</span>
+              <span id="app-version-badge-88" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">✅ v096 · 2026-12-25 · 웹주소용 · 앱 설치(PWA)</span>
               <span id="app-last-modified-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200">(최종 수정된 날짜 : 26.12.25)</span>
               <span id="khist-preview-badge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-800 border border-sky-300" role="status">체험 전용 모드 (열람·풀이만 가능 · 수정·다운로드 비활성)</span>
             </div>
@@ -3994,7 +4202,7 @@ body.dark-mode .a095-ctxinfo > #ctx-docs-text, body.dark-mode .a095-ctxinfo > #c
         <div id="quiz-filter-rows77" class="px-4 py-2.5 bg-stone-50 border-b border-stone-200 text-xs">
           <div class="qz-row77 qz-row77-1">
             <select id="quiz-type-filter" class="rounded-lg border border-stone-300 bg-white px-2.5 py-1 font-semibold text-stone-700">
-              <option value="all">전체 유형 (한능검·공무원·예상)</option>
+              <option value="all">문제 출처 (한능검·공무원·예상)</option>
               <option value="기출">한능검 기출만</option>
               <option value="공무원">공무원 기출만</option>
               <option value="예상">예상문제만</option>
@@ -17027,9 +17235,9 @@ body.dark-mode .a095-ctxinfo > #ctx-docs-text, body.dark-mode .a095-ctxinfo > #c
 <script id="manual-script-70">
 (function () {
   var MM_IMGS = {"d1_search": "images/img_220.webp", "d2_filter": "images/img_221.webp", "d3_card": "images/img_222.webp", "d4_viewer": "images/img_223.webp", "d5_to_quiz": "images/img_224.webp", "d6_mng": "images/img_225.webp", "t1_top": "images/img_226.webp", "g1_swipe": "images/img_227.webp", "t2_year": "images/img_228.webp", "t3_memo": "images/img_229.webp", "t4_detail": "images/img_230.webp", "t5_detail_quiz": "images/img_231.webp", "t6_mng": "images/img_232.webp", "t7_clear": "images/img_233.webp", "q1_filters": "images/img_234.webp", "q9_kw": "images/img_235.webp", "q2_chips": "images/img_236.webp", "q3_card": "images/img_237.webp", "q4_answered": "images/img_238.webp", "g3_quizbtns": "images/img_239.webp", "q6_reset": "images/img_240.webp", "q7_mng": "images/img_241.webp", "q8_bulk": "images/img_242.webp", "s1_summary": "images/img_243.webp", "s2_pie": "images/img_244.webp", "s3_weak_quiz": "images/img_245.webp", "s4_cards": "images/img_246.webp", "b1_mng": "images/img_247.webp", "b2_backup": "images/img_248.webp", "b3_restore": "images/img_249.webp"};
-  var MM_DATA = {"docs": [{"t": "검색해서 찾기", "img": "d1_search", "steps": ["맨 위 둥근 칸을 누르고 찾고 싶은 말을 적어요. (예: 광종)", "파란 [통합 검색] 단추를 눌러요. 폰 자판의 [검색]을 눌러도 돼요.", "몇 군데에서 찾았는지 이 줄에 숫자로 알려줘요. (결과 5건)"], "hint": "맨 위 검색칸에 적은 말은 본자료·연표·문제 세 창에 모두 걸려요. 한 창이 비어 보이면 [조건 초기화]를 눌러요."}, {"t": "시기·영역을 골라요", "img": "d2_filter", "steps": ["시기: 선사시대·고려시대·조선시대처럼 여덟 가지 중에서 골라요. 괄호 안 숫자는 지금 조건에 그 시기에 맞는 자료 수예요.", "영역: 정치·제도·사상 / 대외항쟁 / 경제·사회·신분 / 교육·문화·종교·예술 / 전체 역사 타임라인 중에서 골라요. 여기도 괄호 안에 자료 수가 나와요.", "단위: 한 줄씩 볼지, 문단 덩어리로 볼지 골라요.", "☆ 북마크를 누르면 내가 저장해 둔 글만 모아 봐요."], "hint": "시기와 영역은 함께 걸려요(예: 조선시대 + 경제·사회·신분). 괄호 안 숫자는 지금 고른 조건에서 그 항목에 해당하는 자료 수이고, 위쪽 [표시 N건]과 늘 같아요. [조건 초기화]를 누르면 시기·영역이 모두 전체로 돌아가요."}, {"t": "글 한 칸 누르기", "img": "d3_card", "steps": ["이 줄은 그 글이 어느 부분인지 알려줘요. (경제·사회 241~255줄)", "내가 찾던 말은 노란색으로 칠해져요.", "오른쪽 ☆를 누르면 이 글을 저장해 둬요."]}, {"t": "크게 열린 창", "img": "d4_viewer", "steps": ["맨 위에 어느 부분의 글인지 나와요.", "[문제 탭 이동]을 누르면 이 글에 맞는 문제가 열려요.", "오른쪽 위 ✕를 누르면 닫혀요. 아래 [다음자료 ↓]를 누르면 옆 글로 넘어가요."]}, {"t": "본자료에서 문제로", "img": "d5_to_quiz", "steps": ["위 파란 줄을 보면 어떤 말로 찾아왔는지 알 수 있어요.", "그 조건에 맞는 문제가 몇 개인지 노란 동그라미에 보여요.", "'시기'를 바꾸면 더 넓게 볼 수 있어요."]}, {"t": "본자료 관리 (글 고치기)", "img": "d6_mng", "steps": ["위쪽 [본자료 관리]를 눌러요.", "오른쪽 위 자물쇠를 켜야 글을 고칠 수 있어요. 끄면 읽기만 돼요."]}], "tl": [{"t": "연표 창 둘러보기", "img": "t1_top", "steps": ["[연표 암기 모드]를 누르면 답이 가려져요.", "연도를 적으면 그 시대로 데려다줘요.", "시대 단추 줄은 옆으로 밀면 더 나와요. (지금은 [남…]에서 잘려 있어요)"]}, {"t": "시대 단추 줄 밀기", "img": "g1_swipe", "steps": ["시대 단추 줄을 손가락으로 왼쪽으로 밀면 [남북국·고려·조선…]이 더 나와요. 오른쪽으로 밀면 되돌아가요."]}, {"t": "연도로 찾기", "img": "t2_year", "steps": ["기준 연도를 적어요. (예: 1392 / 기원전은 - 를 앞에 붙여요)", "± 옆에 몇 년까지 볼지 적어요. 50이면 앞뒤 50년이에요.", "아래 줄에 \"1342~1442년\"처럼 알려주고 그 자리로 데려다줘요."]}, {"t": "암기 모드", "img": "t3_memo", "steps": ["[연표 암기 모드]를 다시 누르면 답이 회색으로 가려져요.", "가려진 글자를 손가락으로 톡 누르면 바로 답이 보여요."]}, {"t": "연표 한 줄 누르기", "img": "t4_detail", "steps": ["연도·시대와 사건 이름이 나와요.", "위 탭에서 핵심 요약 / 본문 연동 자료 / 관련 문제를 골라 봐요."]}, {"t": "관련 문제 풀기", "img": "t5_detail_quiz", "steps": ["[미풀이만 보기]에 체크하면 안 푼 문제만 남아요.", "답이라고 생각하는 번호를 톡 누르면 바로 맞았는지 알려줘요.", "오른쪽 위 ✕를 누르면 닫혀요."]}, {"t": "연표 관리", "img": "t6_mng", "steps": ["위쪽 [연표 관리]를 눌러요.", "[전체 삭제]는 연표를 몽땅 지워요. 함부로 누르면 안 돼요!", "아래 칸에 시대·연도·사건을 적고 [항목 저장]을 눌러요."]}, {"t": "지우기 전 확인창", "img": "t7_clear", "steps": ["무엇이 몇 건 지워지는지 먼저 알려줘요.", "[전체 삭제] 빨간 단추는 정말 지울 때만 눌러요. 무서우면 [취소]를 눌러요."]}], "quiz": [{"t": "문제 종류 고르기", "img": "q1_filters", "steps": ["전체(한능검+공무원+예상) 중에서 하나만 골라 볼 수 있어요.", "유형(분야별·출제유형별)을 골라요.", "시기를 골라요. (전체 시기 2456)"]}, {"t": "키워드로 찾기", "img": "q9_kw", "steps": ["키워드 칸에 낱말을 적으면 그 낱말이 든 문제만 찾아요.", "아래 키워드 단추는 옆으로 밀면 더 나와요. 하나를 누르면 그 키워드 문제만 모여요."], "hint": "맨 위 통합 검색칸에 적은 말도 문제를 좁혀요. 이상하면 [전체 필터 초기화]를 눌러요."}, {"t": "풀이 상태 칩", "img": "q2_chips", "steps": ["전체 2456 · 미풀이 2210처럼 지금 조건의 문제 수가 붙어 있어요. 하나를 누르면 그 문제만 보여요.", "고른 칩이 무슨 뜻인지 아래 줄이 알려줘요.", "[미풀이 해설 펼치기]를 누르면 안 푼 문제의 설명까지 보여요. 다시 누르면 접혀요."]}, {"t": "문제 한 칸", "img": "q3_card", "steps": ["무슨 문제인지 알려줘요. (한능검 기출 · 남북국시대 · 56번)", "답이라고 생각하는 번호를 톡 눌러요.", "☆를 누르면 나중에 다시 볼 문제로 저장해요."]}, {"t": "맞았는지 바로 알려줘요", "img": "q4_answered", "steps": ["내가 고른 답 — 틀리면 빨갛게 줄이 그어져요.", "정답은 초록색으로 보여요.", "아래에 설명이 나와요. [다시 풀기]를 누르면 처음부터 다시 풀 수 있어요."]}, {"t": "창 높이 고정 · 전체화면", "img": "g3_quizbtns", "steps": ["[창 높이 고정]을 누르면 목록이 정해진 길이의 창 안에 들어가고, 그 안에서 위아래로 내려 봐요. 다시 누르면 길게 펼쳐져요.", "[전체화면]을 누르면 화면을 꽉 채워 넓게 봐요. 다시 누르면 원래대로 돌아와요.", "지금까지 몇 개 중 몇 개를 맞았는지 여기에 보여요."]}, {"t": "풀이 초기화 (되돌릴 수 없어요)", "img": "q6_reset", "steps": ["몇 개를 지우는지 큰 글씨로 먼저 알려줘요.", "[초기화]를 누르면 지워져요. 되돌릴 수 없어요! 무서우면 [취소]를 눌러요."]}, {"t": "문제 관리", "img": "q7_mng", "steps": ["위쪽 [문제 관리]를 눌러요.", "[일괄 삭제 (2456)] — 고른 종류의 문제를 몽땅 지워요. 풀이 기록도 같이 사라져요.", "목록에서 한 문제만 [수정]하거나 [삭제]할 수 있어요."]}, {"t": "일괄 삭제 확인창", "img": "q8_bulk", "steps": ["몇 문제가 지워지는지, 풀이 기록도 같이 지워지는지 알려줘요.", "[일괄 삭제] 빨간 단추를 눌러야 진짜로 지워져요. 무서우면 [취소]를 눌러요."]}], "stats": [{"t": "통계 한눈에 보기", "img": "s1_summary", "steps": ["총 오답률·복습 완료율·풀이 현황을 숫자로 보여줘요.", "파이 4개(일자별·시기별·유형별·키워드별): 한 번 누르면 아래 순위가 그 기준으로 바뀌어요.", "취약 TOP 5: 잘 틀리는 것부터 1~5위로 보여줘요."]}, {"t": "파이 눌러 기준 바꾸기", "img": "s2_pie", "steps": ["누른 파이에 초록 테두리가 생겨요.", "아래 순위표도 같이 바뀌어요. (예: 키워드별 → 만주·어리랑…)"]}, {"t": "순위표에서 바로 풀기", "img": "s3_weak_quiz", "steps": ["[조건 해제]를 누르면 전체 문제로 돌아가요.", "[← 학습통계]를 누르면 통계로 돌아가요.", "통계에서 골라 온 문제만 모여 있어요. 틀린 문제를 다시 풀어 볼 수 있어요."]}, {"t": "통계 카드 4개", "img": "s4_cards", "steps": ["카드 4개([일자별·월별]·[시기별]·[유형별]·[키워드별])를 누르면 접히고 펼쳐져요. 펼치면 그래프와 [전체 N제 풀기] 단추가 나와요."]}], "bk": [{"t": "백업 단추는 두 짝이에요", "steps": ["위쪽 [⚙️ 본자료 관리]를 눌러요.", "초록 두 단추 — [📁 본자료 .TXT 등록]·[📄 본자료 .TXT 저장]: 내가 쓴 본문 글자만 다뤄요.", "파란 두 단추 — [📤 전체 백업 (.json)]·[📥 전체 복원 (.json)]: 본문·연표·문제·기록을 통째로 다뤄요."], "hint": "연표 관리와 문제 관리에도 같은 짝이 있어요. 연표는 [📄 연표 .TXT 저장]·[📁 연표 .TXT 등록], 문제는 [📄 문제 .TXT 저장]·[📁 문제 .TXT 등록]이에요."}, {"t": "전체 백업 (.json) — 창 없이 한 번", "steps": ["[📤 전체 백업 (.json)]을 한 번 눌러요. 따로 뜨는 창이 없어요.", "크롬에서는 곧바로 백업 파일이 내려받아져요. (다운로드 폴더의 한국사_데이터백업_날짜.json)", "앱(.apk)에서는 공유 창이 떠요 — 드라이브·내 파일·카톡으로 보내 두세요.", "공유도 막히면 백업 글자를 복사해 두었다고 알려 줘요."], "hint": "백업 파일 하나에 본자료·연표·문제·풀이 기록·북마크·연표 학습 체크·설정이 모두 들어 있어요."}, {"t": "전체 복원 (.json) — 확인 한 번", "steps": ["[📥 전체 복원 (.json)]을 눌러요. 파일 고르는 창이 바로 떠요.", "백업 파일(.json)을 골라요.", "문제 N개·풀이 기록 N건이 어떻게 바뀌는지 딱 한 번 물어봐요.", "[확인]을 누르면 그대로 복원되고 화면이 새로 고쳐져요."], "hint": "복원은 되돌릴 수 없어요. 먼저 [📤 전체 백업 (.json)]으로 지금 기록을 저장해 두세요."}]};
+  var MM_DATA = {"docs": [{"t": "검색해서 찾기", "img": "d1_search", "steps": ["맨 위 둥근 칸을 누르고 찾고 싶은 말을 적어요. (예: 광종)", "파란 [통합 검색] 단추를 눌러요. 폰 자판의 [검색]을 눌러도 돼요.", "몇 군데에서 찾았는지 이 줄에 숫자로 알려줘요. (결과 5건)"], "hint": "맨 위 검색칸에 적은 말은 본자료·연표·문제 세 창에 모두 걸려요. 한 창이 비어 보이면 [조건 초기화]를 눌러요."}, {"t": "시기·영역을 골라요", "img": "d2_filter", "steps": ["시기: 선사시대·고려시대·조선시대처럼 여덟 가지 중에서 골라요. 괄호 안 숫자는 지금 조건에 그 시기에 맞는 자료 수예요.", "영역: 정치·제도·사상 / 대외항쟁 / 경제·사회·신분 / 교육·문화·종교·예술 / 전체 역사 타임라인 중에서 골라요. 여기도 괄호 안에 자료 수가 나와요.", "단위: 한 줄씩 볼지, 문단 덩어리로 볼지 골라요.", "☆ 북마크를 누르면 내가 저장해 둔 글만 모아 봐요."], "hint": "시기와 영역은 함께 걸려요(예: 조선시대 + 경제·사회·신분). 괄호 안 숫자는 지금 고른 조건에서 그 항목에 해당하는 자료 수이고, 위쪽 [표시 N건]과 늘 같아요. [조건 초기화]를 누르면 시기·영역이 모두 전체로 돌아가요."}, {"t": "글 한 칸 누르기", "img": "d3_card", "steps": ["이 줄은 그 글이 어느 부분인지 알려줘요. (경제·사회 241~255줄)", "내가 찾던 말은 노란색으로 칠해져요.", "오른쪽 ☆를 누르면 이 글을 저장해 둬요."]}, {"t": "크게 열린 창", "img": "d4_viewer", "steps": ["맨 위에 어느 부분의 글인지 나와요.", "[문제 탭 이동]을 누르면 이 글에 맞는 문제가 열려요.", "오른쪽 위 ✕를 누르면 닫혀요. 아래 [다음자료 ↓]를 누르면 옆 글로 넘어가요."]}, {"t": "본자료에서 문제로", "img": "d5_to_quiz", "steps": ["위 파란 줄을 보면 어떤 말로 찾아왔는지 알 수 있어요.", "그 조건에 맞는 문제가 몇 개인지 노란 동그라미에 보여요.", "'시기'를 바꾸면 더 넓게 볼 수 있어요."]}, {"t": "본자료 관리 (글 고치기)", "img": "d6_mng", "steps": ["위쪽 [본자료 관리]를 눌러요.", "오른쪽 위 자물쇠를 켜야 글을 고칠 수 있어요. 끄면 읽기만 돼요."]}], "tl": [{"t": "연표 창 둘러보기", "img": "t1_top", "steps": ["[연표 암기 모드]를 누르면 답이 가려져요.", "연도를 적으면 그 시대로 데려다줘요.", "시대 단추 줄은 옆으로 밀면 더 나와요. (지금은 [남…]에서 잘려 있어요)"]}, {"t": "시대 단추 줄 밀기", "img": "g1_swipe", "steps": ["시대 단추 줄을 손가락으로 왼쪽으로 밀면 [남북국·고려·조선…]이 더 나와요. 오른쪽으로 밀면 되돌아가요."]}, {"t": "연도로 찾기", "img": "t2_year", "steps": ["기준 연도를 적어요. (예: 1392 / 기원전은 - 를 앞에 붙여요)", "± 옆에 몇 년까지 볼지 적어요. 50이면 앞뒤 50년이에요.", "아래 줄에 \"1342~1442년\"처럼 알려주고 그 자리로 데려다줘요."]}, {"t": "암기 모드", "img": "t3_memo", "steps": ["[연표 암기 모드]를 다시 누르면 답이 회색으로 가려져요.", "가려진 글자를 손가락으로 톡 누르면 바로 답이 보여요."]}, {"t": "연표 한 줄 누르기", "img": "t4_detail", "steps": ["연도·시대와 사건 이름이 나와요.", "위 탭에서 핵심 요약 / 본문 연동 자료 / 관련 문제를 골라 봐요."]}, {"t": "관련 문제 풀기", "img": "t5_detail_quiz", "steps": ["[미풀이만 보기]에 체크하면 안 푼 문제만 남아요.", "답이라고 생각하는 번호를 톡 누르면 바로 맞았는지 알려줘요.", "오른쪽 위 ✕를 누르면 닫혀요."]}, {"t": "연표 관리", "img": "t6_mng", "steps": ["위쪽 [연표 관리]를 눌러요.", "[전체 삭제]는 연표를 몽땅 지워요. 함부로 누르면 안 돼요!", "아래 칸에 시대·연도·사건을 적고 [항목 저장]을 눌러요."]}, {"t": "지우기 전 확인창", "img": "t7_clear", "steps": ["무엇이 몇 건 지워지는지 먼저 알려줘요.", "[전체 삭제] 빨간 단추는 정말 지울 때만 눌러요. 무서우면 [취소]를 눌러요."]}], "quiz": [{"t": "문제 종류 고르기", "img": "q1_filters", "steps": ["문제 출처(한능검·공무원·예상) 중에서 하나만 골라 볼 수 있어요.", "유형(분야별·출제유형별)을 골라요.", "시기를 골라요. (전체 시기 2456)"]}, {"t": "키워드로 찾기", "img": "q9_kw", "steps": ["키워드 칸에 낱말을 적으면 그 낱말이 든 문제만 찾아요.", "아래 키워드 단추는 옆으로 밀면 더 나와요. 하나를 누르면 그 키워드 문제만 모여요."], "hint": "맨 위 통합 검색칸에 적은 말도 문제를 좁혀요. 이상하면 [전체 필터 초기화]를 눌러요."}, {"t": "풀이 상태 칩", "img": "q2_chips", "steps": ["전체 2456 · 미풀이 2210처럼 지금 조건의 문제 수가 붙어 있어요. 하나를 누르면 그 문제만 보여요.", "고른 칩이 무슨 뜻인지 아래 줄이 알려줘요.", "[미풀이 해설 펼치기]를 누르면 안 푼 문제의 설명까지 보여요. 다시 누르면 접혀요."]}, {"t": "문제 한 칸", "img": "q3_card", "steps": ["무슨 문제인지 알려줘요. (한능검 기출 · 남북국시대 · 56번)", "답이라고 생각하는 번호를 톡 눌러요.", "☆를 누르면 나중에 다시 볼 문제로 저장해요."]}, {"t": "맞았는지 바로 알려줘요", "img": "q4_answered", "steps": ["내가 고른 답 — 틀리면 빨갛게 줄이 그어져요.", "정답은 초록색으로 보여요.", "아래에 설명이 나와요. [다시 풀기]를 누르면 처음부터 다시 풀 수 있어요."]}, {"t": "창 높이 고정 · 전체화면", "img": "g3_quizbtns", "steps": ["[창 높이 고정]을 누르면 목록이 정해진 길이의 창 안에 들어가고, 그 안에서 위아래로 내려 봐요. 다시 누르면 길게 펼쳐져요.", "[전체화면]을 누르면 화면을 꽉 채워 넓게 봐요. 다시 누르면 원래대로 돌아와요.", "지금까지 몇 개 중 몇 개를 맞았는지 여기에 보여요."]}, {"t": "풀이 초기화 (되돌릴 수 없어요)", "img": "q6_reset", "steps": ["몇 개를 지우는지 큰 글씨로 먼저 알려줘요.", "[초기화]를 누르면 지워져요. 되돌릴 수 없어요! 무서우면 [취소]를 눌러요."]}, {"t": "문제 관리", "img": "q7_mng", "steps": ["위쪽 [문제 관리]를 눌러요.", "[일괄 삭제 (2456)] — 고른 종류의 문제를 몽땅 지워요. 풀이 기록도 같이 사라져요.", "목록에서 한 문제만 [수정]하거나 [삭제]할 수 있어요."]}, {"t": "일괄 삭제 확인창", "img": "q8_bulk", "steps": ["몇 문제가 지워지는지, 풀이 기록도 같이 지워지는지 알려줘요.", "[일괄 삭제] 빨간 단추를 눌러야 진짜로 지워져요. 무서우면 [취소]를 눌러요."]}], "stats": [{"t": "통계 한눈에 보기", "img": "s1_summary", "steps": ["총 오답률·복습 완료율·풀이 현황을 숫자로 보여줘요.", "파이 4개(일자별·시기별·유형별·키워드별): 한 번 누르면 아래 순위가 그 기준으로 바뀌어요.", "취약 TOP 5: 잘 틀리는 것부터 1~5위로 보여줘요."]}, {"t": "파이 눌러 기준 바꾸기", "img": "s2_pie", "steps": ["누른 파이에 초록 테두리가 생겨요.", "아래 순위표도 같이 바뀌어요. (예: 키워드별 → 만주·어리랑…)"]}, {"t": "순위표에서 바로 풀기", "img": "s3_weak_quiz", "steps": ["[조건 해제]를 누르면 전체 문제로 돌아가요.", "[← 학습통계]를 누르면 통계로 돌아가요.", "통계에서 골라 온 문제만 모여 있어요. 틀린 문제를 다시 풀어 볼 수 있어요."]}, {"t": "통계 카드 4개", "img": "s4_cards", "steps": ["카드 4개([일자별·월별]·[시기별]·[유형별]·[키워드별])를 누르면 접히고 펼쳐져요. 펼치면 그래프와 [전체 N제 풀기] 단추가 나와요."]}], "bk": [{"t": "백업 단추는 두 짝이에요", "steps": ["위쪽 [⚙️ 본자료 관리]를 눌러요.", "초록 두 단추 — [📁 본자료 .TXT 등록]·[📄 본자료 .TXT 저장]: 내가 쓴 본문 글자만 다뤄요.", "파란 두 단추 — [📤 전체 백업 (.json)]·[📥 전체 복원 (.json)]: 본문·연표·문제·기록을 통째로 다뤄요."], "hint": "연표 관리와 문제 관리에도 같은 짝이 있어요. 연표는 [📄 연표 .TXT 저장]·[📁 연표 .TXT 등록], 문제는 [📄 문제 .TXT 저장]·[📁 문제 .TXT 등록]이에요."}, {"t": "전체 백업 (.json) — 창 없이 한 번", "steps": ["[📤 전체 백업 (.json)]을 한 번 눌러요. 따로 뜨는 창이 없어요.", "크롬에서는 곧바로 백업 파일이 내려받아져요. (다운로드 폴더의 한국사_데이터백업_날짜.json)", "앱(.apk)에서는 공유 창이 떠요 — 드라이브·내 파일·카톡으로 보내 두세요.", "공유도 막히면 백업 글자를 복사해 두었다고 알려 줘요."], "hint": "백업 파일 하나에 본자료·연표·문제·풀이 기록·북마크·연표 학습 체크·설정이 모두 들어 있어요."}, {"t": "전체 복원 (.json) — 확인 한 번", "steps": ["[📥 전체 복원 (.json)]을 눌러요. 파일 고르는 창이 바로 떠요.", "백업 파일(.json)을 골라요.", "문제 N개·풀이 기록 N건이 어떻게 바뀌는지 딱 한 번 물어봐요.", "[확인]을 누르면 그대로 복원되고 화면이 새로 고쳐져요."], "hint": "복원은 되돌릴 수 없어요. 먼저 [📤 전체 백업 (.json)]으로 지금 기록을 저장해 두세요."}]};
   var MM_TABS = [["docs", "📖 본자료"], ["tl", "⏳ 연표"], ["quiz", "📝 문제"], ["stats", "📊 통계"], ["bk", "💾 백업·관리"]];
-  var MM_TIPS = [["↔️", "옆으로 밀기", "버튼 줄이 잘려 보이면 그 줄을 손가락으로 옆으로 밀어요."], ["↕️", "위아래로 내리기", "화면을 위로 쓸어 올리면 아래 내용이 더 나와요."], ["👆👆", "두 번 톡톡", "목록 한 줄을 두 번 톡톡 누르면 그 문제만 바로 풀려요."], ["↗️", "넓게 보기", "[전체화면]·[창 높이 고정] 단추로 화면을 넓게 쓰거나 창 길이를 고정해요."]];
+  var MM_TIPS = [["↔️", "옆으로 밀기", "버튼 줄이 잘려 보이면 그 줄을 손가락으로 옆으로 밀어요."], ["↕️", "위아래로 내리기", "화면을 위로 쓸어 올리면 아래 내용이 더 나와요."], ["👆👆", "두 번 톡톡", "목록 한 줄을 두 번 톡톡 누르면 그 문제만 바로 풀려요."], ["↗️", "넓게 보기", "[전체화면]·[창 높이 고정] 단추로 화면을 넓게 쓰거나 창 길이를 고정해요."], ["⚙️", "조건은 접이식 필터에", "095부터 시기·문제 출처·키워드 같은 조건은 [⚙ 필터 ▾]를 누르면 펼쳐지는 서랍 안에 모여 있어요. 적용 중인 조건 수는 단추에 숫자로 보여요."]];
   var NUM = ['①', '②', '③', '④', '⑤'];
   var cur = 'docs';
 
@@ -19791,7 +19999,7 @@ body.dark-mode .a095-ctxinfo > #ctx-docs-text, body.dark-mode .a095-ctxinfo > #c
 /* ══ [095] 상단 조건 정리 A안 — 실제 컨트롤을 그대로 옮겨 배치하는 경량 스크립트 ══════════
    · 새 필터를 만드는 코드가 아닙니다. 094의 실제 컨트롤(ID·이벤트·저장값 그대로)을
      '초슬림 2줄 요약바 + 접이식 [⚙ 필터 ▾] 서랍'으로 옮기고, 적용 조건 칩·건수만 갱신합니다.
-   · 같은 설정을 요약바와 서랍 두 곳에 보여 주는 자리(출제 유형·시기·풀이 상태·북마크·창높이·전체화면)만
+   · 같은 설정을 요약바와 서랍 두 곳에 보여 주는 자리(문제 출처·시기·풀이 상태·북마크·창높이·전체화면)만
      프록시(같은 값 동기화)를 씁니다. 프록시를 누르면 실제 컨트롤을 대신 눌러 줍니다. */
 (function () {
   'use strict';
@@ -19936,7 +20144,7 @@ body.dark-mode .a095-ctxinfo > #ctx-docs-text, body.dark-mode .a095-ctxinfo > #c
 
     /* 🗂️ 출제·범위 */
     var cardA = grpCard('🗂️ 출제·범위');
-    cardA._body.appendChild(frow('출제 유형', makeProxySelect('quiz-type-filter', '출제 유형 선택(같은 설정)')));
+    cardA._body.appendChild(frow('문제 출처', makeProxySelect('quiz-type-filter', '문제 출처 선택(같은 설정)')));
     var pBk = mk('button', 'a095-btn a095-xs', '★ 북마크 복습 (<span data-a095-copy="quiz-bookmark-count">0</span>)');
     pBk.type = 'button';
     pBk.setAttribute('data-a095-proxybtn', 'btn-toggle-quiz-bookmarks');
@@ -20267,7 +20475,7 @@ body.dark-mode .a095-ctxinfo > #ctx-docs-text, body.dark-mode .a095-ctxinfo > #c
     var sel = $('quiz-type-filter');
     if (sel && sel.value !== 'all') {
       var ot = (sel.options[sel.selectedIndex] || {}).text || sel.value;
-      out.push({ k: 'quiz:origin', label: '출제: ' + String(ot).replace(/\s*\(.*\)\s*$/, '') });
+      out.push({ k: 'quiz:origin', label: '문제 출처: ' + String(ot).replace(/\s*\(.*\)\s*$/, '') });
     }
     var era = $('quiz-era-select');
     if (era && era.value !== 'all') out.push({ k: 'quiz:era', label: '시기: ' + era.value });
