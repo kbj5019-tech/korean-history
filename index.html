@@ -1775,6 +1775,8 @@ body.dark-mode #rich-editor mark.s12-ed-cur { background-color: #fb923c; color: 
   line-height: 1.35;
   font-weight: 700;
 }
+/* [125] 검색어가 없을 때(.hidden)는 노란 바를 확실히 숨깁니다 — ID 선택자 display:flex 가 .hidden 을 덮던 문제 수정 */
+#ed-hl-bar.hidden { display: none !important; }
 #ed-hl-bar .ed-hl-label {
   font-weight: 800;
   min-width: 0;
@@ -4691,6 +4693,23 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
 .local-img-hint-sub124 { margin-top: 2px; color: #92400e; }
 .embedded-img-card img[data-local-missing="1"] { opacity: .45; }
 </style>
+<style id="khist-125-imglink">
+/* ══ [125-연동] 본자료 첨부(local:img_XXX) ↔ 🗺️ 이미지 등록 보관함 ══ */
+.uimg117-badge.uimg125-src-local { background: rgba(180, 83, 9, .94) !important; color: #fff !important; }
+.uimg125-era-chips { gap: 4px; }
+.uimg125-era-sel { margin: 6px 8px 8px; padding: 4px 6px; border-radius: 8px; border: 1px solid #b9d7ee; background: #fff;
+  color: #24557f; font-size: 10.5px; font-weight: 700; width: calc(100% - 16px); max-width: 100%; box-sizing: border-box; }
+body.dark-mode .uimg125-era-sel { background: #20313f; border-color: #3d5872; color: #cfe3f5; }
+.uimg117-item.is-local-src .uimg117-sub { word-break: break-word; overflow-wrap: anywhere; }
+.uimg125-gallery { margin-top: 10px; padding-top: 9px; border-top: 1px dashed #b9d7ee; display: flex; flex-direction: column; gap: 7px; }
+body.dark-mode .uimg125-gallery { border-top-color: #31495f; }
+.uimg125-gallery-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.uimg125-gallery-title { font-size: 12px; font-weight: 800; color: #17324a; }
+body.dark-mode .uimg125-gallery-title { color: #e6f1fa; }
+.uimg125-gallery-note { font-size: 10.5px; font-weight: 600; color: #5b7c99; }
+body.dark-mode .uimg125-gallery-note { color: #a9c3d8; }
+.uimg125-gallery .uimg117-cards { max-height: 280px; overflow-y: auto; padding-bottom: 2px; }
+</style>
 <script id="khist-124-localimg">
 /* ══ [124] 본자료 사진 첨부 — IndexedDB 로컬 사진 저장소 + 짧은 토큰 [[IMG:제목|local:img_001.webp]] ══
    · 사용자 요청 #28344 · #28367 · #28372 · #28387 · #28407
@@ -4915,34 +4934,57 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
     return key;
   }
 
-  async function saveFile(file) {
+  async function saveFile(file, meta) {
     try { await ready; } catch (e) {}
     var info = await compressImageFile(file);
     var key = await nextKey(info.ext);
+    var m = (meta && typeof meta === 'object') ? meta : {};
     var rec = {
       dataUrl: info.dataUrl, mime: info.mime, w: info.w, h: info.h,
       bytes: info.bytes, origBytes: info.origBytes, origW: info.origW, origH: info.origH,
-      createdAt: Date.now()
+      createdAt: Date.now(),
+      /* [125] 🗺️ 이미지 등록 보관함 연동 — 첨부 위치의 시대·캡션·자료 제목을 함께 저장 */
+      era: (typeof m.era === 'string' && m.era) ? m.era : 'all',
+      caption: (typeof m.caption === 'string') ? m.caption : '',
+      docTitle: (typeof m.docTitle === 'string') ? m.docTitle : ''
     };
     await putRecord(key, rec);
     cache.set(key, rec);
+    try { window.dispatchEvent(new CustomEvent('khist-localimgs-changed')); } catch (e) {}
     return Object.assign({ key: key }, rec);
   }
 
-  async function importDataUrls(map) {
+  async function importDataUrls(map, metaMap) {
     try { await ready; } catch (e) {}
-    var keys = Object.keys(map || {}).filter(function (k) {
-      return k.indexOf('local:') === 0 && typeof map[k] === 'string' && map[k].indexOf('data:image/') === 0;
+    var src = map || {};
+    var meta = (metaMap && typeof metaMap === 'object') ? metaMap : {};
+    var keys = Object.keys(src).filter(function (k) {
+      if (k.indexOf('local:') !== 0) return false;
+      var v = src[k];
+      if (typeof v === 'string') return v.indexOf('data:image/') === 0;
+      return !!(v && typeof v === 'object' && typeof v.dataUrl === 'string' && v.dataUrl.indexOf('data:image/') === 0);
     });
     var imported = 0;
     for (var i = 0; i < keys.length; i++) {
-      var key = keys[i], du = map[key];
+      var key = keys[i], raw = src[key];
+      var obj = (raw && typeof raw === 'object') ? raw : null;
+      var du = obj ? obj.dataUrl : raw;
+      var prev = cache.get(key) || {};
+      var m = (meta[key] && typeof meta[key] === 'object') ? meta[key] : (obj || {});
       var mm = /^data:([^;,]+)/.exec(du);
-      var rec = { dataUrl: du, mime: (mm && mm[1]) || 'image/webp', bytes: Math.round(du.length * 3 / 4), createdAt: Date.now(), restored: true };
+      var rec = {
+        dataUrl: du, mime: (mm && mm[1]) || 'image/webp', bytes: Math.round(du.length * 3 / 4),
+        createdAt: Date.now(), restored: true,
+        /* [125] era·caption·docTitle 메타 유지 — 옛 백업(문자열만)은 기존 값 유지, 없으면 'all' */
+        era: (typeof m.era === 'string' && m.era) ? m.era : (prev.era || 'all'),
+        caption: (typeof m.caption === 'string' && m.caption) ? m.caption : (prev.caption || ''),
+        docTitle: (typeof m.docTitle === 'string' && m.docTitle) ? m.docTitle : (prev.docTitle || '')
+      };
       await putRecord(key, rec);
       cache.set(key, rec);
       imported++;
     }
+    try { window.dispatchEvent(new CustomEvent('khist-localimgs-changed')); } catch (e) {}
     return { total: keys.length, imported: imported };
   }
 
@@ -4950,6 +4992,55 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
     var out = {};
     cache.forEach(function (rec, key) { if (rec && rec.dataUrl) out[key] = rec.dataUrl; });
     return out;
+  }
+
+  /* [125] 백업용 메타(era·caption·docTitle 등) — localImgs(문자열 map) 는 그대로 두고 localImgsMeta 로 함께 저장 */
+  function exportMeta() {
+    var out = {};
+    cache.forEach(function (rec, key) {
+      if (!rec) return;
+      out[key] = {
+        era: rec.era || '', caption: rec.caption || '', docTitle: rec.docTitle || '',
+        w: rec.w || 0, h: rec.h || 0, mime: rec.mime || '', bytes: rec.bytes || 0,
+        createdAt: rec.createdAt || 0
+      };
+    });
+    return out;
+  }
+  /* [125] 🗺️ 이미지 등록에서 본자료 첨부 사진 삭제(확인 후 호출) */
+  async function removeRecord(key) {
+    key = String(key || '');
+    if (!key) return false;
+    await openDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        try {
+          var tx = db.transaction(STORE, 'readwrite');
+          tx.objectStore(STORE).delete(key);
+          tx.oncomplete = function () { resolve(true); };
+          tx.onerror = function () { reject(tx.error || new Error('del')); };
+          tx.onabort = function () { reject(tx.error || new Error('abort')); };
+        } catch (e) { reject(e); }
+      });
+    });
+    cache.delete(key);
+    try { window.dispatchEvent(new CustomEvent('khist-localimgs-changed')); } catch (e) {}
+    return true;
+  }
+  /* [125] 🗺️ 이미지 등록에서 본자료 첨부 사진의 시대를 바꿔 저장 */
+  async function updateMeta(key, patch) {
+    key = String(key || '');
+    var cur = cache.get(key);
+    if (!cur) return false;
+    var next = Object.assign({}, cur);
+    if (patch && typeof patch === 'object') {
+      if (typeof patch.era === 'string') next.era = patch.era;
+      if (typeof patch.caption === 'string') next.caption = patch.caption;
+      if (typeof patch.docTitle === 'string') next.docTitle = patch.docTitle;
+    }
+    await putRecord(key, next);
+    cache.set(key, next);
+    try { window.dispatchEvent(new CustomEvent('khist-localimgs-changed')); } catch (e) {}
+    return true;
   }
 
   var ready = refreshCache().then(function () {
@@ -4969,6 +5060,9 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
     saveFile: saveFile,
     importDataUrls: importDataUrls,
     exportDataUrls: exportDataUrls,
+    exportMeta: exportMeta,
+    remove: removeRecord,
+    updateMeta: updateMeta,
     hydrate: hydrateLocalImgs124,
     clearCache: function () { cache = new Map(); cacheLoaded = false; },
     _compressFile: compressImageFile
@@ -4988,7 +5082,7 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
           <div>
             <div class="flex items-center gap-1.5 flex-wrap">
               <h1 class="text-sm sm:text-base font-bold tracking-tight text-stone-900">한국사 학습 자료(검색/수정/삭제)</h1>
-              <span id="app-version-badge-88" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">✅ v124 · 2026-12-28 · 웹주소용 · 앱 설치(PWA)</span>
+              <span id="app-version-badge-88" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">✅ v125 · 2026-12-28 · 웹주소용 · 앱 설치(PWA)</span>
               <span id="app-last-modified-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200">(최종 수정된 날짜 : 26.12.28)</span>
               <span id="khist-preview-badge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-800 border border-sky-300" role="status">체험 전용 모드 (열람·풀이만 가능 · 수정·다운로드 비활성)</span>
             </div>
@@ -5203,6 +5297,7 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
             <span id="uimg117-pcaret" class="uimg117-pcaret">펼치기 ▸</span>
           </button>
           <div id="uimg117-pbody" class="uimg117-pbody">
+            <div id="uimg125-era-chips" class="uimg117-chips uimg125-era-chips" role="group" aria-label="보관함 시대 필터"></div>
             <div id="uimg117-chips" class="uimg117-chips" role="group" aria-label="등록 이미지 폴더 선택"></div>
             <div id="uimg117-cards" class="uimg117-cards"></div>
             <div id="uimg117-empty" class="uimg117-empty" hidden></div>
@@ -5549,7 +5644,7 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
               <input id="quick-add-title" type="text" placeholder="주제/사진 캡션 (예: 팔만대장경 판전)" class="sm:col-span-3 px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white text-xs" style="">
               <input id="quick-add-body" type="text" placeholder="추가할 텍스트 내용" class="sm:col-span-5 px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white text-xs" style="">
               <button id="btn-quick-add" type="button" class="sm:col-span-2 px-3 py-1.5 rounded-lg bg-[#0f766e] hover:bg-teal-800 text-white text-xs font-semibold">글 추가 &amp; 저장</button>
-              <label class="sm:col-span-2 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold cursor-pointer inline-flex items-center justify-center gap-1" title="사진을 고르면 최대 가로 1200px WebP로 자동 압축해 이 기기에 저장하고, 본문에는 [[IMG:제목|local:img_001.webp]] 짧은 한 줄로 넣습니다. 빈 줄 없이 원하는 자료 바로 밑에 붙습니다.">
+              <label class="sm:col-span-2 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold cursor-pointer inline-flex items-center justify-center gap-1" title="사진을 고르면 최대 가로 1200px WebP로 자동 압축해 이 기기에 저장하고, 본문에는 [[IMG:제목|local:img_001.webp]] 짧은 한 줄로 넣습니다. 커서가 있는 줄 바로 아래에, 커서가 없으면 맨 아래에 빈 줄 없이 붙습니다.">
                 <span>사진 첨부</span>
                 <input id="input-insert-image" type="file" accept="image/*" class="hidden" style="">
               </label>
@@ -5559,7 +5654,7 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
               <button id="btn-insert-img-at-cursor" type="button" class="text-[#0f766e] hover:underline font-bold">커서 위치에 사진 넣기 →</button>
             </div>
             <!-- [124] 빈 줄 실수 방지 안내 — 초등학생도 바로 알 수 있게 한 줄 -->
-            <div id="local-img-hint-124" class="local-img-hint-124">💡 <b>원하는 자료 바로 밑에 빈 줄 없이 넣으세요</b> (빈 줄이 있으면 새 카드로 분리됩니다).<div class="local-img-hint-sub124">사진은 자동 압축(최대 가로 1200px · WebP)되어 이 기기에 저장되고, 본문에는 <code>[[IMG:제목|local:img_001.webp]]</code> 짧은 한 줄로 들어가요.</div></div>
+            <div id="local-img-hint-124" class="local-img-hint-124">💡 <b>[사진 첨부]는 커서 줄 바로 아래에, 커서가 없으면 맨 아래에 빈 줄 없이 들어가요.</b> (빈 줄이 들어가면 새 카드로 분리됩니다)<div class="local-img-hint-sub124">사진은 자동 압축(최대 가로 1200px · WebP)되어 이 기기에 저장되고, 본문에는 <code>[[IMG:제목|local:img_001.webp]]</code> 짧은 한 줄로 들어가요. 자료의 시기를 자동으로 읽어 <b>🗺️ 이미지 등록</b> 보관함에 '본자료 첨부'로 함께 분류돼요.</div></div>
           </div>
 
           <div id="editor-format-toolbar" class="hidden bg-stone-100 border border-stone-300 rounded-xl px-2.5 py-2 flex flex-wrap items-center gap-1.5 text-xs select-none">
@@ -13481,15 +13576,82 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
         const s = String(raw == null ? '' : raw).replace(/[|\]\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
         return s || '사진';
       }
-      function insertTokenLine124(token, atCursor) {
-        function topDivOf(node) {
-          let cur = node;
-          while (cur && cur !== richEl) {
-            if (cur.parentNode === richEl) return cur;
-            cur = cur.parentNode;
-          }
-          return null;
+      function isBlankLine124(el) {
+        if (!el || el.nodeType !== 1) return false;
+        try { if (el.querySelector('img, picture, svg, video, iframe')) return false; } catch (err) {}
+        return !String(el.textContent || '').replace(/\u200b/g, '').trim();
+      }
+      function topEditorDiv124(node) {
+        let cur = node;
+        while (cur && cur !== richEl) {
+          if (cur.parentNode === richEl) return cur;
+          cur = cur.parentNode;
         }
+        return null;
+      }
+      /* [125] 토큰이 들어갈 자리 — 커서 줄(또는 빈 줄) 바로 아래 / 커서가 없으면 끝 빈 줄 앞(마지막 내용 줄 아래) */
+      function findTokenInsert125(atCursor) {
+        const kids = Array.from(richEl.children);
+        let range = null;
+        if (atCursor && lastEditorRange) {
+          try { if (richEl.contains(lastEditorRange.startContainer) || richEl.contains(lastEditorRange.commonAncestorContainer)) range = lastEditorRange; } catch (err) {}
+        }
+        if (range) {
+          let host = null;
+          try { host = topEditorDiv124(range.startContainer); } catch (err) {}
+          if (host && host.nodeType === 1) {
+            const hi = kids.indexOf(host);
+            if (hi >= 0) {
+              if (isBlankLine124(host)) return { kind: 'blank', host: host, insertIdx: hi };
+              return { kind: 'cursor', host: host, insertIdx: hi + 1 };
+            }
+          }
+        }
+        let ref = null;
+        for (let i = kids.length - 1; i >= 0; i--) {
+          if (isBlankLine124(kids[i])) { ref = kids[i]; continue; }
+          break;
+        }
+        return { kind: 'bottom', host: null, insertIdx: ref ? kids.indexOf(ref) : kids.length };
+      }
+      /* [125] 삽입 위치에서 위로 올라가며 가장 가까운 [시대명] 블록 헤더 → 본자료 시기 분류 함수로 시대·자료 제목 자동 판독 */
+      function detectEraForInsert125(insertIdx) {
+        const kids = Array.from(richEl.children);
+        let i = insertIdx - 1;
+        while (i >= 0 && isBlankLine124(kids[i])) i--;
+        if (i < 0) { i = insertIdx; while (i < kids.length && isBlankLine124(kids[i])) i++; }
+        if (i < 0 || i >= kids.length) return { era: 'all', docTitle: '' };
+        let s = i; while (s > 0 && !isBlankLine124(kids[s - 1])) s--;
+        let e = i; while (e < kids.length - 1 && !isBlankLine124(kids[e + 1])) e++;
+        const blockLines = [];
+        for (let k = s; k <= e; k++) blockLines.push(kids[k].textContent || '');
+        const first = String(kids[s].textContent || '').trim();
+        const m = first.match(/^\[([^\]\n]{1,40})\]\s*([^\n]*)$/);
+        let era = null, docTitle = '';
+        if (m && first.indexOf('[IMG') !== 0) {
+          try { if (typeof docsEraFromLabel === 'function') era = docsEraFromLabel(m[1]); } catch (err) {}
+          docTitle = String(m[2] || '').trim();
+        }
+        if (!era) { try { if (typeof docsEraByContent === 'function') era = docsEraByContent(blockLines.join('\n')); } catch (err) {} }
+        if (!era && s > 0) {   /* 앞 자료의 시기 이어받기 (parseDocument 와 같은 규칙) */
+          let j = s - 1; while (j >= 0 && isBlankLine124(kids[j])) j--;
+          if (j >= 0) {
+            let ps = j; while (ps > 0 && !isBlankLine124(kids[ps - 1])) ps--;
+            const pf = String(kids[ps].textContent || '').trim();
+            const pm = pf.match(/^\[([^\]\n]{1,40})\]/);
+            if (pm && pf.indexOf('[IMG') !== 0) {
+              try { if (typeof docsEraFromLabel === 'function') era = docsEraFromLabel(pm[1]); } catch (err) {}
+            }
+            if (!era) {
+              const pl = []; for (let k = ps; k <= j; k++) pl.push(kids[k].textContent || '');
+              try { if (typeof docsEraByContent === 'function') era = docsEraByContent(pl.join('\n')); } catch (err) {}
+            }
+          }
+        }
+        if (!docTitle) docTitle = first.replace(/^\[[^\]]+\]\s*/, '');
+        return { era: era || 'all', docTitle: String(docTitle || '').slice(0, 100) };
+      }
+      function insertTokenLine124(token, planOrAtCursor) {
         function caretEndOf(el) {
           try {
             const r = document.createRange(); r.selectNodeContents(el); r.collapse(false);
@@ -13497,57 +13659,96 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
             lastEditorRange = r.cloneRange();
           } catch (err) {}
         }
-        if (atCursor && lastEditorRange) {
-          let host = null;
-          try { if (richEl.contains(lastEditorRange.startContainer)) host = topDivOf(lastEditorRange.startContainer); } catch (err) {}
-          if (host && host.nodeType === 1) {
-            const blank = !(host.textContent || '').replace(/\u200b/g, '').trim() && !host.querySelector('img, picture, svg');
-            if (blank) {
-              /* 빈 줄(자료 구분선)에 커서가 있으면 그 빈 줄은 그대로 두고, 바로 위 자료 끝 줄에 토큰 줄을 붙입니다.
-                 (빈 줄을 토큰으로 바꿔 쓰면 앞뒤 자료가 한 카드로 합쳐질 수 있어서 안 됩니다) */
-              const divB = document.createElement('div');
-              divB.textContent = token;
-              host.parentNode.insertBefore(divB, host);
-              caretEndOf(divB);
-              return divB;
-            }
-            const div = document.createElement('div');
-            div.textContent = token;
-            host.parentNode.insertBefore(div, host.nextSibling);   // 커서가 있던 자료 바로 아래 줄(빈 줄 없음)
-            caretEndOf(div);
-            return div;
-          }
-        }
+        const plan = (planOrAtCursor && typeof planOrAtCursor === 'object' && planOrAtCursor.kind)
+          ? planOrAtCursor : findTokenInsert125(!!planOrAtCursor);
         const div = document.createElement('div');
         div.textContent = token;
-        richEl.appendChild(div);                            // 빈 줄 없이 마지막 자료 바로 다음 줄
+        if (plan && plan.kind === 'cursor' && plan.host && richEl.contains(plan.host)) {
+          plan.host.parentNode.insertBefore(div, plan.host.nextSibling);   // 커서가 있던 자료 바로 아래 줄(빈 줄 없음)
+          caretEndOf(div);
+          return div;
+        }
+        if (plan && plan.kind === 'blank' && plan.host && richEl.contains(plan.host)) {
+          /* 빈 줄(자료 구분선)에 커서가 있으면 그 빈 줄은 그대로 두고, 바로 위 자료 끝 줄에 토큰 줄을 붙입니다. */
+          plan.host.parentNode.insertBefore(div, plan.host);
+          caretEndOf(div);
+          return div;
+        }
+        /* [125] 커서가 없거나 편집창 밖이면 맨 아래 — 끝에 빈 줄(<div><br></div> 등)이 있어도 그 빈 줄 뒤가 아니라
+           마지막 내용 줄 바로 아래에 붙여서 새 카드로 쪼개지지 않게 합니다. */
+        const kids = Array.from(richEl.children);
+        let ref = null;
+        for (let i = kids.length - 1; i >= 0; i--) {
+          if (isBlankLine124(kids[i])) { ref = kids[i]; continue; }
+          break;
+        }
+        if (ref) richEl.insertBefore(div, ref);
+        else richEl.appendChild(div);
         caretEndOf(div);
         return div;
       }
       window.__khistInsertTokenLine124 = insertTokenLine124;
+
+      /* [125] [사진 첨부] <label> · [커서 위치에 사진 넣기 →] 를 누르는 순간 커서 위치를 한 번 더 붙잡아 둡니다.
+         (안드로이드 크롬 파일 선택창을 열었다 돌아오면 window.getSelection() 이 비어 버리기 때문) */
+      function captureEditorRangeForImg125() {
+        try {
+          const sel = window.getSelection();
+          if (!sel || !sel.rangeCount) return;
+          const r = sel.getRangeAt(0);
+          if (richEl.contains(r.startContainer) || richEl.contains(r.commonAncestorContainer)) {
+            lastEditorRange = r.cloneRange();
+          }
+        } catch (err) {}
+      }
+      (function () {
+        const inp = document.getElementById('input-insert-image');
+        const lab = inp ? inp.closest('label') : null;
+        [lab, document.getElementById('btn-insert-img-at-cursor')].forEach((el) => {
+          if (!el) return;
+          ['pointerdown', 'mousedown', 'touchstart'].forEach((ev) => {
+            try { el.addEventListener(ev, captureEditorRangeForImg125, { capture: true, passive: true }); } catch (err) {}
+          });
+        });
+      })();
       window.__khistLocalImgCaption124 = localImgCaption124;
 
       document.getElementById('input-insert-image').addEventListener('change', async (e) => {
         const f = e.target.files && e.target.files[0];
         if (!f) { insertImageAtCursorMode = false; return; }
-        const atCursor = !!(insertImageAtCursorMode && lastEditorRange);
+        /* [125] 큰 주황색 [사진 첨부] 로 골라도 커서 위치(lastEditorRange)가 편집창 안에 있으면 그 줄 바로 아래에 넣습니다.
+           커서가 없거나 편집창 밖이면 맨 아래에 빈 줄 없이 붙입니다 (안내: [사진 첨부]는 커서 줄 바로 아래에, 커서가 없으면 맨 아래에 빈 줄 없이 들어가요). */
+        let hasEditorCaret = false;
+        try {
+          hasEditorCaret = !!(lastEditorRange && (richEl.contains(lastEditorRange.startContainer) || richEl.contains(lastEditorRange.commonAncestorContainer)));
+        } catch (err) {}
+        const atCursor = hasEditorCaret;
         insertImageAtCursorMode = false;
         const cap = localImgCaption124(document.getElementById('quick-add-title').value.trim() || f.name);
+        /* [125] 🗺️ 이미지 등록 보관함 연동 — 들어갈 자리의 시대·자료 제목을 미리 읽어 IndexedDB 레코드에 함께 저장 */
+        let plan = null;
+        let eraMeta = { era: 'all', docTitle: '' };
+        try {
+          plan = findTokenInsert125(atCursor);
+          if (plan) eraMeta = detectEraForInsert125(plan.insertIdx);
+        } catch (errPlan) { plan = null; eraMeta = { era: 'all', docTitle: '' }; }
+        const imgMeta125 = { era: eraMeta.era || 'all', caption: cap, docTitle: eraMeta.docTitle || '' };
         try { e.target.value = ''; } catch (err0) {}
         showToast('⏳ 사진을 압축해서 이 기기에 저장하는 중…');
         let saved = null;
         try {
           if (window.__khistLocalImg124 && window.__khistLocalImg124.saveFile) {
-            saved = await window.__khistLocalImg124.saveFile(f);
+            saved = await window.__khistLocalImg124.saveFile(f, imgMeta125);
           }
         } catch (err) {
           console.warn('[124] 로컬 사진 저장 실패:', err);
           saved = null;
         }
         if (saved && saved.key) {
-          insertTokenLine124(`[[IMG:${cap}|${saved.key}]]`, atCursor);
+          insertTokenLine124(`[[IMG:${cap}|${saved.key}]]`, plan);
           const kb = Math.max(1, Math.round((saved.bytes || 0) / 1024));
           saveRichDocs(`사진이 첨부 및 저장되었습니다. (${saved.key} · ${kb}KB)`);
+          try { if (window.__uimg117 && window.__uimg117.refreshLocal) window.__uimg117.refreshLocal(); } catch (errR) {}
           return;
         }
         /* IndexedDB를 쓸 수 없을 때만 예전처럼 본문에 직접 dataURL 토큰으로 넣습니다. */
@@ -13558,7 +13759,7 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
             r.onerror = () => rej(r.error || new Error('read'));
             r.readAsDataURL(f);
           });
-          insertTokenLine124(`[[IMG:${cap}|${dataUrl}]]`, atCursor);
+          insertTokenLine124(`[[IMG:${cap}|${dataUrl}]]`, plan);
           saveRichDocs('사진을 이 기기에 저장하지 못해 본문에 직접 넣었습니다.');
         } catch (err2) {
           showToast('❌ 사진을 읽지 못했습니다. 다른 사진으로 시도해 주세요.');
@@ -14580,12 +14781,16 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
         function buildJson() {
           const localImgs = (window.__khistLocalImg124 && window.__khistLocalImg124.exportDataUrls)
             ? window.__khistLocalImg124.exportDataUrls() : {};
+          const localImgsMeta = (window.__khistLocalImg124 && window.__khistLocalImg124.exportMeta)
+            ? window.__khistLocalImg124.exportMeta() : null;
           const payload = {
             app: 'khist', version: 1, kind: 'apk_full',
             exportedAt: new Date().toISOString(), data: collectAll()
           };
           /* [124] 이 기기 IndexedDB에 저장된 local: 사진들을 dataURL 로 함께 백업합니다. (없으면 예전과 같은 모양) */
           if (localImgs && Object.keys(localImgs).length) payload.localImgs = localImgs;
+          /* [125] localImgs 는 예전처럼 key→dataURL 문자열 그대로 두고, 시대·캡션 메타는 localImgsMeta 로 함께 담습니다. */
+          if (localImgsMeta && Object.keys(localImgsMeta).length) payload.localImgsMeta = localImgsMeta;
           return JSON.stringify(payload);
         }
         function backupFileName() {
@@ -14873,12 +15078,27 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
             const clean = {};
             Object.keys(payload.localImgs).forEach((k) => {
               const v = payload.localImgs[k];
-              if (/^local:[^\]"'\s]+$/.test(k) && typeof v === 'string' && v.indexOf('data:image/') === 0) clean[k] = v;
+              if (!/^local:[^\]"'\s]+$/.test(k)) return;
+              /* [125] 옛 형식(문자열 dataURL)과 새 형식({ dataUrl, era, … }) 모두 받습니다. */
+              if (typeof v === 'string' && v.indexOf('data:image/') === 0) clean[k] = v;
+              else if (v && typeof v === 'object' && typeof v.dataUrl === 'string' && v.dataUrl.indexOf('data:image/') === 0) clean[k] = v;
             });
             localImgs = clean;
           }
+          /* [125] localImgsMeta — era·caption·docTitle (옛 백업에는 없음 → null) */
+          let localImgsMeta = null;
+          if (payload && typeof payload === 'object' && payload.localImgsMeta && typeof payload.localImgsMeta === 'object' && !Array.isArray(payload.localImgsMeta)) {
+            const cleanMeta = {};
+            Object.keys(payload.localImgsMeta).forEach((k) => {
+              const m = payload.localImgsMeta[k];
+              if (/^local:[^\]"'\s]+$/.test(k) && m && typeof m === 'object' && !Array.isArray(m)) {
+                cleanMeta[k] = { era: typeof m.era === 'string' ? m.era : '', caption: typeof m.caption === 'string' ? m.caption : '', docTitle: typeof m.docTitle === 'string' ? m.docTitle : '' };
+              }
+            });
+            localImgsMeta = cleanMeta;
+          }
           const exportedAt = payload && payload.exportedAt ? String(payload.exportedAt) : '';
-          return { data: data, compressed: compressed, exportedAt: exportedAt, localImgs: localImgs };
+          return { data: data, compressed: compressed, exportedAt: exportedAt, localImgs: localImgs, localImgsMeta: localImgsMeta };
         }
 
         /* ── ⑦ 복원 반영 ──────────────────────────────────────────── */
@@ -14948,7 +15168,7 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
           /* [124] 백업에 든 local: 사진을 IndexedDB(khist_local_imgs_v1)에 복원 — 같은 키는 덮어씁니다. */
           let localRestoreInfo124 = null;
           if (parsed.localImgs && window.__khistLocalImg124 && window.__khistLocalImg124.importDataUrls) {
-            try { localRestoreInfo124 = await window.__khistLocalImg124.importDataUrls(parsed.localImgs); }
+            try { localRestoreInfo124 = await window.__khistLocalImg124.importDataUrls(parsed.localImgs, parsed.localImgsMeta); }
             catch (e) { console.warn('[124] local 사진 복원 실패:', e); }
           }
           if (parsed.data[RAW_KEY] && String(parsed.data[RAW_KEY]).trim()) {
@@ -16626,7 +16846,8 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
 
       function edHlUpdateBar() {
         if (!ED_HL_BAR) return;
-        if (!edHl.active) { ED_HL_BAR.classList.add('hidden'); return; }
+        /* [125] 실제 검색어가 있을 때만 노란 바를 띄웁니다 (검색어 없는 '🔍 검색어 없음' 바가 상시 보이던 문제 수정). */
+        if (!edHl.active || !edHl.terms.length) { ED_HL_BAR.classList.add('hidden'); return; }
         ED_HL_BAR.classList.remove('hidden');
         const n = edHl.hits.length;
         const termTxt = edHl.terms.length
@@ -19032,8 +19253,8 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
 
 <script id="manual-script-70">
 (function () {
-  var MM_IMGS = {"d1_search": "images/img_220.webp?v=124", "d2_filter": "images/img_221.webp?v=124", "d3_card": "images/img_222.webp?v=124", "d4_viewer": "images/img_223.webp?v=124", "d5_to_quiz": "images/img_224.webp?v=124", "d6_mng": "images/img_225.webp?v=124", "t1_top": "images/img_226.webp?v=124", "g1_swipe": "images/img_227.webp?v=124", "t2_year": "images/img_228.webp?v=124", "t3_drawer": "images/img_229.webp?v=124", "t4_detail": "images/img_230.webp?v=124", "t5_detail_quiz": "images/img_231.webp?v=124", "t6_mng": "images/img_232.webp?v=124", "t7_clear": "images/img_233.webp?v=124", "q1_topbar": "images/img_234.webp?v=124", "q9_kw": "images/img_235.webp?v=124", "q2_filters": "images/img_236.webp?v=124", "q3_card": "images/img_237.webp?v=124", "q4_answered": "images/img_238.webp?v=124", "g3_quizbtns": "images/img_239.webp?v=124", "q6_reset": "images/img_240.webp?v=124", "q7_mng": "images/img_241.webp?v=124", "q8_bulk": "images/img_242.webp?v=124", "s1_summary": "images/img_243.webp?v=124", "s2_pie": "images/img_244.webp?v=124", "s3_weak_quiz": "images/img_245.webp?v=124", "s4_cards": "images/img_246.webp?v=124", "b1_mng": "images/img_247.webp?v=124", "b2_backup": "images/img_248.webp?v=124", "b3_restore": "images/img_249.webp?v=124", "d7_uimg": "images/img_250.webp?v=124"};
-  var MM_DATA = {"docs": [{"t": "검색해서 찾기", "img": "d1_search", "steps": ["맨 위 둥근 칸을 누르고 찾고 싶은 말을 적어요. (예: 광종)", "파란 [통합 검색] 단추를 눌러요. 폰 자판의 [검색]을 눌러도 돼요.", "몇 건을 찾았는지 [📄 표시 6건] 줄에 숫자로 알려줘요. (검색: 광종)"], "hint": "맨 위 검색칸에 적은 말은 본자료·연표·문제 세 창에 모두 걸려요. 한 창이 비어 보이면 [↺ 초기화]를 눌러요."}, {"t": "시기·영역을 골라요", "img": "d2_filter", "steps": ["맨 위 요약바 왼쪽 [시기]에서 선사시대·고조선·고대·삼국시대·남북국시대·고려시대·조선시대·개항·일제·현대 중에서 골라요. 괄호 안 숫자는 지금 조건에 그 시기에 맞는 자료 수예요.", "바로 옆 [영역]에서 정치·제도 / 대외항쟁·독립운동 / 경제·사회 / 문화·학문·종교 / 개요·왕대별·인물별 / 전체 역사 타임라인 중에서 골라요. 괄호 안 숫자는 위에서 고른 시기 안에서 계산한 자료 수예요. (시기를 바꾸면 영역 숫자도 그 시기 기준으로 다시 바뀌고, 영역을 골라도 시기 숫자는 그대로예요)", "거른 조건을 지우려면 [시기: 전부 ✕]·[영역: … ✕] 칩의 ✕를 누르거나, 요약바 오른쪽 [↺ 초기화]를 눌러요.", "[⚙ 필터 ▾]를 누르면 서랍이 펼쳐져요. 그 안 [단위]에서 한 줄씩(문장 / 줄 단위) 볼지, 문단 덩어리(주제 / 문단 블록 단위)로 볼지 골라요.", "같은 줄 오른쪽에 [북마크]·[암기 모드]·[글자 크기]가 나란히 있어요. [북마크]를 누르면 내가 저장해 둔 글만 모아 봐요."], "hint": "시기·영역 드롭다운은 맨 위 요약바에 늘 보여요 — [시기] [드롭다운] [영역] [드롭다운] … [⚙ 필터 ▾] [↺ 초기화] [? 사용법]. 고른 값은 드롭다운이 하늘색으로 바뀌어요. 시기 숫자는 영역을 골라도 그대로이고, 영역 숫자는 고른 시기 안에서만 계산해요 — 문제 창의 시기·유형과 같은 단방향 방식이에요. 시기와 영역은 함께 걸려요(예: 고려시대 + 정치·제도 = 13건). 지금 고른 항목의 괄호 안 숫자는 [📄 표시 13건]과 늘 같고, [⚙ 필터 ▾]를 펼치면 [단위]·[북마크]·[암기 모드]·[글자 크기]와 학습 현황·검색어 줄이 나와요. 시기·영역 선택은 요약바 한 곳에만 있어요(중복 0)."}, {"t": "글 한 칸 누르기", "img": "d3_card", "steps": ["이 줄은 그 글이 어느 부분인지 알려줘요. (정치·제도 537~547줄)", "내가 찾던 말은 노란색으로 칠해져요. (광종)", "☆를 누르면 이 글을 저장해 둬요. (🔊 옆의 ☆)"]}, {"t": "크게 열린 창", "img": "d4_viewer", "steps": ["맨 위에 어느 부분의 글인지 나와요. (정치·제도 537~547줄)", "[문제 탭 이동 →]을 누르면 이 글에 맞는 문제가 열려요.", "[✕]를 누르면 닫혀요. 맨 아래 [다음자료 ↓]를 누르면 옆 글로 넘어가요."]}, {"t": "본자료에서 문제로", "img": "d5_to_quiz", "steps": ["요약바의 조건 칸을 보면 어떤 검색어·시기·영역으로 찾아왔는지 알 수 있어요. (검색: 광종 · 시기: 고려시대 · 분야: 정치·제도)", "그 조건에 맞는 문제가 몇 개인지 노란 [10문제] 표시에 보여요.", "맨 위 [고려시대 (10)]처럼 시기를 바꾸면 더 넓게 볼 수 있어요."], "hint": "조건을 모두 풀려면 [↺ 초기화]를 눌러요."}, {"t": "본자료 관리 (글 고치기)", "img": "d6_mng", "steps": ["위쪽 [⚙️ 본자료 관리] 탭을 눌러요.", "오른쪽 위 [🔒 수정 잠금] 스위치를 켜야 글을 고칠 수 있어요. 끄면 읽기만 돼요.", "글을 고치다 잘못됐으면 서식 툴바 오른쪽 [↶ 실행취소]를 눌러요. 되돌린 것을 다시 하려면 바로 옆 [↷ 다시 실행]을 눌러요. (컴퓨터는 Ctrl+Z · Ctrl+Y)", "사진은 [사진 첨부](또는 [커서 위치에 사진 넣기 →])로 골라요. 사진은 최대 가로 1200px WebP로 자동 압축되어 이 기기에 저장되고, 본문에는 [[IMG:제목|local:img_001.webp]] 짧은 한 줄로 들어가요."], "hint": "실행취소·다시 실행은 글자 입력·삭제뿐 아니라 굵게(B)·기울임(I)·밑줄(U)·글자색·형광펜·배경없음·서식지우기·글 추가·사진 넣기까지 되돌리고 다시 복구해요. 되돌릴 이력이 없으면 버튼이 연한 회색으로 꺼져 있어요. 💡 사진은 원하는 자료 바로 밑에 빈 줄 없이 넣으세요 (빈 줄이 있으면 새 카드로 분리됩니다). local: 사진은 이 기기(브라우저)에만 저장되며, [📤 전체 백업 (.json)]에 함께 담겨 [📥 전체 복원 (.json)]으로 다른 기기에도 그대로 살아나요. 글자를 블록 지정한 뒤 글자 크기 드롭다운·[A-]·[A+]를 바꾸면 선택한 글자만 커지고 작아져요. 선택 없이 바꾸면 편집창 전체 크기예요. 실행취소·다시 실행한 내용도 [수정내용 적용 및 저장]을 눌러야 저장돼요."}, {"t": "내 지도·이미지 간편 등록 (🗺️ 이미지 등록)", "img": "d7_uimg", "steps": ["본자료 탭 목록 머리줄 오른쪽 끝의 [🗺️ 이미지 등록]을 눌러요. 이미지를 등록해 두면 단추 옆에 [내 이미지 2]처럼 개수가 보여요.", "창 맨 위에서 [시대]·[영역]·[저장 폴더](🗺️ 지도 모음 / 📜 사료·유물 사진 / 📊 요약·도표 / 📌 내 암기 메모)를 골라요.", "특정 본자료 카드에 붙이고 싶으면 [특정 본자료 카드에 연결]에서 그 글을 골라요. (시대·영역에 맞는 본자료 제목만 나와요 — 카드에 연결한 이미지도 카드 안과 목록 위 바 양쪽에 함께 보여요)", "[제목](예: 고구려 최대 영토 지도)과 [검색 키워드](예: 광개토대왕, 만주, 영토)를 적어요.", "[📁 사진 고르기]로 이미지를 고르면 바로 미리보기와 함께 \"원본 598 KB → 압축 후 51 KB (WebP · 1200×825px)\"처럼 원본 용량과 압축 후 실제 용량이 보여요.", "[등록]을 누르면 끝! 목록 위 [내 등록 이미지 (2)] 바는 처음엔 접힌 상태(펼치기 ▸)로 시작하며, 머리줄을 누르면 펼쳐집니다. 펼치면 조건에 맞는 이미지가 모두 모여요 — 폴더에만 넣은 이미지와 특정 본자료 카드에 연결한 이미지까지 함께 보이고, 카드 연결 이미지는 썸네일 아래 [카드 연결] 배지로 구분돼요. 폴더 칩(전체 · 지도 모음 · 사료·유물 사진 · 요약·도표 · 내 암기 메모)으로 골라 볼 수 있고, 누르면 크게 보이고 [삭제]로 지워요."], "hint": "목록 위 [내 등록 이미지] 바는 처음엔 접힌 상태(펼치기 ▸)로 시작하며, 머리줄을 누르면 펼쳐집니다. 본자료 카드에 연결한 이미지는 그 카드 안에 [내 등록 이미지] 배지와 함께 보이고, 목록 위 [내 등록 이미지] 바에도 [카드 연결] 배지와 함께 보여요. 바에서 [삭제]하면 카드 안에서도 함께 사라져요. 시기·영역·검색어를 바꾸면 조건에 맞는 이미지만 남고(예: 삼국시대 + 검색어 광개토 → 표시 · 조선시대 → 숨김), 검색·필터는 예전처럼 그대로 빨라요. 이미지는 이 기기(브라우저)에만 저장되며 다른 사용자에게는 보이지 않아요. 가로 1200px·품질 0.8 WebP로 자동 압축되고, 앱 데이터 초기화 시 지워져요."}], "tl": [{"t": "연표 창 둘러보기", "img": "t1_top", "steps": ["[연도 범위] 왼쪽 칸에 기준 연도를 적고, [±] 옆 칸에 몇 년까지 볼지 적어요. (예: 1392 · 50)", "시대 단추 줄은 [⏳ 한국사 연표 요점 정리] 제목 바로 아래·첫 연표 줄 바로 위에 있어요. 옆으로 밀면 더 나와요. (지금은 [남…]에서 잘려 있어요)"], "hint": "[⚙ 필터 ▾]를 누르면 열리는 서랍에 학습 완료한 연표만 보기·정렬·검색 연표 저장(.txt)·창 높이 고정·⛶ 전체화면 단추가 한 카드로 모여 있어요. 필터를 접어도 시대 단추 줄은 연표 목록 바로 위에 그대로 보여요."}, {"t": "시대 단추 줄 밀기", "img": "g1_swipe", "steps": ["연표 목록 바로 위(제목 줄 바로 아래)의 시대 단추 줄을 손가락으로 왼쪽으로 밀면 [남북국시대·고려시대·조선시대…]가 더 나와요. 오른쪽으로 밀면 되돌아가요."]}, {"t": "연도로 찾기", "img": "t2_year", "steps": ["[연도 범위] 왼쪽 칸에 기준 연도를 적어요. (예: 1392 / 기원전은 - 를 앞에 붙여요)", "[±] 옆 칸에 몇 년까지 볼지 적어요. 50이면 앞뒤 50년이에요.", "[⚙ 필터 ▾] 서랍 카드 맨 아래 안내 줄에 “1342~1442년”처럼 알려 주고 그 시대 단추로 데려다줘요. (41건)"], "hint": "연도를 적고 Enter를 누르면 요약바에 [연도: 1392 ±50년] 칸이 생겨요. 그 칸의 ✕를 누르거나 [범위 초기화]를 누르면 원래대로 돌아와요."}, {"t": "연표 서랍 — 한 카드로 합쳐진 필터", "img": "t3_drawer", "steps": ["[⚙ 필터 ▾]를 누르면 요약바 아래로 서랍이 한 카드로 펼쳐져요. [학습 완료 0건]·[정렬]·[검색 연표 저장(.txt)]·[창 높이 고정]·[⛶ 전체화면]·[+ 연표 관리 탭으로]가 같은 한 줄에 나란히 있어요.", "[정렬]에서 [연대순 (과거 → 최신)]·[역연대순 (최신 → 과거)]을 바꾸고, [검색 연표 저장(.txt)]은 지금 화면의 연표를 글로 내려받아요. [창 높이 고정]·[⛶ 전체화면]으로 연표 창을 넓게 보고, [+ 연표 관리 탭으로]를 누르면 연표를 더하거나 지우는 곳으로 가요."], "hint": "서랍 카드 맨 위 [학습 완료 0건] 단추는 학습 완료한 연표만 보여 줘요. 다시 누르면 전체 연표로 돌아와요."}, {"t": "연표 한 줄 누르기", "img": "t4_detail", "steps": ["연도·시대와 사건 이름이 나와요. (기원전 700000년 · 선사시대 · 구석기 시대 시작)", "위 탭에서 핵심 요약 / 본문 연동 자료 / 관련 문제를 골라 봐요."], "hint": "오른쪽 위 [닫기 ✕]를 누르면 닫혀요. [학습 체크]를 누르면 이 연표를 학습 완료로 표시해요."}, {"t": "관련 문제 풀기", "img": "t5_detail_quiz", "steps": ["[미풀이만 보기]에 체크하면 안 푼 문제만 남아요.", "답이라고 생각하는 번호를 톡 누르면 바로 맞았는지 알려줘요.", "오른쪽 위 [닫기 ✕]를 누르면 닫혀요."]}, {"t": "연표 관리", "img": "t6_mng", "steps": ["위쪽 [🗓️ 연표 관리] 탭을 눌러요.", "[전체 삭제]는 연표를 몽땅 지워요. 함부로 누르면 안 돼요!", "아래 칸에 시대·연도·사건을 적고 [항목 저장]을 눌러요."]}, {"t": "지우기 전 확인창", "img": "t7_clear", "steps": ["무엇이 몇 건 지워지는지 먼저 알려줘요. (현재 등록된 연표: 733건)", "[전체 삭제] 빨간 단추는 정말 지울 때만 눌러요. 무서우면 [취소]를 눌러요."]}], "quiz": [{"t": "맨 위 🛠️ 보기·초기화 1줄 카드 · 요약 카드 2번 정렬(풀이 상태 알약 · 문제 출처 · 북마크 복습 · 풀이 초기화)", "img": "q1_topbar", "steps": ["맨 위 [🛠️ 보기·초기화] 카드 한 줄: [정렬 정순 ↑·역순 ↓] | [미풀이 해설 펼치기] · [검색조건 .TXT 저장] · [+ 문제 관리 탭으로] · [검색ㆍ필터 전체 초기화] · [? 사용법] — ⚙ 필터를 접어도 늘 보여요. 둘째 줄은 없어요.", "그 아래 요약 카드 윗줄: [전체 2456] · [미풀이 2210] · [풀이완료 246] · [정답 152] · [오답 94] — 하나를 누르면 그 상태의 문제만 모여요. 오른쪽 끝 [⚙ 필터 ▾]를 누르면 [📅 시기·유형·키워드] 서랍이 펼쳐지고, [↺ 필터 초기화]는 필터 조건(시기·유형·키워드·문제 출처·선 조건·유형 기준)만 되돌리고 검색어·풀이 상태·북마크 복습·정렬은 그대로 둬요.", "요약 카드 아랫줄: [문제 출처] 드롭다운 옆에 [★ 북마크 복습 (0)]과 [풀이 초기화 (0건에 대한 초기화)]가 나란히 있어요. [★ 북마크 복습]은 북마크한 문제만, [풀이 초기화]는 지금 조건의 풀이 기록만 다뤄요. [풀이 초기화] 단추는 옅은 빨간색 경고 톤이에요.", "맨 아래 줄: 지금 고른 조건 칩([적용 조건 없음])과 [전체 2,456문제], 그리고 작은 회색 안내(전체(2456제) · 푼 문제와 안 푼 문제를 모두 봅니다.)가 보여요."], "hint": "[🛠️ 보기·초기화] 카드가 맨 위에 한 줄로 늘 있고, 그 아래 요약 카드는 두 줄이에요 — 윗줄에 풀이 상태 알약과 [⚙ 필터 ▾]·[↺ 필터 초기화], 아랫줄에 [문제 출처 ▾]·[★ 북마크 복습]·[풀이 초기화]. [? 사용법]은 맨 위 한 줄 카드 오른쪽 끝([검색ㆍ필터 전체 초기화] 옆)에 있어요. [검색ㆍ필터 전체 초기화]는 검색어·문제 출처·풀이 상태·북마크 복습·시기·유형·키워드·정렬·보기 토글까지 모든 조건을 기본값으로 되돌리고, 풀이 기록과 북마크는 그대로 남겨요."}, {"t": "문제 종류 고르기 (펼친 📅 시기·유형·키워드 서랍)", "img": "q2_filters", "steps": ["📅 시기·유형·키워드 서랍 카드 제목 줄 오른쪽에 [유형 초기화]·[시기 초기화]가 있어요. 유형만·시기만 하나씩 되돌릴 때 눌러요.", "[문제 출처]에서 한능검 기출만·공무원 기출만·예상문제만 중 하나를 골라 볼 수 있어요. (지금은 전체) 요약 카드 아랫줄에 늘 보여요.", "작은 회색 줄은 지금 풀이 상태 설명이에요. [⚙ 필터 ▾]를 누르면 요약 카드 아래로 [📅 시기·유형·키워드] 서랍이 펼쳐져요.", "서랍은 두 줄이에요 — 첫째 줄 [선 조건]·[시기], 둘째 줄 [유형 기준]·[유형]. 글씨가 컨트롤 앞(왼쪽)에 나란히 있어요. (좁은 폰에서는 네 칸이 한 줄에 하나씩 차례로 쌓여요) [시기]를 먼저 골라요. 괄호 안 숫자는 그 시기에 맞는 문제 수예요. (전체 시기 2456) 유형·키워드를 골라도 시기 숫자는 그대로예요.", "[유형 기준]을 [분야별]·[출제유형별] 중에서 골라요. 아래 유형 숫자는 위에서 고른 시기 안에서 나뉘어요. (시기를 바꾸면 유형 숫자도 그 시기 기준으로 다시 바뀌어요)", "[유형]에서 분야를 골라요. 분야는 4개예요. (전체 시기: 정치·제도 1063 · 대외항쟁·독립운동 498 · 경제·사회 446 · 문화·학문·종교 449)"], "hint": "서랍은 첫째 줄 [선 조건]·[시기], 둘째 줄 [유형 기준]·[유형], 그 아래 [키워드 검색] 순서예요. 시기 숫자는 유형·키워드와 상관없이 그대로이고, 유형 숫자는 시기까지만 반영하며, 키워드 칩 숫자는 시기·유형을 모두 반영해요. [문제 출처]는 요약 카드 아랫줄에 늘 보이고, 시기·유형·키워드는 [⚙ 필터 ▾] 서랍에 있어요. 서랍 카드 제목 줄 오른쪽 [유형 초기화]·[시기 초기화]로 유형·시기만 하나씩 되돌릴 수 있어요. ★ 북마크 복습·풀이 초기화는 [문제 출처] 옆에, 풀이 상태 알약·⚙ 필터·↺ 필터 초기화는 요약 카드 윗줄에 있어요. 추천 키워드 칩에는 시험 이름(국가직·지방직·서울시)을 빼고 역사 키워드만 보여요. [↺ 필터 초기화]는 시기·유형·키워드·문제 출처·선 조건·유형 기준만 되돌리고 검색어·풀이 상태·북마크 복습·정렬은 그대로 둬요. 통합 검색어까지 모두 지우려면 맨 위 [검색ㆍ필터 전체 초기화]를 눌러요."}, {"t": "키워드로 찾기", "img": "q9_kw", "steps": ["[키워드 검색] 칸에 낱말을 적으면 그 낱말이 든 문제만 찾아요. (예: 대동법)", "아래에 나오는 키워드 단추([대동법 22])는 옆으로 밀면 더 나와요. 하나를 누르면 그 키워드 문제만 모여요."], "hint": "맨 위 통합 검색칸에 적은 말도 문제를 좁혀요. 이상하면 [검색ㆍ필터 전체 초기화]를 눌러요. (검색어와 모든 필터를 한 번에 되돌려요)"}, {"t": "문제 한 칸", "img": "q3_card", "steps": ["무슨 문제인지 알려줘요. (한능검 기출 · 선사시대 · 1번)", "답이라고 생각하는 번호를 톡 눌러요. (①~⑤)", "☆ 북마크를 누르면 나중에 다시 볼 문제로 저장해요."], "hint": "[💡 힌트]를 누르면 3단계 힌트가 나와요. [정답 보기]를 누르면 답만 바로 볼 수 있어요."}, {"t": "맞았는지 바로 알려줘요", "img": "q4_answered", "steps": ["내가 고른 답 — 틀리면 빨간 테두리와 줄이 그어져요.", "정답은 초록색으로 보여요. (정답: ④)", "아래에 설명이 나와요. [다시 풀기]를 누르면 처음부터 다시 풀 수 있어요."]}, {"t": "맨 위 🛠️ 보기·초기화 카드 — 정렬 · 미풀이 해설 · 저장 · 검색ㆍ필터 전체 초기화", "img": "g3_quizbtns", "steps": ["[정순 ↑]·[역순 ↓]으로 문제 순서를 바꿔요. (정순: 선사시대 → 현대, 역순: 현대 → 선사시대)", "[미풀이 해설 펼치기]를 누르면 안 푼 문제의 설명까지 보여요. 다시 누르면 접혀요.", "[검색조건 .TXT 저장]은 지금 화면의 문제를 글로 내려받아요.", "[검색ㆍ필터 전체 초기화]를 누르면 검색어·문제 출처·풀이 상태·북마크 복습·시기·유형·키워드·정렬·보기 토글까지 모든 조건이 기본값으로 되돌아가요. 풀이 기록과 북마크는 지우지 않아요. ([유형 초기화]·[시기 초기화]는 아래 📅 시기·유형·키워드 서랍 카드 제목 줄 오른쪽에 있고, [+ 문제 관리 탭으로]는 문제를 더하거나 지우는 곳으로 가요)"], "hint": "이 카드는 문제 탭 맨 위에 한 줄로 늘 보여요(⚙ 필터로 접히지 않아요). 오른쪽 끝 [? 사용법]을 누르면 이 설명서가 열려요. [풀이 초기화]는 그 아래 요약 카드 아랫줄([문제 출처] 줄)에 늘 보여요. [↺ 필터 초기화](요약 카드 윗줄)는 검색어·풀이 상태·북마크 복습·정렬은 그대로 두고 시기·유형·키워드·문제 출처·선 조건·유형 기준만 되돌려요."}, {"t": "풀이 초기화 (되돌릴 수 없어요)", "img": "q6_reset", "steps": ["몇 개를 지우는지 큰 글씨로 먼저 알려줘요. (현재 검색된 247건의 문제를 초기화합니다)", "[초기화]를 누르면 지워져요. 되돌릴 수 없어요! 무서우면 [취소]를 눌러요."], "hint": "[풀이 초기화] 단추는 요약 카드 아랫줄([문제 출처] 줄)에 늘 보여요. 지금 검색 조건의 풀이 기록만 지우고, 조건 밖의 기록은 그대로 남습니다."}, {"t": "문제 관리", "img": "q7_mng", "steps": ["[조회 구분]에서 어떤 문제를 볼지 골라요. (예: 1. 전체문제)", "[일괄 삭제 (2456)] — 고른 종류의 문제를 몽땅 지워요. 풀이 기록도 같이 사라져요.", "목록에서 한 문제만 [수정]하거나 [삭제]할 수 있어요."], "hint": "위쪽 [🗂️ 문제 관리] 탭에서 열려요."}, {"t": "일괄 삭제 확인창", "img": "q8_bulk", "steps": ["몇 문제가 지워지는지, 풀이 기록도 같이 지워지는지 알려줘요. (대상: 2456문제 · 이 중 풀이 기록 247건도 함께 삭제됩니다)", "[일괄 삭제] 빨간 단추를 눌러야 진짜로 지워져요. 무서우면 [취소]를 눌러요."]}], "stats": [{"t": "통계 한눈에 보기", "img": "s1_summary", "steps": ["총 오답률·복습 완료율·풀이 현황을 숫자로 보여줘요. (총 오답률 38.5% · 복습 완료율 41.1% · 풀이 현황 247 / 2456)", "원 모양 파이 4개(일자별·시기별·유형별·키워드별): 한 번 누르면 아래 순위가 그 기준으로 바뀌어요.", "취약 TOP 5: 잘 틀리는 것부터 1~5위로 보여줘요. 유형별은 4개 분야라 TOP 4예요."], "hint": "파이를 두 번 톡톡 누르면 그 항목의 상세 카드로 내려가요. 맨 위 [전체 문제] 칸에서 한능검 기출·공무원 기출·예상문제로 나눠 볼 수도 있어요."}, {"t": "파이 눌러 기준 바꾸기", "img": "s2_pie", "steps": ["누른 파이에 진한 테두리가 생겨요. (유형별 — 분야 4개 기준)", "아래 순위표도 같이 바뀌어요. (예: 유형별 → 대외항쟁·독립운동 · 정치·제도 · 경제·사회 · 문화·학문·종교)"], "hint": "다시 한 번 누르면 다른 기준으로 바꿀 수 있어요."}, {"t": "순위표에서 바로 풀기", "img": "s3_weak_quiz", "steps": ["[조건 해제]를 누르면 전체 문제로 돌아가요.", "[← 학습통계]를 누르면 통계로 돌아가요.", "통계에서 골라 온 문제만 모여 있어요. (📊 통계 조건: 대외항쟁·독립운동 오답 · 23제) 틀린 문제를 다시 풀어 볼 수 있어요."], "hint": "순위표에서 한 줄을 두 번 톡톡 누르면 바로 이 화면으로 와요."}, {"t": "통계 카드 4개", "img": "s4_cards", "steps": ["카드 4개([일자별 · 월별]·[시기별]·[유형별]·[키워드별])를 누르면 접히고 펼쳐져요. 펼치면 그래프와 [전체 N제 풀기]·[오답 N제 풀기] 단추가 나와요."], "hint": "접힌 카드에도 요약 그래프와 가장 많이 틀린 항목이 보여요. [유형별] 카드는 분야 4종(정치·대외·경제·문화) 기준이에요."}], "bk": [{"t": "백업 단추는 두 짝이에요", "img": "b1_mng", "steps": ["위쪽 [⚙️ 본자료 관리] 탭을 눌러요.", "왼쪽의 초록빛 두 단추 — [📁 본자료 .TXT 등록]·[📄 본자료 .TXT 저장]: 내가 쓴 본문 글자만 다뤄요.", "오른쪽의 파란 두 단추 — [📤 전체 백업 (.json)]·[📥 전체 복원 (.json)]: 본문·연표·문제·기록을 통째로 다뤄요."], "hint": "연표 관리와 문제 관리에도 같은 짝이 있어요. 연표는 [📄 연표 .TXT 저장]·[📁 연표 .TXT 등록], 문제는 [📄 문제 .TXT 저장]·[📁 문제 .TXT 등록]이에요."}, {"t": "전체 백업 (.json) — 창 없이 한 번", "img": "b2_backup", "steps": ["[📤 전체 백업 (.json)]을 한 번 눌러요. 따로 뜨는 창이 없어요.", "크롬에서는 곧바로 백업 파일이 내려받아져요. 아래 알림줄에 파일 이름이 나와요. (한국사_데이터백업_261225.json) 앱(.apk)에서는 공유 창이 떠요 — 드라이브·내 파일·카톡으로 보내 두세요."], "hint": "백업 파일 하나에 본자료·연표·문제·풀이 기록·북마크·연표 학습 체크·설정이 모두 들어 있어요. 공유도 막히면 백업 글자를 복사해 두었다고 알려 줘요. 이 기기에 [사진 첨부]로 넣은 사진(local:img_…)도 함께 백업돼요."}, {"t": "전체 복원 (.json) — 확인 한 번", "img": "b3_restore", "steps": ["[📥 전체 복원 (.json)]을 눌러요. 파일 고르는 창이 떠서 백업 파일(.json)을 고르면, 문제 2456개·풀이 기록 247건이 어떻게 바뀌는지 딱 한 번 물어봐요. [확인]을 누르면 그대로 복원되고 화면이 새로 고쳐져요.", "무서우면 [취소]를 눌러요. 아래 알림줄처럼 ‘복원을 취소했습니다’가 뜨고 지금 기록은 그대로 남아요."], "hint": "복원은 되돌릴 수 없어요. 먼저 [📤 전체 백업 (.json)]으로 지금 기록을 저장해 두세요."}]};
+  var MM_IMGS = {"d1_search": "images/img_220.webp?v=125", "d2_filter": "images/img_221.webp?v=125", "d3_card": "images/img_222.webp?v=125", "d4_viewer": "images/img_223.webp?v=125", "d5_to_quiz": "images/img_224.webp?v=125", "d6_mng": "images/img_225.webp?v=125", "t1_top": "images/img_226.webp?v=125", "g1_swipe": "images/img_227.webp?v=125", "t2_year": "images/img_228.webp?v=125", "t3_drawer": "images/img_229.webp?v=125", "t4_detail": "images/img_230.webp?v=125", "t5_detail_quiz": "images/img_231.webp?v=125", "t6_mng": "images/img_232.webp?v=125", "t7_clear": "images/img_233.webp?v=125", "q1_topbar": "images/img_234.webp?v=125", "q9_kw": "images/img_235.webp?v=125", "q2_filters": "images/img_236.webp?v=125", "q3_card": "images/img_237.webp?v=125", "q4_answered": "images/img_238.webp?v=125", "g3_quizbtns": "images/img_239.webp?v=125", "q6_reset": "images/img_240.webp?v=125", "q7_mng": "images/img_241.webp?v=125", "q8_bulk": "images/img_242.webp?v=125", "s1_summary": "images/img_243.webp?v=125", "s2_pie": "images/img_244.webp?v=125", "s3_weak_quiz": "images/img_245.webp?v=125", "s4_cards": "images/img_246.webp?v=125", "b1_mng": "images/img_247.webp?v=125", "b2_backup": "images/img_248.webp?v=125", "b3_restore": "images/img_249.webp?v=125", "d7_uimg": "images/img_250.webp?v=125"};
+  var MM_DATA = {"docs": [{"t": "검색해서 찾기", "img": "d1_search", "steps": ["맨 위 둥근 칸을 누르고 찾고 싶은 말을 적어요. (예: 광종)", "파란 [통합 검색] 단추를 눌러요. 폰 자판의 [검색]을 눌러도 돼요.", "몇 건을 찾았는지 [📄 표시 6건] 줄에 숫자로 알려줘요. (검색: 광종)"], "hint": "맨 위 검색칸에 적은 말은 본자료·연표·문제 세 창에 모두 걸려요. 한 창이 비어 보이면 [↺ 초기화]를 눌러요."}, {"t": "시기·영역을 골라요", "img": "d2_filter", "steps": ["맨 위 요약바 왼쪽 [시기]에서 선사시대·고조선·고대·삼국시대·남북국시대·고려시대·조선시대·개항·일제·현대 중에서 골라요. 괄호 안 숫자는 지금 조건에 그 시기에 맞는 자료 수예요.", "바로 옆 [영역]에서 정치·제도 / 대외항쟁·독립운동 / 경제·사회 / 문화·학문·종교 / 개요·왕대별·인물별 / 전체 역사 타임라인 중에서 골라요. 괄호 안 숫자는 위에서 고른 시기 안에서 계산한 자료 수예요. (시기를 바꾸면 영역 숫자도 그 시기 기준으로 다시 바뀌고, 영역을 골라도 시기 숫자는 그대로예요)", "거른 조건을 지우려면 [시기: 전부 ✕]·[영역: … ✕] 칩의 ✕를 누르거나, 요약바 오른쪽 [↺ 초기화]를 눌러요.", "[⚙ 필터 ▾]를 누르면 서랍이 펼쳐져요. 그 안 [단위]에서 한 줄씩(문장 / 줄 단위) 볼지, 문단 덩어리(주제 / 문단 블록 단위)로 볼지 골라요.", "같은 줄 오른쪽에 [북마크]·[암기 모드]·[글자 크기]가 나란히 있어요. [북마크]를 누르면 내가 저장해 둔 글만 모아 봐요."], "hint": "시기·영역 드롭다운은 맨 위 요약바에 늘 보여요 — [시기] [드롭다운] [영역] [드롭다운] … [⚙ 필터 ▾] [↺ 초기화] [? 사용법]. 고른 값은 드롭다운이 하늘색으로 바뀌어요. 시기 숫자는 영역을 골라도 그대로이고, 영역 숫자는 고른 시기 안에서만 계산해요 — 문제 창의 시기·유형과 같은 단방향 방식이에요. 시기와 영역은 함께 걸려요(예: 고려시대 + 정치·제도 = 13건). 지금 고른 항목의 괄호 안 숫자는 [📄 표시 13건]과 늘 같고, [⚙ 필터 ▾]를 펼치면 [단위]·[북마크]·[암기 모드]·[글자 크기]와 학습 현황·검색어 줄이 나와요. 시기·영역 선택은 요약바 한 곳에만 있어요(중복 0)."}, {"t": "글 한 칸 누르기", "img": "d3_card", "steps": ["이 줄은 그 글이 어느 부분인지 알려줘요. (정치·제도 537~547줄)", "내가 찾던 말은 노란색으로 칠해져요. (광종)", "☆를 누르면 이 글을 저장해 둬요. (🔊 옆의 ☆)"]}, {"t": "크게 열린 창", "img": "d4_viewer", "steps": ["맨 위에 어느 부분의 글인지 나와요. (정치·제도 537~547줄)", "[문제 탭 이동 →]을 누르면 이 글에 맞는 문제가 열려요.", "[✕]를 누르면 닫혀요. 맨 아래 [다음자료 ↓]를 누르면 옆 글로 넘어가요."]}, {"t": "본자료에서 문제로", "img": "d5_to_quiz", "steps": ["요약바의 조건 칸을 보면 어떤 검색어·시기·영역으로 찾아왔는지 알 수 있어요. (검색: 광종 · 시기: 고려시대 · 분야: 정치·제도)", "그 조건에 맞는 문제가 몇 개인지 노란 [10문제] 표시에 보여요.", "맨 위 [고려시대 (10)]처럼 시기를 바꾸면 더 넓게 볼 수 있어요."], "hint": "조건을 모두 풀려면 [↺ 초기화]를 눌러요."}, {"t": "본자료 관리 (글 고치기)", "img": "d6_mng", "steps": ["위쪽 [⚙️ 본자료 관리] 탭을 눌러요.", "오른쪽 위 [🔒 수정 잠금] 스위치를 켜야 글을 고칠 수 있어요. 끄면 읽기만 돼요.", "글을 고치다 잘못됐으면 서식 툴바 오른쪽 [↶ 실행취소]를 눌러요. 되돌린 것을 다시 하려면 바로 옆 [↷ 다시 실행]을 눌러요. (컴퓨터는 Ctrl+Z · Ctrl+Y)", "사진은 [사진 첨부]로 골라요. 커서를 둔 줄이 있으면 그 줄 바로 아래에, 커서가 없으면 맨 아래에 빈 줄 없이 [[IMG:제목|local:img_001.webp]] 짧은 한 줄로 들어가요. 사진은 최대 가로 1200px WebP로 자동 압축되어 이 기기에 저장되고, 자료의 시기를 자동으로 읽어 [🗺️ 이미지 등록] 보관함에 본자료 첨부로 함께 분류돼요."], "hint": "실행취소·다시 실행은 글자 입력·삭제뿐 아니라 굵게(B)·기울임(I)·밑줄(U)·글자색·형광펜·배경없음·서식지우기·글 추가·사진 넣기까지 되돌리고 다시 복구해요. 되돌릴 이력이 없으면 버튼이 연한 회색으로 꺼져 있어요. 💡 [사진 첨부]는 커서 줄 바로 아래에, 커서가 없으면 맨 아래에 빈 줄 없이 들어가요 (빈 줄이 있으면 새 카드로 분리됩니다). [🗺️ 이미지 등록] 보관함은 내 등록 사진과 본자료 첨부 사진을 함께 보여 주고, 사진을 올린 자료의 시기([선사시대] 등)를 자동으로 읽어 시대별로 걸러 볼 수 있어요. 본자료 첨부 사진의 시대는 보관함 카드에서 직접 바꿀 수도 있어요. local: 사진은 이 기기(브라우저)에만 저장되며, [📤 전체 백업 (.json)]에 함께 담겨 [📥 전체 복원 (.json)]으로 다른 기기에도 그대로 살아나요. 글자를 블록 지정한 뒤 글자 크기 드롭다운·[A-]·[A+]를 바꾸면 선택한 글자만 커지고 작아져요. 선택 없이 바꾸면 편집창 전체 크기예요. 실행취소·다시 실행한 내용도 [수정내용 적용 및 저장]을 눌러야 저장돼요."}, {"t": "내 지도·이미지 간편 등록 (🗺️ 이미지 등록)", "img": "d7_uimg", "steps": ["본자료 탭 목록 머리줄 오른쪽 끝의 [🗺️ 이미지 등록]을 눌러요. 이미지를 등록해 두면 단추 옆에 [내 이미지 2]처럼 개수가 보여요.", "창 맨 위에서 [시대]·[영역]·[저장 폴더](🗺️ 지도 모음 / 📜 사료·유물 사진 / 📊 요약·도표 / 📌 내 암기 메모)를 골라요.", "특정 본자료 카드에 붙이고 싶으면 [특정 본자료 카드에 연결]에서 그 글을 골라요. (시대·영역에 맞는 본자료 제목만 나와요 — 카드에 연결한 이미지도 카드 안과 목록 위 바 양쪽에 함께 보여요)", "[제목](예: 고구려 최대 영토 지도)과 [검색 키워드](예: 광개토대왕, 만주, 영토)를 적어요.", "[📁 사진 고르기]로 이미지를 고르면 바로 미리보기와 함께 \"원본 598 KB → 압축 후 51 KB (WebP · 1200×825px)\"처럼 원본 용량과 압축 후 실제 용량이 보여요.", "[등록]을 누르면 끝! 목록 위 [내 등록 이미지 (2)] 바는 처음엔 접힌 상태(펼치기 ▸)로 시작하며, 머리줄을 누르면 펼쳐집니다. 펼치면 조건에 맞는 이미지가 모두 모여요 — 폴더에만 넣은 이미지와 특정 본자료 카드에 연결한 이미지까지 함께 보이고, 카드 연결 이미지는 썸네일 아래 [카드 연결] 배지로 구분돼요. 폴더 칩(전체 · 지도 모음 · 사료·유물 사진 · 요약·도표 · 내 암기 메모)으로 골라 볼 수 있고, 누르면 크게 보이고 [삭제]로 지워요."], "hint": "목록 위 [내 등록 이미지] 바는 처음엔 접힌 상태(펼치기 ▸)로 시작하며, 머리줄을 누르면 펼쳐집니다. 본자료 카드에 연결한 이미지는 그 카드 안에 [내 등록 이미지] 배지와 함께 보이고, 목록 위 [내 등록 이미지] 바에도 [카드 연결] 배지와 함께 보여요. 바에서 [삭제]하면 카드 안에서도 함께 사라져요. 시기·영역·검색어를 바꾸면 조건에 맞는 이미지만 남고(예: 삼국시대 + 검색어 광개토 → 표시 · 조선시대 → 숨김), 검색·필터는 예전처럼 그대로 빨라요. 이미지는 이 기기(브라우저)에만 저장되며 다른 사용자에게는 보이지 않아요. 가로 1200px·품질 0.8 WebP로 자동 압축되고, 앱 데이터 초기화 시 지워져요."}], "tl": [{"t": "연표 창 둘러보기", "img": "t1_top", "steps": ["[연도 범위] 왼쪽 칸에 기준 연도를 적고, [±] 옆 칸에 몇 년까지 볼지 적어요. (예: 1392 · 50)", "시대 단추 줄은 [⏳ 한국사 연표 요점 정리] 제목 바로 아래·첫 연표 줄 바로 위에 있어요. 옆으로 밀면 더 나와요. (지금은 [남…]에서 잘려 있어요)"], "hint": "[⚙ 필터 ▾]를 누르면 열리는 서랍에 학습 완료한 연표만 보기·정렬·검색 연표 저장(.txt)·창 높이 고정·⛶ 전체화면 단추가 한 카드로 모여 있어요. 필터를 접어도 시대 단추 줄은 연표 목록 바로 위에 그대로 보여요."}, {"t": "시대 단추 줄 밀기", "img": "g1_swipe", "steps": ["연표 목록 바로 위(제목 줄 바로 아래)의 시대 단추 줄을 손가락으로 왼쪽으로 밀면 [남북국시대·고려시대·조선시대…]가 더 나와요. 오른쪽으로 밀면 되돌아가요."]}, {"t": "연도로 찾기", "img": "t2_year", "steps": ["[연도 범위] 왼쪽 칸에 기준 연도를 적어요. (예: 1392 / 기원전은 - 를 앞에 붙여요)", "[±] 옆 칸에 몇 년까지 볼지 적어요. 50이면 앞뒤 50년이에요.", "[⚙ 필터 ▾] 서랍 카드 맨 아래 안내 줄에 “1342~1442년”처럼 알려 주고 그 시대 단추로 데려다줘요. (41건)"], "hint": "연도를 적고 Enter를 누르면 요약바에 [연도: 1392 ±50년] 칸이 생겨요. 그 칸의 ✕를 누르거나 [범위 초기화]를 누르면 원래대로 돌아와요."}, {"t": "연표 서랍 — 한 카드로 합쳐진 필터", "img": "t3_drawer", "steps": ["[⚙ 필터 ▾]를 누르면 요약바 아래로 서랍이 한 카드로 펼쳐져요. [학습 완료 0건]·[정렬]·[검색 연표 저장(.txt)]·[창 높이 고정]·[⛶ 전체화면]·[+ 연표 관리 탭으로]가 같은 한 줄에 나란히 있어요.", "[정렬]에서 [연대순 (과거 → 최신)]·[역연대순 (최신 → 과거)]을 바꾸고, [검색 연표 저장(.txt)]은 지금 화면의 연표를 글로 내려받아요. [창 높이 고정]·[⛶ 전체화면]으로 연표 창을 넓게 보고, [+ 연표 관리 탭으로]를 누르면 연표를 더하거나 지우는 곳으로 가요."], "hint": "서랍 카드 맨 위 [학습 완료 0건] 단추는 학습 완료한 연표만 보여 줘요. 다시 누르면 전체 연표로 돌아와요."}, {"t": "연표 한 줄 누르기", "img": "t4_detail", "steps": ["연도·시대와 사건 이름이 나와요. (기원전 700000년 · 선사시대 · 구석기 시대 시작)", "위 탭에서 핵심 요약 / 본문 연동 자료 / 관련 문제를 골라 봐요."], "hint": "오른쪽 위 [닫기 ✕]를 누르면 닫혀요. [학습 체크]를 누르면 이 연표를 학습 완료로 표시해요."}, {"t": "관련 문제 풀기", "img": "t5_detail_quiz", "steps": ["[미풀이만 보기]에 체크하면 안 푼 문제만 남아요.", "답이라고 생각하는 번호를 톡 누르면 바로 맞았는지 알려줘요.", "오른쪽 위 [닫기 ✕]를 누르면 닫혀요."]}, {"t": "연표 관리", "img": "t6_mng", "steps": ["위쪽 [🗓️ 연표 관리] 탭을 눌러요.", "[전체 삭제]는 연표를 몽땅 지워요. 함부로 누르면 안 돼요!", "아래 칸에 시대·연도·사건을 적고 [항목 저장]을 눌러요."]}, {"t": "지우기 전 확인창", "img": "t7_clear", "steps": ["무엇이 몇 건 지워지는지 먼저 알려줘요. (현재 등록된 연표: 733건)", "[전체 삭제] 빨간 단추는 정말 지울 때만 눌러요. 무서우면 [취소]를 눌러요."]}], "quiz": [{"t": "맨 위 🛠️ 보기·초기화 1줄 카드 · 요약 카드 2번 정렬(풀이 상태 알약 · 문제 출처 · 북마크 복습 · 풀이 초기화)", "img": "q1_topbar", "steps": ["맨 위 [🛠️ 보기·초기화] 카드 한 줄: [정렬 정순 ↑·역순 ↓] | [미풀이 해설 펼치기] · [검색조건 .TXT 저장] · [+ 문제 관리 탭으로] · [검색ㆍ필터 전체 초기화] · [? 사용법] — ⚙ 필터를 접어도 늘 보여요. 둘째 줄은 없어요.", "그 아래 요약 카드 윗줄: [전체 2456] · [미풀이 2210] · [풀이완료 246] · [정답 152] · [오답 94] — 하나를 누르면 그 상태의 문제만 모여요. 오른쪽 끝 [⚙ 필터 ▾]를 누르면 [📅 시기·유형·키워드] 서랍이 펼쳐지고, [↺ 필터 초기화]는 필터 조건(시기·유형·키워드·문제 출처·선 조건·유형 기준)만 되돌리고 검색어·풀이 상태·북마크 복습·정렬은 그대로 둬요.", "요약 카드 아랫줄: [문제 출처] 드롭다운 옆에 [★ 북마크 복습 (0)]과 [풀이 초기화 (0건에 대한 초기화)]가 나란히 있어요. [★ 북마크 복습]은 북마크한 문제만, [풀이 초기화]는 지금 조건의 풀이 기록만 다뤄요. [풀이 초기화] 단추는 옅은 빨간색 경고 톤이에요.", "맨 아래 줄: 지금 고른 조건 칩([적용 조건 없음])과 [전체 2,456문제], 그리고 작은 회색 안내(전체(2456제) · 푼 문제와 안 푼 문제를 모두 봅니다.)가 보여요."], "hint": "[🛠️ 보기·초기화] 카드가 맨 위에 한 줄로 늘 있고, 그 아래 요약 카드는 두 줄이에요 — 윗줄에 풀이 상태 알약과 [⚙ 필터 ▾]·[↺ 필터 초기화], 아랫줄에 [문제 출처 ▾]·[★ 북마크 복습]·[풀이 초기화]. [? 사용법]은 맨 위 한 줄 카드 오른쪽 끝([검색ㆍ필터 전체 초기화] 옆)에 있어요. [검색ㆍ필터 전체 초기화]는 검색어·문제 출처·풀이 상태·북마크 복습·시기·유형·키워드·정렬·보기 토글까지 모든 조건을 기본값으로 되돌리고, 풀이 기록과 북마크는 그대로 남겨요."}, {"t": "문제 종류 고르기 (펼친 📅 시기·유형·키워드 서랍)", "img": "q2_filters", "steps": ["📅 시기·유형·키워드 서랍 카드 제목 줄 오른쪽에 [유형 초기화]·[시기 초기화]가 있어요. 유형만·시기만 하나씩 되돌릴 때 눌러요.", "[문제 출처]에서 한능검 기출만·공무원 기출만·예상문제만 중 하나를 골라 볼 수 있어요. (지금은 전체) 요약 카드 아랫줄에 늘 보여요.", "작은 회색 줄은 지금 풀이 상태 설명이에요. [⚙ 필터 ▾]를 누르면 요약 카드 아래로 [📅 시기·유형·키워드] 서랍이 펼쳐져요.", "서랍은 두 줄이에요 — 첫째 줄 [선 조건]·[시기], 둘째 줄 [유형 기준]·[유형]. 글씨가 컨트롤 앞(왼쪽)에 나란히 있어요. (좁은 폰에서는 네 칸이 한 줄에 하나씩 차례로 쌓여요) [시기]를 먼저 골라요. 괄호 안 숫자는 그 시기에 맞는 문제 수예요. (전체 시기 2456) 유형·키워드를 골라도 시기 숫자는 그대로예요.", "[유형 기준]을 [분야별]·[출제유형별] 중에서 골라요. 아래 유형 숫자는 위에서 고른 시기 안에서 나뉘어요. (시기를 바꾸면 유형 숫자도 그 시기 기준으로 다시 바뀌어요)", "[유형]에서 분야를 골라요. 분야는 4개예요. (전체 시기: 정치·제도 1063 · 대외항쟁·독립운동 498 · 경제·사회 446 · 문화·학문·종교 449)"], "hint": "서랍은 첫째 줄 [선 조건]·[시기], 둘째 줄 [유형 기준]·[유형], 그 아래 [키워드 검색] 순서예요. 시기 숫자는 유형·키워드와 상관없이 그대로이고, 유형 숫자는 시기까지만 반영하며, 키워드 칩 숫자는 시기·유형을 모두 반영해요. [문제 출처]는 요약 카드 아랫줄에 늘 보이고, 시기·유형·키워드는 [⚙ 필터 ▾] 서랍에 있어요. 서랍 카드 제목 줄 오른쪽 [유형 초기화]·[시기 초기화]로 유형·시기만 하나씩 되돌릴 수 있어요. ★ 북마크 복습·풀이 초기화는 [문제 출처] 옆에, 풀이 상태 알약·⚙ 필터·↺ 필터 초기화는 요약 카드 윗줄에 있어요. 추천 키워드 칩에는 시험 이름(국가직·지방직·서울시)을 빼고 역사 키워드만 보여요. [↺ 필터 초기화]는 시기·유형·키워드·문제 출처·선 조건·유형 기준만 되돌리고 검색어·풀이 상태·북마크 복습·정렬은 그대로 둬요. 통합 검색어까지 모두 지우려면 맨 위 [검색ㆍ필터 전체 초기화]를 눌러요."}, {"t": "키워드로 찾기", "img": "q9_kw", "steps": ["[키워드 검색] 칸에 낱말을 적으면 그 낱말이 든 문제만 찾아요. (예: 대동법)", "아래에 나오는 키워드 단추([대동법 22])는 옆으로 밀면 더 나와요. 하나를 누르면 그 키워드 문제만 모여요."], "hint": "맨 위 통합 검색칸에 적은 말도 문제를 좁혀요. 이상하면 [검색ㆍ필터 전체 초기화]를 눌러요. (검색어와 모든 필터를 한 번에 되돌려요)"}, {"t": "문제 한 칸", "img": "q3_card", "steps": ["무슨 문제인지 알려줘요. (한능검 기출 · 선사시대 · 1번)", "답이라고 생각하는 번호를 톡 눌러요. (①~⑤)", "☆ 북마크를 누르면 나중에 다시 볼 문제로 저장해요."], "hint": "[💡 힌트]를 누르면 3단계 힌트가 나와요. [정답 보기]를 누르면 답만 바로 볼 수 있어요."}, {"t": "맞았는지 바로 알려줘요", "img": "q4_answered", "steps": ["내가 고른 답 — 틀리면 빨간 테두리와 줄이 그어져요.", "정답은 초록색으로 보여요. (정답: ④)", "아래에 설명이 나와요. [다시 풀기]를 누르면 처음부터 다시 풀 수 있어요."]}, {"t": "맨 위 🛠️ 보기·초기화 카드 — 정렬 · 미풀이 해설 · 저장 · 검색ㆍ필터 전체 초기화", "img": "g3_quizbtns", "steps": ["[정순 ↑]·[역순 ↓]으로 문제 순서를 바꿔요. (정순: 선사시대 → 현대, 역순: 현대 → 선사시대)", "[미풀이 해설 펼치기]를 누르면 안 푼 문제의 설명까지 보여요. 다시 누르면 접혀요.", "[검색조건 .TXT 저장]은 지금 화면의 문제를 글로 내려받아요.", "[검색ㆍ필터 전체 초기화]를 누르면 검색어·문제 출처·풀이 상태·북마크 복습·시기·유형·키워드·정렬·보기 토글까지 모든 조건이 기본값으로 되돌아가요. 풀이 기록과 북마크는 지우지 않아요. ([유형 초기화]·[시기 초기화]는 아래 📅 시기·유형·키워드 서랍 카드 제목 줄 오른쪽에 있고, [+ 문제 관리 탭으로]는 문제를 더하거나 지우는 곳으로 가요)"], "hint": "이 카드는 문제 탭 맨 위에 한 줄로 늘 보여요(⚙ 필터로 접히지 않아요). 오른쪽 끝 [? 사용법]을 누르면 이 설명서가 열려요. [풀이 초기화]는 그 아래 요약 카드 아랫줄([문제 출처] 줄)에 늘 보여요. [↺ 필터 초기화](요약 카드 윗줄)는 검색어·풀이 상태·북마크 복습·정렬은 그대로 두고 시기·유형·키워드·문제 출처·선 조건·유형 기준만 되돌려요."}, {"t": "풀이 초기화 (되돌릴 수 없어요)", "img": "q6_reset", "steps": ["몇 개를 지우는지 큰 글씨로 먼저 알려줘요. (현재 검색된 247건의 문제를 초기화합니다)", "[초기화]를 누르면 지워져요. 되돌릴 수 없어요! 무서우면 [취소]를 눌러요."], "hint": "[풀이 초기화] 단추는 요약 카드 아랫줄([문제 출처] 줄)에 늘 보여요. 지금 검색 조건의 풀이 기록만 지우고, 조건 밖의 기록은 그대로 남습니다."}, {"t": "문제 관리", "img": "q7_mng", "steps": ["[조회 구분]에서 어떤 문제를 볼지 골라요. (예: 1. 전체문제)", "[일괄 삭제 (2456)] — 고른 종류의 문제를 몽땅 지워요. 풀이 기록도 같이 사라져요.", "목록에서 한 문제만 [수정]하거나 [삭제]할 수 있어요."], "hint": "위쪽 [🗂️ 문제 관리] 탭에서 열려요."}, {"t": "일괄 삭제 확인창", "img": "q8_bulk", "steps": ["몇 문제가 지워지는지, 풀이 기록도 같이 지워지는지 알려줘요. (대상: 2456문제 · 이 중 풀이 기록 247건도 함께 삭제됩니다)", "[일괄 삭제] 빨간 단추를 눌러야 진짜로 지워져요. 무서우면 [취소]를 눌러요."]}], "stats": [{"t": "통계 한눈에 보기", "img": "s1_summary", "steps": ["총 오답률·복습 완료율·풀이 현황을 숫자로 보여줘요. (총 오답률 38.5% · 복습 완료율 41.1% · 풀이 현황 247 / 2456)", "원 모양 파이 4개(일자별·시기별·유형별·키워드별): 한 번 누르면 아래 순위가 그 기준으로 바뀌어요.", "취약 TOP 5: 잘 틀리는 것부터 1~5위로 보여줘요. 유형별은 4개 분야라 TOP 4예요."], "hint": "파이를 두 번 톡톡 누르면 그 항목의 상세 카드로 내려가요. 맨 위 [전체 문제] 칸에서 한능검 기출·공무원 기출·예상문제로 나눠 볼 수도 있어요."}, {"t": "파이 눌러 기준 바꾸기", "img": "s2_pie", "steps": ["누른 파이에 진한 테두리가 생겨요. (유형별 — 분야 4개 기준)", "아래 순위표도 같이 바뀌어요. (예: 유형별 → 대외항쟁·독립운동 · 정치·제도 · 경제·사회 · 문화·학문·종교)"], "hint": "다시 한 번 누르면 다른 기준으로 바꿀 수 있어요."}, {"t": "순위표에서 바로 풀기", "img": "s3_weak_quiz", "steps": ["[조건 해제]를 누르면 전체 문제로 돌아가요.", "[← 학습통계]를 누르면 통계로 돌아가요.", "통계에서 골라 온 문제만 모여 있어요. (📊 통계 조건: 대외항쟁·독립운동 오답 · 23제) 틀린 문제를 다시 풀어 볼 수 있어요."], "hint": "순위표에서 한 줄을 두 번 톡톡 누르면 바로 이 화면으로 와요."}, {"t": "통계 카드 4개", "img": "s4_cards", "steps": ["카드 4개([일자별 · 월별]·[시기별]·[유형별]·[키워드별])를 누르면 접히고 펼쳐져요. 펼치면 그래프와 [전체 N제 풀기]·[오답 N제 풀기] 단추가 나와요."], "hint": "접힌 카드에도 요약 그래프와 가장 많이 틀린 항목이 보여요. [유형별] 카드는 분야 4종(정치·대외·경제·문화) 기준이에요."}], "bk": [{"t": "백업 단추는 두 짝이에요", "img": "b1_mng", "steps": ["위쪽 [⚙️ 본자료 관리] 탭을 눌러요.", "왼쪽의 초록빛 두 단추 — [📁 본자료 .TXT 등록]·[📄 본자료 .TXT 저장]: 내가 쓴 본문 글자만 다뤄요.", "오른쪽의 파란 두 단추 — [📤 전체 백업 (.json)]·[📥 전체 복원 (.json)]: 본문·연표·문제·기록을 통째로 다뤄요."], "hint": "연표 관리와 문제 관리에도 같은 짝이 있어요. 연표는 [📄 연표 .TXT 저장]·[📁 연표 .TXT 등록], 문제는 [📄 문제 .TXT 저장]·[📁 문제 .TXT 등록]이에요."}, {"t": "전체 백업 (.json) — 창 없이 한 번", "img": "b2_backup", "steps": ["[📤 전체 백업 (.json)]을 한 번 눌러요. 따로 뜨는 창이 없어요.", "크롬에서는 곧바로 백업 파일이 내려받아져요. 아래 알림줄에 파일 이름이 나와요. (한국사_데이터백업_261225.json) 앱(.apk)에서는 공유 창이 떠요 — 드라이브·내 파일·카톡으로 보내 두세요."], "hint": "백업 파일 하나에 본자료·연표·문제·풀이 기록·북마크·연표 학습 체크·설정이 모두 들어 있어요. 공유도 막히면 백업 글자를 복사해 두었다고 알려 줘요. 이 기기에 [사진 첨부]로 넣은 사진(local:img_…)도 함께 백업돼요."}, {"t": "전체 복원 (.json) — 확인 한 번", "img": "b3_restore", "steps": ["[📥 전체 복원 (.json)]을 눌러요. 파일 고르는 창이 떠서 백업 파일(.json)을 고르면, 문제 2456개·풀이 기록 247건이 어떻게 바뀌는지 딱 한 번 물어봐요. [확인]을 누르면 그대로 복원되고 화면이 새로 고쳐져요.", "무서우면 [취소]를 눌러요. 아래 알림줄처럼 ‘복원을 취소했습니다’가 뜨고 지금 기록은 그대로 남아요."], "hint": "복원은 되돌릴 수 없어요. 먼저 [📤 전체 백업 (.json)]으로 지금 기록을 저장해 두세요."}]};
   var MM_TABS = [["docs", "📖 본자료"], ["tl", "⏳ 연표"], ["quiz", "📝 문제"], ["stats", "📊 통계"], ["bk", "💾 백업·관리"]];
   var MM_TIPS = [["↔️", "옆으로 밀기", "버튼 줄이 잘려 보이면 그 줄을 손가락으로 옆으로 밀어요."], ["↕️", "위아래로 내리기", "화면을 위로 쓸어 올리면 아래 내용이 더 나와요."], ["👆👆", "두 번 톡톡", "목록 한 줄을 두 번 톡톡 누르면 그 문제만 바로 풀려요."], ["↗️", "넓게 보기", "[전체화면]·[창 높이 고정] 단추로 화면을 넓게 쓰거나 창 길이를 고정해요."], ["⚙️", "조건은 접이식 필터에", "095부터 시기·문제 출처·키워드 같은 조건은 [⚙ 필터 ▾]를 누르면 펼쳐지는 서랍 안에 모여 있어요. 적용 중인 조건 수는 단추에 숫자로 보여요."]];
   var NUM = ['①', '②', '③', '④', '⑤', '⑥'];
@@ -22751,6 +22972,15 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
       <button type="button" id="uimg117-cancel" class="uimg117-btn">취소</button>
       <button type="button" id="uimg117-submit" class="uimg117-btn primary" disabled>등록</button>
     </div>
+    <div id="uimg125-modal-gallery" class="uimg125-gallery">
+      <div class="uimg125-gallery-head">
+        <span class="uimg125-gallery-title">📚 내 이미지 보관함 (<span id="uimg125-modal-count">0</span>)</span>
+        <span class="uimg125-gallery-note">내 등록 + 본자료 첨부</span>
+      </div>
+      <div id="uimg125-modal-era-chips" class="uimg117-chips uimg125-era-chips" role="group" aria-label="보관함 시대 필터"></div>
+      <div id="uimg125-modal-cards" class="uimg117-cards"></div>
+      <div id="uimg125-modal-empty" class="uimg117-empty" hidden></div>
+    </div>
   </div>
 </div>
 
@@ -22794,6 +23024,21 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
   var lastBadgeN = -1;
   var imgRev = 0;
   var toastTimer117 = 0;
+  /* ══ [125-연동] 본자료 첨부(khist_local_imgs_v1) 를 🗺️ 이미지 등록 보관함에 함께 표시 ══ */
+  var localItems = [];          /* khist_local_imgs_v1 항목 — { id:'L::local:img_001.webp', source:'local', key, title, era, _url … } */
+  var eraFilter = 'all';        /* 이미지 보관함 시대 필터 — 'all' 이면 본자료 상단 시기 필터를 따름 */
+  var lastLocalSig125 = '';
+  var ERA_CHIPS125 = [
+    { k: 'all', label: '전체' },
+    { k: '선사시대', label: '선사' },
+    { k: '고조선·고대', label: '고조선·고대' },
+    { k: '삼국시대', label: '삼국' },
+    { k: '남북국시대', label: '남북국' },
+    { k: '고려시대', label: '고려' },
+    { k: '조선시대', label: '조선' },
+    { k: '개항·일제', label: '개항·일제' },
+    { k: '현대', label: '현대' }
+  ];
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -22904,10 +23149,159 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
     if (!q) return [];
     return (mode === 'exact') ? [q] : q.split(/\s+/).filter(Boolean);
   }
+  /* ── [125-연동] 본자료 첨부 사진 ↔ 보관함 통합 도우미 ─────────────────── */
+  function localIdOf125(key) { return 'L::' + String(key || ''); }
+  function isLocalId125(id) { return String(id || '').indexOf('L::') === 0; }
+  function localKeyFromId125(id) { return String(id || '').slice(3); }
+  function normalizeEra125(v) {
+    var s = String(v || '').trim();
+    if (!s) return '';
+    if (ERAS.indexOf(s) >= 0) return s;
+    var alias = {
+      '선사': '선사시대', '선사시대': '선사시대',
+      '고조선과 고대국가': '고조선·고대', '고조선·고대': '고조선·고대', '고조선': '고조선·고대', '고대': '고조선·고대', '고대국가': '고조선·고대',
+      '삼국': '삼국시대', '삼국시대': '삼국시대',
+      '남북국': '남북국시대', '남북국시대': '남북국시대',
+      '고려': '고려시대', '고려시대': '고려시대',
+      '조선': '조선시대', '조선시대': '조선시대',
+      '개항기 일제강점기': '개항·일제', '개항기': '개항·일제', '개항·일제': '개항·일제',
+      '일제강점기': '개항·일제', '일제': '개항·일제', '근대': '개항·일제', '근현대': '개항·일제',
+      '현대': '현대', '현대사': '현대'
+    };
+    if (alias[s]) return alias[s];
+    try {
+      if (typeof window.docsEraFromLabel === 'function') {
+        var e = window.docsEraFromLabel(s);
+        if (e && ERAS.indexOf(e) >= 0) return e;
+      }
+    } catch (err) {}
+    return '';
+  }
+  function eraLabel125(k) {
+    if (!k || k === 'all') return '전체';
+    for (var i = 0; i < ERA_CHIPS125.length; i++) if (ERA_CHIPS125[i].k === k) return ERA_CHIPS125[i].label;
+    return k;
+  }
+  function docTitleFromBlockText125(text) {
+    var first = String(text || '').split('\n')[0].trim();
+    var m = first.match(/^\[([^\]\n]{1,40})\]\s*([^\n]*)$/);
+    return (m && first.indexOf('[IMG') !== 0) ? String(m[2] || '').trim() : first;
+  }
+  /* 본자료 본문에서 local:img_XXX 토큰 위치를 찾아 caption·era·docTitle 을 역추적 (era 가 없는 기존 저장본용) */
+  function localDocInfo125() {
+    var info = {};
+    var txt = '';
+    try {
+      var se = document.getElementById('source-editor');
+      txt = (se && se.value) || '';
+      if (!txt) txt = localStorage.getItem('khist_planC_raw_v1') || '';
+    } catch (e) { txt = ''; }
+    if (!txt || txt.indexOf('|local:') < 0) return info;
+    var lines = txt.split(/\r?\n/);
+    var lineToBlock = [];
+    try {
+      if (typeof parsedBlocks !== 'undefined' && Array.isArray(parsedBlocks)) {
+        parsedBlocks.forEach(function (b) {
+          if (!b) return;
+          var s = Math.max(1, Number(b.startLine) || 1), e = Math.max(s, Number(b.endLine) || s);
+          for (var ln = s; ln <= e; ln++) lineToBlock[ln] = b;
+        });
+      }
+    } catch (e) {}
+    var re = /\[\[IMG:([^|\]]+)\|(local:img_\d+\.[A-Za-z0-9]+)\]\]/g;
+    for (var i = 0; i < lines.length; i++) {
+      if (lines[i].indexOf('|local:') < 0) continue;
+      re.lastIndex = 0;
+      var m;
+      while ((m = re.exec(lines[i])) !== null) {
+        var key = m[2];
+        if (info[key]) continue;
+        var blk = lineToBlock[i + 1] || null;
+        var era = '';
+        var ttl = '';
+        if (blk) {
+          era = normalizeEra125(blk.era);
+          if (!era) {
+            var btxt = String(blk.text || '');
+            try { if (typeof window.docsEraByContent === 'function') era = normalizeEra125(window.docsEraByContent(btxt)); } catch (e2) {}
+            if (!era) {
+              var mm = btxt.split('\n')[0].trim().match(/^\[([^\]\n]{1,40})\]/);
+              if (mm) { try { if (typeof window.docsEraFromLabel === 'function') era = normalizeEra125(window.docsEraFromLabel(mm[1])); } catch (e3) {} }
+            }
+          }
+          ttl = docTitleFromBlockText125(blk.text || '');
+        }
+        info[key] = { caption: m[1], era: era || '', docTitle: ttl || '' };
+      }
+    }
+    return info;
+  }
+  function refreshLocalItems125() {
+    var api = window.__khistLocalImg124;
+    var all = {};
+    try { if (api && api.all) all = api.all() || {}; } catch (e) { all = {}; }
+    var info = localDocInfo125();
+    var out = [];
+    Object.keys(all).forEach(function (key) {
+      var r = all[key] || {};
+      var inf = info[key] || {};
+      var era = normalizeEra125(r.era) || normalizeEra125(inf.era) || 'all';
+      var cap = String(r.caption || inf.caption || key);
+      var docTitle = String(r.docTitle || inf.docTitle || '');
+      var ca = r.createdAt, caIso = '';
+      if (typeof ca === 'number' && ca > 0) { try { caIso = new Date(ca).toISOString(); } catch (e0) { caIso = ''; } }
+      else if (typeof ca === 'string' && ca) caIso = ca;
+      out.push({
+        id: localIdOf125(key), source: 'local', key: key, localKey: key,
+        title: cap, era: era, area: 'all', folder: '', docId: '', keywords: [],
+        _url: r.dataUrl || '', mime: r.mime || '', w: r.w || 0, h: r.h || 0, bytes: r.bytes || 0,
+        createdAt: caIso || '1970-01-01T00:00:00.000Z', docTitle: docTitle
+      });
+    });
+    out.sort(function (a, b) {
+      var ca = String(a.createdAt || ''), cb = String(b.createdAt || '');
+      if (ca !== cb) return ca < cb ? 1 : -1;
+      return String(a.key) < String(b.key) ? -1 : 1;
+    });
+    localItems = out;
+    var sig = out.map(function (x) { return x.key + '|' + x.era + '|' + x.title + '|' + (x._url || '').length; }).join('~');
+    var changed = (sig !== lastLocalSig125);
+    lastLocalSig125 = sig;
+    return changed;
+  }
+  function combinedItems125() {
+    var arr = [];
+    imgs.forEach(function (im) { arr.push(im); });
+    localItems.forEach(function (li) { arr.push(li); });
+    arr.sort(function (a, b) {
+      var ca = String(a.createdAt || ''), cb = String(b.createdAt || '');
+      if (ca !== cb) return ca < cb ? 1 : -1;
+      return String(b.id) < String(a.id) ? -1 : 1;
+    });
+    return arr;
+  }
+  function itemMatchesEra125(im, era) {
+    if (!era || era === 'all') return true;
+    if (im.source === 'local') return im.era === era;
+    return im.era === 'all' || im.era === era;
+  }
+  function renderEraChips125(el) {
+    if (!el) return;
+    var html = '';
+    ERA_CHIPS125.forEach(function (c) {
+      var on = (eraFilter === c.k);
+      html += '<button type="button" class="uimg117-chip' + (on ? ' on' : '') + '" data-uimg-era="' + esc(c.k) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(c.label) + '</button>';
+    });
+    el.innerHTML = html;
+  }
+
   function matchImg(im, flt) {
     if (flt.bk) return false;
-    if (flt.era !== 'all' && im.era !== 'all' && im.era !== flt.era) return false;
-    if (flt.cat !== 'all' && im.area !== 'all' && im.area !== flt.cat) return false;
+    if (flt.era !== 'all') {
+      if (im.source === 'local') { if (im.era !== flt.era) return false; }
+      else if (im.era !== 'all' && im.era !== flt.era) return false;
+    }
+    if (flt.cat !== 'all' && im.source !== 'local' && im.area !== 'all' && im.area !== flt.cat) return false;
     var terms = qTerms117(flt.q, flt.mode).map(function (t) { return t.toLowerCase(); });
     if (!terms.length) return true;
     var hay = (String(im.title || '') + ' ' + (Array.isArray(im.keywords) ? im.keywords.join(' ') : '')).toLowerCase();
@@ -22920,22 +23314,41 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
   }
 
   /* ── 카드 한 장 (순수 썸네일 <img> + 한글 배지 + 제목·태그·삭제) ────────── */
-  function itemHtml(im, inCard) {
+  function itemHtml(im, inCard, eager) {
+    var isLocal = im.source === 'local';
     var fo = folderOf(im.folder);
-    var sub = (im.era === 'all' ? '전체 시대' : im.era) + ' · ' +
-              (im.area === 'all' ? '전체 영역' : im.area) + ' · ' + fo.short;
-    var kws = (Array.isArray(im.keywords) ? im.keywords : []).map(function (k) { return '#' + k; }).join(' ');
-    var linked = !inCard && !!im.docId;   /* [118] 특정 본자료 카드에 연결된 이미지 → 패널에선 [카드 연결] 배지 */
-    return '<div class="uimg117-item' + (inCard ? ' in-card' : '') + (linked ? ' is-linked' : '') + '" data-uimg-id="' + esc(im.id) + '">' +
-      '<button type="button" class="uimg117-open" data-uimg-act="view" data-uimg-id="' + esc(im.id) + '" aria-label="내 등록 이미지 크게 보기">' +
-        '<span class="uimg117-thumbwrap"><img class="uimg117-thumb" src="' + esc(im._url || '') + '" alt="내 등록 이미지" loading="lazy" decoding="async"></span>' +
+    var eraTxt = (im.era === 'all' ? '전체 시대' : im.era);
+    var sub, kws = '';
+    if (isLocal) {
+      sub = eraTxt + ' · 본자료 첨부 · ' + im.localKey + (im.w && im.h ? ' · ' + im.w + '×' + im.h : '');
+      if (im.docTitle) sub += ' · 자료: ' + String(im.docTitle).slice(0, 28);
+    } else {
+      sub = (im.era === 'all' ? '전체 시대' : im.era) + ' · ' +
+            (im.area === 'all' ? '전체 영역' : im.area) + ' · ' + fo.short;
+      kws = (Array.isArray(im.keywords) ? im.keywords : []).map(function (k) { return '#' + k; }).join(' ');
+    }
+    var linked = !inCard && !!im.docId && !isLocal;   /* [118] 특정 본자료 카드에 연결된 이미지 → 패널에선 [카드 연결] 배지 */
+    var badge = isLocal
+      ? '<span class="uimg117-badge uimg125-src-local">본자료 첨부</span>'
+      : '<span class="uimg117-badge">내 등록 이미지</span>';
+    var eraSel = '';
+    if (isLocal && !inCard) {
+      var opts = '<option value="all"' + (im.era === 'all' ? ' selected' : '') + '>전체 시대</option>';
+      ERAS.forEach(function (e) { opts += '<option value="' + esc(e) + '"' + (im.era === e ? ' selected' : '') + '>' + esc(e) + '</option>'; });
+      eraSel = '<select class="uimg125-era-sel" data-uimg-era-set="' + esc(im.id) + '" aria-label="이 사진의 시대 바꾸기" title="이 사진의 시대를 바꿔 저장">' + opts + '</select>';
+    }
+    var loadMode = eager ? 'eager' : 'lazy';
+    return '<div class="uimg117-item' + (inCard ? ' in-card' : '') + (linked ? ' is-linked' : '') + (isLocal ? ' is-local-src' : '') + '" data-uimg-id="' + esc(im.id) + '" data-uimg-src="' + (isLocal ? 'local' : 'custom') + '">' +
+      '<button type="button" class="uimg117-open" data-uimg-act="view" data-uimg-id="' + esc(im.id) + '" aria-label="' + (isLocal ? '본자료 첨부 사진 크게 보기' : '내 등록 이미지 크게 보기') + '">' +
+        '<span class="uimg117-thumbwrap"><img class="uimg117-thumb" src="' + esc(im._url || '') + '" alt="' + (isLocal ? '본자료 첨부 사진' : '내 등록 이미지') + '" loading="' + loadMode + '" decoding="async"></span>' +
         (linked ? '<span class="uimg117-linktag">카드 연결</span>' : '') +
         '<span class="uimg117-ttl">' + esc(im.title) + '</span>' +
         '<span class="uimg117-sub">' + esc(sub) + '</span>' +
         (kws ? '<span class="uimg117-kws">' + esc(kws) + '</span>' : '') +
       '</button>' +
-      (inCard ? '' : '<span class="uimg117-badge">내 등록 이미지</span>') +
-      '<button type="button" class="uimg117-del" data-uimg-act="del" data-uimg-id="' + esc(im.id) + '" aria-label="내 등록 이미지 삭제">삭제</button>' +
+      (inCard ? '' : badge) +
+      eraSel +
+      (inCard ? '' : '<button type="button" class="uimg117-del" data-uimg-act="del" data-uimg-id="' + esc(im.id) + '" aria-label="' + (isLocal ? '본자료 첨부 사진 삭제' : '내 등록 이미지 삭제') + '">삭제</button>') +
     '</div>';
   }
 
@@ -22960,7 +23373,7 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
   function updateBadge() {
     var b = $('uimg117-badge');
     if (!b) return;
-    var n = imgs.length;
+    var n = imgs.length + localItems.length;
     if (n === lastBadgeN) return;
     lastBadgeN = n;
     b.textContent = '내 이미지 ' + n;
@@ -22977,22 +23390,27 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
 
   function refreshUi(force) {
     if (!loaded) return;
+    var localChanged = false;
+    try { localChanged = refreshLocalItems125(); } catch (e) {}
     updateBadge();
     var panel = $('uimg117-panel');
     if (!panel) return;
+    if (!imgs.length && !localItems.length) { eraFilter = 'all'; lastPanelSig = ''; panel.hidden = true; return; }
     var flt = currentFilter();
-    /* [118] 폴더 전용 이미지 + 특정 본자료 카드에 연결한 이미지 모두 조건(matchImg)에 맞으면 위 바에 함께 표시 */
-    var matched = imgs.filter(function (im) { return matchImg(im, flt); });
+    if (eraFilter !== 'all') flt.era = eraFilter;   /* [125] 보관함 시대 필터가 있으면 그것을 우선 */
+    /* [118] 폴더 전용 + 카드 연결 이미지 + [125] 본자료 첨부 이미지 모두 조건(matchImg)에 맞으면 함께 표시 */
+    var matched = combinedItems125().filter(function (im) { return matchImg(im, flt); });
     var counts = { all: matched.length };
-    FOLDERS.forEach(function (f) { counts[f.k] = matched.filter(function (im) { return im.folder === f.k; }).length; });
-    var shown = (folderView === 'all') ? matched : matched.filter(function (im) { return im.folder === folderView; });
+    FOLDERS.forEach(function (f) { counts[f.k] = matched.filter(function (im) { return im.source !== 'local' && im.folder === f.k; }).length; });
+    var shown = (folderView === 'all') ? matched : matched.filter(function (im) { return im.source !== 'local' && im.folder === folderView; });
 
+    var localSig = localItems.map(function (x) { return x.key + ':' + x.era + ':' + x.title; }).join(',');
     var sig = [flt.era, flt.cat, flt.q, flt.mode, flt.bk ? 1 : 0, imgRev, folderView, collapsed ? 1 : 0,
-               loaded ? 1 : 0, imgs.length].join('\u0001');
-    if (!force && sig === lastPanelSig) return;
+               loaded ? 1 : 0, imgs.length, eraFilter, localSig].join('\u0001');
+    if (!force && !localChanged && sig === lastPanelSig) return;
     lastPanelSig = sig;
 
-    if (!matched.length) {
+    if (!matched.length && eraFilter === 'all') {
       panel.hidden = true;
       return;
     }
@@ -23007,6 +23425,7 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
     if (head) head.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
     if (caret) caret.textContent = collapsed ? '펼치기 ▸' : '접기 ▾';
 
+    renderEraChips125($('uimg125-era-chips'));
     var chips = $('uimg117-chips');
     if (chips) {
       var ch = '<button type="button" class="uimg117-chip' + (folderView === 'all' ? ' on' : '') + '" data-uimg-folder="all" aria-pressed="' + (folderView === 'all' ? 'true' : 'false') + '">전체 <i>' + counts.all + '</i></button>';
@@ -23021,10 +23440,11 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
     var empty = $('uimg117-empty');
     if (empty) {
       empty.hidden = shown.length > 0;
-      empty.textContent = shown.length ? '' : (folderView === 'all' ? '조건에 맞는 내 이미지가 없습니다.' : '이 폴더·조건에 맞는 내 이미지가 없습니다.');
+      if (shown.length) empty.textContent = '';
+      else if (eraFilter !== 'all') empty.textContent = "'" + eraLabel125(eraFilter) + "' 시대에 해당하는 이미지가 없습니다.";
+      else empty.textContent = (folderView === 'all' ? '조건에 맞는 내 이미지가 없습니다.' : '이 폴더·조건에 맞는 내 이미지가 없습니다.');
     }
   }
-
   function bumpRev() {
     imgRev++;
     try { window.__docsDataRev89 = (window.__docsDataRev89 || 0) + 1; } catch (e) {}
@@ -23040,17 +23460,46 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
   function openLightbox(id) {
     var rec = null;
     for (var i = 0; i < imgs.length; i++) if (imgs[i].id === id) { rec = imgs[i]; break; }
+    if (!rec && isLocalId125(id)) {
+      try { refreshLocalItems125(); } catch (eL) {}
+      for (var j = 0; j < localItems.length; j++) if (localItems[j].id === id) { rec = localItems[j]; break; }
+    }
     if (!rec || !rec._url) return;
+    var isLocal = rec.source === 'local';
     var lb = $('img-lightbox'), imgEl = $('lightbox-img'), cap = $('lightbox-caption');
     if (!lb || !imgEl) return;
     imgEl.src = rec._url;
-    imgEl.alt = '내 등록 이미지';
-    if (cap) cap.textContent = rec.title + ' · 내 등록 이미지';
+    imgEl.alt = isLocal ? '본자료 첨부 사진' : '내 등록 이미지';
+    if (cap) cap.textContent = rec.title + (isLocal ? ' · 본자료 첨부 (' + rec.localKey + ')' : ' · 내 등록 이미지');
+    lb.style.zIndex = '95';   /* [125] 이미지 등록 모달(z-70) 안에서 열어도 위에 보이도록 */
     lb.classList.remove('hidden');
   }
 
   /* ── 삭제(확인 후 IndexedDB 에서도 삭제) ──────────────────────────────── */
+  /* [125] 본자료 첨부(local:img_XXX) 삭제 — 실수로 본자료 사진이 조용히 깨지지 않게 확인 안내 후 khist_local_imgs_v1 에서 삭제 */
+  function deleteLocalImg125(key) {
+    var rec = null;
+    for (var i = 0; i < localItems.length; i++) if (localItems[i].key === key) { rec = localItems[i]; break; }
+    if (!rec) return;
+    var ok = false;
+    try { ok = window.confirm('본자료 본문(' + key + ')에서 쓰이는 사진입니다. 삭제하면 해당 본자료 카드에서 사진이 사라집니다. 정말 삭제할까요?'); } catch (e) { ok = false; }
+    if (!ok) return;
+    var api = window.__khistLocalImg124;
+    if (!api || !api.remove) { toast117('본자료 첨부 사진을 삭제할 수 없어요.'); return; }
+    api.remove(key).then(function () {
+      try { refreshLocalItems125(); } catch (e0) {}
+      bumpRev();
+      try { if (api.hydrate) api.hydrate(document); } catch (e1) {}
+      rerenderDocs();
+      refreshUi(true);
+      refreshModalGallery();
+      toast117('✓ 본자료 첨부 사진을 삭제했습니다. (' + key + ')');
+    }).catch(function () {
+      toast117('삭제하지 못했어요. 잠시 후 다시 해 주세요.');
+    });
+  }
   function deleteImg(id) {
+    if (isLocalId125(id)) { deleteLocalImg125(localKeyFromId125(id)); return; }
     var rec = null;
     for (var i = 0; i < imgs.length; i++) if (imgs[i].id === id) { rec = imgs[i]; break; }
     if (!rec) return;
@@ -23063,10 +23512,30 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
       bumpRev();
       rerenderDocs();
       refreshUi(true);
+      refreshModalGallery();
       toast117('✓ 내 이미지를 삭제했습니다.');
     }).catch(function () {
       toast117('삭제하지 못했어요. 잠시 후 다시 해 주세요.');
     });
+  }
+  /* [125] 모달 안 보관함 갤러리 — 내 등록 + 본자료 첨부 통합 목록 (시대 필터) */
+  function refreshModalGallery() {
+    var wrap = $('uimg125-modal-gallery');
+    if (!wrap) return;
+    try { refreshLocalItems125(); } catch (e0) {}
+    renderEraChips125($('uimg125-modal-era-chips'));
+    var all = combinedItems125().filter(function (im) { return itemMatchesEra125(im, eraFilter); });
+    var cnt = $('uimg125-modal-count');
+    if (cnt) cnt.textContent = String(all.length);
+    var cards = $('uimg125-modal-cards');
+    if (cards) cards.innerHTML = all.map(function (im) { return itemHtml(im, false, true); }).join('');
+    var empty = $('uimg125-modal-empty');
+    if (empty) {
+      empty.hidden = all.length > 0;
+      empty.textContent = all.length ? '' : (eraFilter === 'all'
+        ? '아직 보관함에 이미지가 없습니다. 위에서 사진을 등록하거나 본자료 관리에서 [사진 첨부]로 올려 보세요.'
+        : "'" + eraLabel125(eraFilter) + "' 시대에 해당하는 이미지가 없습니다.");
+    }
   }
 
   /* ── 이미지 압축: 가로 최대 1200px · 품질 0.8 WebP (실패 시 JPEG) ──────── */
@@ -23184,6 +23653,9 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
     if (eraEl && flt.era !== 'all' && ERAS.indexOf(flt.era) >= 0) eraEl.value = flt.era;
     if (areaEl && flt.cat !== 'all' && AREAS.indexOf(flt.cat) >= 0) areaEl.value = flt.cat;
     rebuildDocOptions();
+    /* [125] 열 때마다 본자료 첨부 최신 목록 + 보관함 갤러리 갱신 (새로고침 없이) */
+    try { refreshLocalItems125(); } catch (e0) {}
+    refreshModalGallery();
     var m = $('uimg117-modal');
     if (m) m.hidden = false;
     document.body.style.overflow = 'hidden';
@@ -23298,6 +23770,14 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
       else if (a === 'del') { e.preventDefault(); e.stopPropagation(); deleteImg(id); }
       return;
     }
+    var ebtn = t.closest('[data-uimg-era]');
+    if (ebtn) {
+      e.preventDefault(); e.stopPropagation();
+      eraFilter = ebtn.getAttribute('data-uimg-era') || 'all';
+      refreshUi(true);
+      refreshModalGallery();
+      return;
+    }
     var chip = t.closest('[data-uimg-folder]');
     if (chip) {
       e.preventDefault(); e.stopPropagation();
@@ -23335,6 +23815,29 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
     if (m && !m.hidden) { e.stopPropagation(); closeModal(); }
   }, true);
 
+  /* [125] 본자료 첨부 카드의 시대를 바꿔 저장 (khist_custom_images_v1 의 시대 옵션과 같은 8개) */
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var sel = t.closest('[data-uimg-era-set]');
+    if (!sel) return;
+    var id = sel.getAttribute('data-uimg-era-set') || '';
+    var key = isLocalId125(id) ? localKeyFromId125(id) : id;
+    var val = sel.value || 'all';
+    if (val !== 'all' && ERAS.indexOf(val) < 0) return;
+    var api = window.__khistLocalImg124;
+    if (!api || !api.updateMeta) return;
+    e.preventDefault(); e.stopPropagation();
+    api.updateMeta(key, { era: val }).then(function () {
+      try { refreshLocalItems125(); } catch (e0) {}
+      refreshUi(true);
+      refreshModalGallery();
+      toast117('✓ ' + key + ' 의 시대를 ' + (val === 'all' ? '전체' : val) + '(으)로 바꿨습니다.');
+    }).catch(function () {
+      toast117('시대를 바꾸지 못했어요. 잠시 후 다시 해 주세요.');
+    });
+  }, false);
+
   /* ── 본자료 목록이 다시 그려지면 패널도 같은 조건으로 맞춤 ─────────────── */
   function observeDocs() {
     var c = $('results-container');
@@ -23365,12 +23868,30 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
       });
       sortImgs();
       loaded = true;
+      try { refreshLocalItems125(); } catch (e0) {}
       refreshUi(true);
-      if (imgs.length) { rerenderDocs(); }
+      refreshModalGallery();
+      if (imgs.length || localItems.length) { rerenderDocs(); }
     }).catch(function () {
       loaded = true;
+      try { refreshLocalItems125(); } catch (e1) {}
       refreshUi(true);
+      refreshModalGallery();
     });
+    /* [125] 본자료 첨부 사진(khist_local_imgs_v1) 준비 완료 후 · 첨부/삭제/복원 때 보관함을 새로고침 없이 갱신 */
+    try {
+      var apiL = window.__khistLocalImg124;
+      if (apiL && apiL.ready && apiL.ready.then) {
+        apiL.ready.then(function () {
+          try { refreshLocalItems125(); if (loaded) { refreshUi(true); refreshModalGallery(); } } catch (e2) {}
+        });
+      }
+    } catch (e) {}
+    try {
+      window.addEventListener('khist-localimgs-changed', function () {
+        try { refreshLocalItems125(); if (loaded) { refreshUi(true); refreshModalGallery(); } } catch (e3) {}
+      });
+    } catch (e) {}
     /* 다른 스크립트(레이아웃·본자료 첫 그리기)가 끝난 뒤의 첫 화면도 한 번 맞춥니다. */
     [350, 900, 1800].forEach(function (ms) { setTimeout(function () { refreshUi(false); }, ms); });
   }
@@ -23388,7 +23909,21 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
     },
     folderView: function (k) { folderView = k || 'all'; refreshUi(true); },
     filter: currentFilter,
-    match: function (rec) { return matchImg(rec, currentFilter()); }
+    match: function (rec) { return matchImg(rec, currentFilter()); },
+    /* [125] 본자료 첨부 ↔ 보관함 연동 API */
+    refreshLocal: function () { try { refreshLocalItems125(); } catch (e) {} refreshUi(true); refreshModalGallery(); },
+    localList: function () {
+      return localItems.map(function (r) {
+        return { id: r.id, key: r.key, title: r.title, caption: r.title, era: r.era, docTitle: r.docTitle, w: r.w, h: r.h, createdAt: r.createdAt };
+      });
+    },
+    allList: function () {
+      return combinedItems125().map(function (r) {
+        return { id: r.id, source: r.source || 'custom', title: r.title, era: r.era, area: r.area, folder: r.folder, docId: r.docId, key: r.localKey || '', createdAt: r.createdAt };
+      });
+    },
+    eraFilter: function (k) { eraFilter = k || 'all'; refreshUi(true); refreshModalGallery(); },
+    modalGallery: refreshModalGallery
   };
 
   if (document.readyState === 'loading') {
