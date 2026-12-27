@@ -13859,6 +13859,8 @@ body.dark-mode .local-orphan-msg124 { color: #fca5a5; }
         try { res = removeLocalTokenLines126(key, '✓ 삭제된 사진의 흔적을 본자료에서 정리했습니다. (' + key + ')'); } catch (err) { res = null; }
         if (res && res.changed) {
           try { if (window.__uimg117 && window.__uimg117.refreshLocal) window.__uimg117.refreshLocal(); } catch (er0) {}
+          /* [126] 큰 창(뷰어) 안에서 눌렀으면 그 창의 옛 내용(지운 사진 카드)이 남지 않게 닫아 줍니다 */
+          try { var vEl = document.getElementById('minimal-result-viewer'); if (vEl && !vEl.classList.contains('hidden')) vEl.classList.add('hidden'); } catch (er1) {}
         } else {
           showToast('정리할 사진 줄을 찾지 못했습니다. (' + key + ')');
         }
