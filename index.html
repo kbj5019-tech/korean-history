@@ -4675,6 +4675,306 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
 #editor-format-toolbar .ed-undo-btn:disabled { color: #b8bcc2; cursor: default; background: #ffffff; }
 #editor-format-toolbar .ed-undo-btn:focus-visible { outline: 2px solid #0f766e; outline-offset: 1px; }
 </style>
+<style id="khist-124-localimg">
+/* ══ [124] 본자료 사진 첨부 — 빈 줄 방지 안내 + 로컬(IndexedDB) 사진 토큰 ══ */
+.local-img-hint-124 {
+  font-size: 11px; line-height: 1.5; color: #78350f;
+  background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px;
+  padding: 7px 10px; word-break: keep-all; overflow-wrap: anywhere;
+}
+.local-img-hint-124 b { color: #92400e; }
+.local-img-hint-124 code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10.5px; background: #ffffff; border: 1px solid #fde68a;
+  border-radius: 4px; padding: 1px 4px; overflow-wrap: anywhere;
+}
+.local-img-hint-sub124 { margin-top: 2px; color: #92400e; }
+.embedded-img-card img[data-local-missing="1"] { opacity: .45; }
+</style>
+<script id="khist-124-localimg">
+/* ══ [124] 본자료 사진 첨부 — IndexedDB 로컬 사진 저장소 + 짧은 토큰 [[IMG:제목|local:img_001.webp]] ══
+   · 사용자 요청 #28344 · #28367 · #28372 · #28387 · #28407
+   · [사진 첨부]로 고른 사진을 canvas 로 최대 가로 1200px · WebP(미지원 시 JPEG) 품질 0.82 로 압축해
+     이 기기의 IndexedDB(khist_local_imgs_v1 · store images · 키 local:img_001.webp …) 에 저장합니다.
+   · 본문(편집창)에는 [[IMG:캡션|local:img_001.webp]] 짧은 한 줄만 들어갑니다.
+     기존 [[IMG:캡션|images/img_XXX.webp]] · [[IMG:캡션|data:image/…]] 토큰과 100% 호환됩니다.
+   · 화면에 그릴 때는 IndexedDB에서 읽어 둔 dataURL 로 바로 붙이고, 아직 안 읽었으면
+     data-local-img 표시를 MutationObserver 가 지켜보다가 준비되는 대로 붙입니다.
+   · 전체 백업(.json)의 localImgs:{ "local:img_001.webp": "data:image/…" } 로 내보내고,
+     전체 복원 때 다시 IndexedDB에 넣습니다. (옛 백업처럼 localImgs 가 없어도 그대로 복원됩니다) */
+(function () {
+  'use strict';
+  var DB_NAME = 'khist_local_imgs_v1';
+  var STORE = 'images';
+  var MAX_W = 1200;
+  var QUALITY = 0.82;
+  var cache = new Map();          /* key → { dataUrl, mime, w, h, bytes, origBytes, createdAt } */
+  var cacheLoaded = false;
+  var dbPromise = null;
+
+  function openDb() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise(function (resolve, reject) {
+      try {
+        if (!window.indexedDB) { reject(new Error('no_idb')); return; }
+        var req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = function () {
+          var db = req.result;
+          if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE);
+        };
+        req.onsuccess = function () { resolve(req.result); };
+        req.onerror = function () { dbPromise = null; reject(req.error || new Error('idb_open')); };
+        req.onblocked = function () { dbPromise = null; reject(new Error('idb_blocked')); };
+      } catch (e) { dbPromise = null; reject(e); }
+    });
+    return dbPromise;
+  }
+
+  function dbGetAllPairs() {
+    return openDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var out = [];
+        try {
+          var tx = db.transaction(STORE, 'readonly');
+          var cur = tx.objectStore(STORE).openCursor();
+          cur.onsuccess = function () {
+            var c = cur.result;
+            if (c) { out.push([String(c.key), c.value]); c.continue(); }
+            else resolve(out);
+          };
+          cur.onerror = function () { reject(cur.error || new Error('cursor')); };
+        } catch (e) { reject(e); }
+      });
+    });
+  }
+
+  function putRecord(key, rec) {
+    return openDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        try {
+          var tx = db.transaction(STORE, 'readwrite');
+          tx.objectStore(STORE).put(rec, key);
+          tx.oncomplete = function () { resolve(true); };
+          tx.onerror = function () { reject(tx.error || new Error('put')); };
+          tx.onabort = function () { reject(tx.error || new Error('abort')); };
+        } catch (e) { reject(e); }
+      });
+    });
+  }
+
+  function recDataUrl(v) {
+    if (typeof v === 'string' && v.indexOf('data:image/') === 0) return v;
+    if (v && typeof v === 'object' && typeof v.dataUrl === 'string' && v.dataUrl.indexOf('data:image/') === 0) return v.dataUrl;
+    return '';
+  }
+
+  function refreshCache() {
+    return dbGetAllPairs().then(function (pairs) {
+      var next = new Map();
+      pairs.forEach(function (p) {
+        var key = p[0], val = p[1];
+        var du = recDataUrl(val);
+        if (key.indexOf('local:') !== 0 || !du) return;
+        var rec = (val && typeof val === 'object') ? Object.assign({}, val) : {};
+        rec.dataUrl = du;
+        next.set(key, rec);
+      });
+      cache = next;
+      cacheLoaded = true;
+      return cache.size;
+    }).catch(function () {
+      cacheLoaded = true;
+      return cache.size;
+    });
+  }
+
+  /* ── 화면 그리기: data-local-img 를 가진 <img> 에 dataURL 을 붙입니다 ── */
+  var hydrateScheduled = false;
+  function hydrateLocalImgs124(scope) {
+    if (!cacheLoaded) return 0;
+    var root = scope || document;
+    if (!root || !root.querySelectorAll) return 0;
+    var list = root.querySelectorAll('img[data-local-img]');
+    var n = 0;
+    for (var i = 0; i < list.length; i++) {
+      var img = list[i];
+      var key = img.getAttribute('data-local-img');
+      if (!key) continue;
+      var du = getDataUrl(key);
+      if (du) {
+        img.setAttribute('src', du);
+        img.removeAttribute('data-local-img');
+        img.removeAttribute('data-local-missing');
+        img.setAttribute('data-local-loaded', '1');
+        n++;
+      } else {
+        img.setAttribute('data-local-missing', '1');
+        if (!img.getAttribute('title')) img.setAttribute('title', '이 기기에 저장되지 않은 사진입니다 (' + key + ')');
+      }
+    }
+    return n;
+  }
+  function scheduleHydrate() {
+    if (hydrateScheduled) return;
+    hydrateScheduled = true;
+    var run = function () { hydrateScheduled = false; try { hydrateLocalImgs124(document); } catch (e) {} };
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run); else setTimeout(run, 30);
+  }
+  function startObserver() {
+    if (typeof MutationObserver !== 'function') return;
+    try {
+      var mo = new MutationObserver(function (muts) {
+        var need = false;
+        for (var i = 0; i < muts.length && !need; i++) {
+          var added = muts[i].addedNodes;
+          for (var j = 0; added && j < added.length; j++) {
+            var nd = added[j];
+            if (!nd || nd.nodeType !== 1) continue;
+            if ((nd.tagName === 'IMG' && nd.hasAttribute && nd.hasAttribute('data-local-img')) ||
+                (nd.querySelector && nd.querySelector('img[data-local-img]'))) { need = true; break; }
+          }
+        }
+        if (need) scheduleHydrate();
+      });
+      mo.observe(document.documentElement, { childList: true, subtree: true });
+    } catch (e) {}
+  }
+  if (document.documentElement) startObserver();
+  else document.addEventListener('DOMContentLoaded', startObserver);
+  document.addEventListener('DOMContentLoaded', function () { try { hydrateLocalImgs124(document); } catch (e) {} });
+
+  /* ── 자동 압축: 최대 가로 1200px · WebP 0.82(미지원 시 JPEG 0.82) ── */
+  function readAsDataUrl(blob) {
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onload = function () { resolve(String(r.result || '')); };
+      r.onerror = function () { reject(r.error || new Error('read')); };
+      r.readAsDataURL(blob);
+    });
+  }
+  function loadImg(srcUrl) {
+    return new Promise(function (resolve, reject) {
+      var im = new Image();
+      im.onload = function () { resolve(im); };
+      im.onerror = function () { reject(new Error('image_load')); };
+      im.src = srcUrl;
+    });
+  }
+  function canvasToBlob(cv, type, q) {
+    return new Promise(function (resolve) {
+      try { cv.toBlob(function (b) { resolve(b || null); }, type, q); } catch (e) { resolve(null); }
+    });
+  }
+  async function compressImageFile(file) {
+    var srcUrl = await readAsDataUrl(file);
+    var img = await loadImg(srcUrl);
+    var w0 = img.naturalWidth || img.width || 0;
+    var h0 = img.naturalHeight || img.height || 0;
+    if (!w0 || !h0) throw new Error('image_size');
+    var scale = Math.min(1, MAX_W / w0);
+    var cw = Math.max(1, Math.round(w0 * scale));
+    var ch = Math.max(1, Math.round(h0 * scale));
+    function draw(fill) {
+      var cv = document.createElement('canvas');
+      cv.width = cw; cv.height = ch;
+      var ctx = cv.getContext('2d');
+      if (fill) { ctx.fillStyle = fill; ctx.fillRect(0, 0, cw, ch); }
+      ctx.drawImage(img, 0, 0, cw, ch);
+      return cv;
+    }
+    var blob = await canvasToBlob(draw(null), 'image/webp', QUALITY);
+    var ext = 'webp', mime = 'image/webp';
+    if (!blob || blob.type !== 'image/webp' || !blob.size) {
+      blob = await canvasToBlob(draw('#ffffff'), 'image/jpeg', QUALITY);
+      ext = 'jpg'; mime = 'image/jpeg';
+    }
+    if (!blob || !blob.size) throw new Error('canvas_encode');
+    var dataUrl = await readAsDataUrl(blob);
+    return { dataUrl: dataUrl, mime: mime, ext: ext, w: cw, h: ch, bytes: blob.size, origBytes: file.size || 0, origW: w0, origH: h0 };
+  }
+
+  function getDataUrl(key) {
+    var rec = cache.get(String(key || ''));
+    return rec && rec.dataUrl ? rec.dataUrl : '';
+  }
+
+  async function nextKey(ext) {
+    var pairs = await dbGetAllPairs();
+    var max = 0;
+    function scan(k) {
+      var m = /^local:img_(\d+)\./.exec(k);
+      if (m) { var n = parseInt(m[1], 10); if (n > max) max = n; }
+    }
+    pairs.forEach(function (p) { scan(p[0]); });
+    cache.forEach(function (_, k) { scan(k); });
+    var n = max + 1;
+    var e = ext || 'webp';
+    var key = 'local:img_' + String(n).padStart(3, '0') + '.' + e;
+    var used = new Set(pairs.map(function (p) { return p[0]; }));
+    while (used.has(key)) { n += 1; key = 'local:img_' + String(n).padStart(3, '0') + '.' + e; }
+    return key;
+  }
+
+  async function saveFile(file) {
+    try { await ready; } catch (e) {}
+    var info = await compressImageFile(file);
+    var key = await nextKey(info.ext);
+    var rec = {
+      dataUrl: info.dataUrl, mime: info.mime, w: info.w, h: info.h,
+      bytes: info.bytes, origBytes: info.origBytes, origW: info.origW, origH: info.origH,
+      createdAt: Date.now()
+    };
+    await putRecord(key, rec);
+    cache.set(key, rec);
+    return Object.assign({ key: key }, rec);
+  }
+
+  async function importDataUrls(map) {
+    try { await ready; } catch (e) {}
+    var keys = Object.keys(map || {}).filter(function (k) {
+      return k.indexOf('local:') === 0 && typeof map[k] === 'string' && map[k].indexOf('data:image/') === 0;
+    });
+    var imported = 0;
+    for (var i = 0; i < keys.length; i++) {
+      var key = keys[i], du = map[key];
+      var mm = /^data:([^;,]+)/.exec(du);
+      var rec = { dataUrl: du, mime: (mm && mm[1]) || 'image/webp', bytes: Math.round(du.length * 3 / 4), createdAt: Date.now(), restored: true };
+      await putRecord(key, rec);
+      cache.set(key, rec);
+      imported++;
+    }
+    return { total: keys.length, imported: imported };
+  }
+
+  function exportDataUrls() {
+    var out = {};
+    cache.forEach(function (rec, key) { if (rec && rec.dataUrl) out[key] = rec.dataUrl; });
+    return out;
+  }
+
+  var ready = refreshCache().then(function () {
+    try { hydrateLocalImgs124(document); } catch (e) {}
+    return cache.size;
+  });
+
+  window.__khistLocalImg124 = {
+    dbName: DB_NAME, store: STORE, maxWidth: MAX_W, quality: QUALITY,
+    ready: ready,
+    refresh: refreshCache,
+    getDataUrl: getDataUrl,
+    has: function (k) { return cache.has(String(k || '')); },
+    keys: function () { return Array.from(cache.keys()); },
+    all: function () { var o = {}; cache.forEach(function (v, k) { o[k] = Object.assign({}, v); }); return o; },
+    count: function () { return cache.size; },
+    saveFile: saveFile,
+    importDataUrls: importDataUrls,
+    exportDataUrls: exportDataUrls,
+    hydrate: hydrateLocalImgs124,
+    clearCache: function () { cache = new Map(); cacheLoaded = false; },
+    _compressFile: compressImageFile
+  };
+})();
+</script>
 </head>
 <body class="min-h-screen flex flex-col antialiased">
 
@@ -4688,7 +4988,7 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
           <div>
             <div class="flex items-center gap-1.5 flex-wrap">
               <h1 class="text-sm sm:text-base font-bold tracking-tight text-stone-900">한국사 학습 자료(검색/수정/삭제)</h1>
-              <span id="app-version-badge-88" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">✅ v123 · 2026-12-28 · 웹주소용 · 앱 설치(PWA)</span>
+              <span id="app-version-badge-88" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">✅ v124 · 2026-12-28 · 웹주소용 · 앱 설치(PWA)</span>
               <span id="app-last-modified-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200">(최종 수정된 날짜 : 26.12.28)</span>
               <span id="khist-preview-badge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-800 border border-sky-300" role="status">체험 전용 모드 (열람·풀이만 가능 · 수정·다운로드 비활성)</span>
             </div>
@@ -5249,7 +5549,7 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
               <input id="quick-add-title" type="text" placeholder="주제/사진 캡션 (예: 팔만대장경 판전)" class="sm:col-span-3 px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white text-xs" style="">
               <input id="quick-add-body" type="text" placeholder="추가할 텍스트 내용" class="sm:col-span-5 px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white text-xs" style="">
               <button id="btn-quick-add" type="button" class="sm:col-span-2 px-3 py-1.5 rounded-lg bg-[#0f766e] hover:bg-teal-800 text-white text-xs font-semibold">글 추가 &amp; 저장</button>
-              <label class="sm:col-span-2 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold cursor-pointer inline-flex items-center justify-center gap-1">
+              <label class="sm:col-span-2 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold cursor-pointer inline-flex items-center justify-center gap-1" title="사진을 고르면 최대 가로 1200px WebP로 자동 압축해 이 기기에 저장하고, 본문에는 [[IMG:제목|local:img_001.webp]] 짧은 한 줄로 넣습니다. 빈 줄 없이 원하는 자료 바로 밑에 붙습니다.">
                 <span>사진 첨부</span>
                 <input id="input-insert-image" type="file" accept="image/*" class="hidden" style="">
               </label>
@@ -5258,6 +5558,8 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
               <span id="editor-cursor-location" class="font-semibold text-emerald-800">📍 커서 위치 연동 대기 중</span>
               <button id="btn-insert-img-at-cursor" type="button" class="text-[#0f766e] hover:underline font-bold">커서 위치에 사진 넣기 →</button>
             </div>
+            <!-- [124] 빈 줄 실수 방지 안내 — 초등학생도 바로 알 수 있게 한 줄 -->
+            <div id="local-img-hint-124" class="local-img-hint-124">💡 <b>원하는 자료 바로 밑에 빈 줄 없이 넣으세요</b> (빈 줄이 있으면 새 카드로 분리됩니다).<div class="local-img-hint-sub124">사진은 자동 압축(최대 가로 1200px · WebP)되어 이 기기에 저장되고, 본문에는 <code>[[IMG:제목|local:img_001.webp]]</code> 짧은 한 줄로 들어가요.</div></div>
           </div>
 
           <div id="editor-format-toolbar" class="hidden bg-stone-100 border border-stone-300 rounded-xl px-2.5 py-2 flex flex-wrap items-center gap-1.5 text-xs select-none">
@@ -5267,9 +5569,10 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
               <option value="'Batang', serif">바탕체</option>
             </select>
             <button id="fmt-size-dec" type="button" class="px-2 py-1 rounded border border-stone-300 bg-white font-bold">A-</button>
-            <select id="fmt-font-size" class="rounded border border-stone-300 bg-white px-1.5 py-1 text-xs">
+            <select id="fmt-font-size" class="rounded border border-stone-300 bg-white px-1.5 py-1 text-xs" title="글자를 블록 지정하고 고르면 선택한 글자만 바뀌어요. 지정 없이 고르면 편집창 전체 크기예요.">
               <option value="12">12px</option>
               <option value="14" selected="">14px</option>
+              <option value="15">15px</option>
               <option value="16">16px</option>
               <option value="18">18px</option>
               <option value="22">22px</option>
@@ -7460,7 +7763,8 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
       return blocks;
     }
 
-    const IMG_TOKEN_REGEX = /\[\[IMG:([^|\]]+)\|((?:data:image\/|images\/)[^\]"'\s]+)\]\]/g;
+    /* [124] 사진 토큰 경로에 local: 추가 (IndexedDB 이 기기 저장 사진 — data:image/ · images/ 와 함께 100% 호환) */
+    const IMG_TOKEN_REGEX = /\[\[IMG:([^|\]]+)\|((?:data:image\/|images\/|local:)[^\]"'\s]+)\]\]/g;
 
     function formatPlainSegment(seg, queryTerms) {
       const parts = seg.split(TERM_REGEX);
@@ -7485,6 +7789,22 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
       while ((m = IMG_TOKEN_REGEX.exec(text)) !== null) {
         res += formatPlainSegment(text.slice(last, m.index), queryTerms);
         const cap = escapeHtml(m[1] || '첨부 사진');
+        /* [124] local:img_XXX.webp — 이 기기 IndexedDB(khist_local_imgs_v1)에 저장된 사진 */
+        if (m[2].indexOf('local:') === 0) {
+          const localSrc124 = (window.__khistLocalImg124 && window.__khistLocalImg124.getDataUrl)
+            ? (window.__khistLocalImg124.getDataUrl(m[2]) || '') : '';
+          if (localSrc124) {
+            const imgAttrLocal124 = lazy87
+              ? lazyImgAttrs87(localSrc124, ` alt="${cap}" data-caption="${cap}" data-local-src="${escapeHtml(m[2])}" class="zoomable-img"`)
+              : `src="${localSrc124}" alt="${cap}" data-caption="${cap}" data-local-src="${escapeHtml(m[2])}" class="zoomable-img"`;
+            res += `<div class="embedded-img-card"><img ${imgAttrLocal124}><div class="text-[11px] text-stone-600 mt-1">📷 ${cap}</div></div>`;
+          } else {
+            /* 아직 IndexedDB에서 안 읽었거나 없는 사진 — 저장소가 준비되면 MutationObserver(hydrate)가 붙입니다. */
+            res += `<div class="embedded-img-card" data-local-card="${escapeHtml(m[2])}"><img src="${LAZY_PLACEHOLDER_87}" alt="${cap}" data-caption="${cap}" data-local-img="${escapeHtml(m[2])}" class="zoomable-img"><div class="text-[11px] text-stone-600 mt-1">📷 ${cap}</div></div>`;
+          }
+          last = m.index + m[0].length;
+          continue;
+        }
         // [087] 목록 카드는 화면에 다가올 때 사진을 붙이고(lazy), 서브창·연표 상세는 열자마자 바로 붙입니다.
         const imgAttr87 = lazy87
           ? lazyImgAttrs87(m[2], ` alt="${cap}" data-caption="${cap}" class="zoomable-img"`)
@@ -7667,9 +7987,21 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
         const before = str.slice(last, m.index);
         if (before) res += escapeHtml(before).replace(/\n/g, '<br>');
         const cap = escapeHtml(m[1] || '첨부 사진');
-        const imgAttr87 = lazy87
-          ? lazyImgAttrs87(m[2], ` alt="${cap}" data-caption="${cap}"`)
-          : `src="${m[2]}" alt="${cap}" data-caption="${cap}" loading="lazy"`;
+        let imgAttr87;
+        /* [124] local: 사진도 문제 본문·선지에서 그대로 그립니다. */
+        if (m[2].indexOf('local:') === 0) {
+          const qLocalSrc124 = (window.__khistLocalImg124 && window.__khistLocalImg124.getDataUrl)
+            ? (window.__khistLocalImg124.getDataUrl(m[2]) || '') : '';
+          imgAttr87 = qLocalSrc124
+            ? (lazy87
+                ? lazyImgAttrs87(qLocalSrc124, ` alt="${cap}" data-caption="${cap}" data-local-src="${escapeHtml(m[2])}"`)
+                : `src="${qLocalSrc124}" alt="${cap}" data-caption="${cap}" data-local-src="${escapeHtml(m[2])}" loading="lazy"`)
+            : `src="${LAZY_PLACEHOLDER_87}" alt="${cap}" data-caption="${cap}" data-local-img="${escapeHtml(m[2])}"`;
+        } else {
+          imgAttr87 = lazy87
+            ? lazyImgAttrs87(m[2], ` alt="${cap}" data-caption="${cap}"`)
+            : `src="${m[2]}" alt="${cap}" data-caption="${cap}" loading="lazy"`;
+        }
         if (isChoice) {
           res += `<span class="choice-img-card"><img ${imgAttr87}><span class="choice-img-cap">📷 ${cap}</span></span>`;
         } else {
@@ -8591,7 +8923,7 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
       const list = Array.isArray(matchKws) ? matchKws.filter(Boolean) : [];
       if (!list.length) return [];
       const docBlocks = Array.isArray(parsedBlocks) ? parsedBlocks : parseDocument(rawText);
-      const cleanText = (text) => String(text || '').replace(/\|(?:data:image\/|images\/)[^\]"'\s]+/g, '').replace(/\s+/g, ' ');
+      const cleanText = (text) => String(text || '').replace(/\|(?:data:image\/|images\/|local:)[^\]"'\s]+/g, '').replace(/\s+/g, ' ');
       const phrase = list.join(' ').replace(/\s+/g, ' ').trim();
       const phraseTight = phrase.replace(/\s+/g, '');
       return docBlocks.filter(b => {
@@ -12079,7 +12411,7 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
           if (!activeKws.length) return showToast('연동 키워드를 먼저 선택하세요.');
           if (!relatedDocs.length) return showToast('복사할 본문 연동 자료가 없습니다.');
           text = relatedDocs.map((d, i) => {
-            const clean = String(d.text || '').replace(/\|(?:data:image\/|images\/)[^\]"'\s]+/g, '');
+            const clean = String(d.text || '').replace(/\|(?:data:image\/|images\/|local:)[^\]"'\s]+/g, '');
             return `[본자료 ${i + 1}] ${d.category || ''} (${d.startLine}~${d.endLine}줄)\n${clean}`;
           }).join('\n\n----------------------------------------\n\n');
           text = `[연표 본문 연동 자료] ${item.yearStr} · ${item.title}\n키워드: ${activeKws.join(', ')}\n\n` + text;
@@ -12603,14 +12935,227 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
       });
 
       document.getElementById('fmt-font-family').addEventListener('change', (e) => { richEl.style.fontFamily = e.target.value; });
-      document.getElementById('fmt-font-size').addEventListener('change', (e) => { richEl.style.fontSize = e.target.value + 'px'; });
+
+      /* ══════════════════════════════════════════════════════════════════════
+         [124] 글자 크기 — 블록 지정(선택)한 글자만 커지고 / 작아지게 (추가 지시 #28491)
+           · #rich-editor 안에 비어 있지 않은 선택(Selection)이 있으면 선택한 글자만
+             <span style="font-size: XXpx;"> 로 감싸 바꿉니다(기존 span 은 새 값으로 덮음).
+           · 선택이 없으면(collapsed) 예전처럼 편집창 전체 richEl.style.fontSize 보기 크기를 바꿉니다.
+           · 버튼·드롭다운을 누르는 mousedown/pointerdown 순간 선택이 풀리는 브라우저 동작에 대비해
+             마지막 블록 지정 Range 를 저장해 두었다가 클릭/변경 때 복원해서 적용합니다(모바일 터치 포함).
+           · A- / A+ 는 선택 영역의 현재 글자 크기를 기준으로 12·14·15·16·18·22 단계를 한 칸씩 이동.
+           · 서식지우기(fmt-clear) 는 선택 영역의 인라인 font-size span 도 함께 벗깁니다.
+           · v123 실행취소/다시 실행과 연동 — 적용 직후 edUndoCommit123('fmt') 로 한 단계 기록.
+         ══════════════════════════════════════════════════════════════════════ */
+      const FONT_SIZE_STEPS124 = [12, 14, 15, 16, 18, 22];
+      let lastRichSelRange124 = null;
+      let toolbarSelGuard124 = 0;
+      function captureRichSel124() {
+        try {
+          const sel = window.getSelection();
+          if (!sel || !sel.rangeCount) return false;
+          const r = sel.getRangeAt(0);
+          if (!r || r.collapsed) return false;
+          if (!richEl.contains(r.commonAncestorContainer)) return false;
+          lastRichSelRange124 = r.cloneRange();
+          return true;
+        } catch (e) { return false; }
+      }
+      function noteToolbarSelGuard124() {
+        toolbarSelGuard124 = Date.now();
+        captureRichSel124();
+      }
+      ['fmt-font-size', 'fmt-size-dec', 'fmt-size-inc', 'fmt-clear'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        ['pointerdown', 'mousedown', 'touchstart'].forEach((ev) => {
+          try { el.addEventListener(ev, noteToolbarSelGuard124, { capture: true, passive: true }); } catch (e) {}
+        });
+      });
+      document.addEventListener('selectionchange', () => {
+        try {
+          const sel = window.getSelection();
+          if (!sel || !sel.rangeCount) return;
+          const r = sel.getRangeAt(0);
+          if (!r || !richEl.contains(r.commonAncestorContainer)) return;
+          /* [124] 커서 위치(접힌 선택 포함)도 lastEditorRange 에 기억 — [커서 위치에 사진 넣기]가 터치에서도 최신 커서 줄에 붙도록 */
+          try { lastEditorRange = r.cloneRange(); } catch (e) {}
+          if (!r.collapsed) { lastRichSelRange124 = r.cloneRange(); return; }
+          /* 접힌 선택 — 툴바를 누르는 순간이 아니면 '커서만 놓은 것'으로 보고 저장해 둔 블록 지정을 지웁니다. */
+          if (Date.now() - toolbarSelGuard124 > 800) lastRichSelRange124 = null;
+        } catch (e) {}
+      });
+      function getActiveRichRange124() {
+        try {
+          const sel = window.getSelection();
+          if (sel && sel.rangeCount) {
+            const r = sel.getRangeAt(0);
+            if (!r.collapsed && richEl.contains(r.commonAncestorContainer)) {
+              lastRichSelRange124 = r.cloneRange();
+              return r;
+            }
+          }
+        } catch (e) {}
+        if (lastRichSelRange124) {
+          try {
+            if (richEl.contains(lastRichSelRange124.commonAncestorContainer)) return lastRichSelRange124;
+          } catch (e) {}
+        }
+        return null;
+      }
+      function restoreRichRange124(r) {
+        try { richEl.focus({ preventScroll: true }); } catch (e) { try { richEl.focus(); } catch (e2) {} }
+        try {
+          const sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(r);
+        } catch (e) {}
+      }
+      function fontSizeAtRange124(r) {
+        try {
+          let el = r.startContainer;
+          if (el.nodeType === 1) {
+            const c = el.childNodes[Math.min(r.startOffset, Math.max(0, el.childNodes.length - 1))];
+            el = c ? (c.nodeType === 1 ? c : c.parentElement) : el;
+          } else {
+            el = el.parentElement;
+          }
+          if (!el || !el.nodeType) el = richEl;
+          const px = parseFloat(getComputedStyle(el).fontSize);
+          if (px && px > 0) return Math.round(px);
+        } catch (e) {}
+        try { const p = parseFloat(getComputedStyle(richEl).fontSize); if (p > 0) return Math.round(p); } catch (e) {}
+        return 14;
+      }
+      function stepFontSize124(cur, dir) {
+        const steps = FONT_SIZE_STEPS124;
+        const idx = steps.indexOf(cur);
+        if (idx >= 0) return steps[Math.max(0, Math.min(steps.length - 1, idx + dir))];
+        if (dir > 0) { for (let i = 0; i < steps.length; i++) if (steps[i] > cur) return steps[i]; return steps[steps.length - 1]; }
+        for (let i = steps.length - 1; i >= 0; i--) if (steps[i] < cur) return steps[i];
+        return steps[0];
+      }
+      function selectSpans124(spans) {
+        if (!spans || !spans.length) return;
+        try {
+          const a = spans[0], b = spans[spans.length - 1];
+          const r = document.createRange();
+          r.setStart(a, 0);
+          r.setEnd(b, b.childNodes.length || 0);
+          const sel = window.getSelection();
+          if (sel) { sel.removeAllRanges(); sel.addRange(r); lastRichSelRange124 = r.cloneRange(); }
+        } catch (e) {}
+      }
+      function applyFontSizeToSelection124(px) {
+        const pxN = Math.max(8, Math.min(72, parseInt(px, 10) || 14));
+        const range = getActiveRichRange124();
+        if (!range) return false;
+        const saved = range.cloneRange();
+        restoreRichRange124(saved);
+        /* execCommand('fontSize') 가 만드는 중간 모양(<font size=7>)은 실행취소 이력에 남기지 않습니다.
+           잠깐 edUndo123.restoring 을 켜 두었다가 마지막 <span style="font-size:XXpx"> 모습만 한 단계로 기록합니다. */
+        let undoSuppress124 = false;
+        try { if (edUndo123 && !edUndo123.restoring) { undoSuppress124 = true; edUndo123.restoring = true; } } catch (e) {}
+        const releaseUndoSuppress124 = () => { if (undoSuppress124) { try { edUndo123.restoring = false; } catch (e) {} undoSuppress124 = false; } };
+        let fonts = [];
+        try {
+          try { document.execCommand('styleWithCSS', false, false); } catch (e) {}
+          document.execCommand('fontSize', false, '7');
+          fonts = Array.from(richEl.querySelectorAll('font[size="7"]'));
+        } catch (e) { fonts = []; }
+        if (!fonts.length) {
+          /* 폴백: execCommand 가 font 태그를 못 만든 환경 — 선택 부분을 span 으로 감쌉니다. */
+          try {
+            const frag = saved.extractContents();
+            const sp = document.createElement('span');
+            sp.style.fontSize = pxN + 'px';
+            sp.appendChild(frag);
+            saved.insertNode(sp);
+            selectSpans124([sp]);
+            releaseUndoSuppress124();
+            try { if (isEditorEditable) edUndoCommit123('fmt'); } catch (e) {}
+            return true;
+          } catch (e) { releaseUndoSuppress124(); return false; }
+        }
+        const spans = [];
+        fonts.forEach((f) => {
+          const sp = document.createElement('span');
+          sp.style.fontSize = pxN + 'px';
+          const col = f.getAttribute('color');
+          if (col) sp.setAttribute('color', col);
+          const face = f.getAttribute('face');
+          if (face) sp.style.fontFamily = face;
+          if (f.getAttribute('style')) sp.setAttribute('style', 'font-size:' + pxN + 'px;' + f.getAttribute('style'));
+          while (f.firstChild) sp.appendChild(f.firstChild);
+          f.parentNode.replaceChild(sp, f);
+          spans.push(sp);
+        });
+        selectSpans124(spans);
+        releaseUndoSuppress124();
+        try { if (isEditorEditable) edUndoCommit123('fmt'); } catch (e) {}
+        return true;
+      }
+      function clearFontSizeInSelection124() {
+        try {
+          const sel = window.getSelection();
+          if (!sel || !sel.rangeCount) return 0;
+          const r = sel.getRangeAt(0);
+          if (r.collapsed || !richEl.contains(r.commonAncestorContainer)) return 0;
+          let n = 0;
+          Array.from(richEl.querySelectorAll('span[style*="font-size"]')).forEach((sp) => {
+            try {
+              if (r.intersectsNode(sp) || r.commonAncestorContainer.contains(sp)) {
+                sp.style.fontSize = '';
+                /* 글자색·형광펜 등 다른 서식은 남기고 크기만 벗김 */
+                if (!sp.getAttribute('style') || !sp.style.cssText.trim()) {
+                  const p = sp.parentNode;
+                  while (sp.firstChild) p.insertBefore(sp.firstChild, sp);
+                  p.removeChild(sp);
+                }
+                n++;
+              }
+            } catch (e) {}
+          });
+          return n;
+        } catch (e) { return 0; }
+      }
+      window.__fmtSelSize124 = {
+        range: () => lastRichSelRange124 ? lastRichSelRange124.cloneRange() : null,
+        clearSaved: () => { lastRichSelRange124 = null; },
+        apply: applyFontSizeToSelection124,
+        clearSize: clearFontSizeInSelection124,
+        fontSizeAtRange: fontSizeAtRange124
+      };
+
+      document.getElementById('fmt-font-size').addEventListener('change', (e) => {
+        const px = parseInt(e.target.value, 10) || 14;
+        const range = getActiveRichRange124();
+        if (range) { applyFontSizeToSelection124(px); return; }   // 블록 지정 있음 → 선택한 글자만
+        richEl.style.fontSize = px + 'px';                        // 선택 없음 → 편집창 전체 보기 크기(기존 그대로)
+      });
       document.getElementById('fmt-size-dec').addEventListener('click', () => {
-        const sel = document.getElementById('fmt-font-size');
-        if (sel.selectedIndex > 0) { sel.selectedIndex -= 1; richEl.style.fontSize = sel.value + 'px'; }
+        const fsSel = document.getElementById('fmt-font-size');
+        const range = getActiveRichRange124();
+        if (range) {
+          const cur = fontSizeAtRange124(range);
+          const next = stepFontSize124(cur, -1);
+          applyFontSizeToSelection124(next);
+          try { fsSel.value = String(next); } catch (e) {}
+          return;
+        }
+        if (fsSel.selectedIndex > 0) { fsSel.selectedIndex -= 1; richEl.style.fontSize = fsSel.value + 'px'; }
       });
       document.getElementById('fmt-size-inc').addEventListener('click', () => {
-        const sel = document.getElementById('fmt-font-size');
-        if (sel.selectedIndex < sel.options.length - 1) { sel.selectedIndex += 1; richEl.style.fontSize = sel.value + 'px'; }
+        const fsSel = document.getElementById('fmt-font-size');
+        const range = getActiveRichRange124();
+        if (range) {
+          const cur = fontSizeAtRange124(range);
+          const next = stepFontSize124(cur, 1);
+          applyFontSizeToSelection124(next);
+          try { fsSel.value = String(next); } catch (e) {}
+          return;
+        }
+        if (fsSel.selectedIndex < fsSel.options.length - 1) { fsSel.selectedIndex += 1; richEl.style.fontSize = fsSel.value + 'px'; }
       });
       document.getElementById('fmt-bold').addEventListener('click', () => document.execCommand('bold'));
       document.getElementById('fmt-italic').addEventListener('click', () => document.execCommand('italic'));
@@ -12618,7 +13163,14 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
       document.getElementById('fmt-fore-color').addEventListener('input', (e) => document.execCommand('foreColor', false, e.target.value));
       document.getElementById('fmt-bg-color').addEventListener('input', (e) => document.execCommand('hiliteColor', false, e.target.value));
       document.getElementById('fmt-bg-clear').addEventListener('click', () => document.execCommand('hiliteColor', false, 'transparent'));
-      document.getElementById('fmt-clear').addEventListener('click', () => document.execCommand('removeFormat'));
+      document.getElementById('fmt-clear').addEventListener('click', () => {
+        /* [124] 선택한 글자의 인라인 font-size span 도 함께 벗깁니다. */
+        const range = getActiveRichRange124();
+        if (range) { restoreRichRange124(range.cloneRange()); }
+        document.execCommand('removeFormat');
+        try { clearFontSizeInSelection124(); } catch (e) {}
+        try { if (isEditorEditable) edUndoCommit123('fmt'); } catch (e) {}
+      });
 
       /* ══════════════════════════════════════════════════════════════════════
          [123] 본자료 편집기 — 자체 실행취소(Undo) · 다시 실행(Redo) 히스토리
@@ -12780,12 +13332,17 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
         const tb = document.getElementById('editor-format-toolbar');
         if (!tb) return;
         tb.addEventListener('click', (e) => {
-          if (e.target && e.target.closest && e.target.closest('#fmt-bold, #fmt-italic, #fmt-underline, #fmt-bg-clear, #fmt-clear')) {
+          if (e.target && e.target.closest && e.target.closest('#fmt-bold, #fmt-italic, #fmt-underline, #fmt-bg-clear, #fmt-clear, #fmt-size-dec, #fmt-size-inc')) {
             setTimeout(() => { if (isEditorEditable) edUndoCommit123('fmt'); }, 0);
           }
         });
         tb.addEventListener('input', (e) => {
-          if (e.target && (e.target.id === 'fmt-fore-color' || e.target.id === 'fmt-bg-color')) {
+          if (e.target && (e.target.id === 'fmt-fore-color' || e.target.id === 'fmt-bg-color' || e.target.id === 'fmt-font-size')) {
+            setTimeout(() => { if (isEditorEditable) edUndoCommit123('fmt'); }, 0);
+          }
+        });
+        tb.addEventListener('change', (e) => {
+          if (e.target && e.target.id === 'fmt-font-size') {
             setTimeout(() => { if (isEditorEditable) edUndoCommit123('fmt'); }, 0);
           }
         });
@@ -12914,25 +13471,98 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
         document.getElementById('input-insert-image').click();
       });
 
-      document.getElementById('input-insert-image').addEventListener('change', (e) => {
-        const f = e.target.files[0];
-        if (!f) return;
-        const cap = document.getElementById('quick-add-title').value.trim() || f.name;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const tokenHtml = `<div>[[IMG:${escapeHtml(cap)}|${ev.target.result}]]</div>`;
-          if (insertImageAtCursorMode && lastEditorRange) {
-            const div = document.createElement('div');
-            div.textContent = `[[IMG:${cap}|${ev.target.result}]]`;
-            lastEditorRange.insertNode(div);
-          } else {
-            richEl.innerHTML += `<div><br></div>${tokenHtml}`;
+      /* ══ [124] 사진 첨부 — IndexedDB 자동 압축 저장 + 본문에는 짧은 토큰 한 줄(빈 줄 없이!) ══
+         · 사용자 요청 #28344 · #28387 · #28407
+         · [사진 첨부] → 마지막 자료 바로 다음 줄에 빈 줄 없이 한 줄(div)로 붙습니다(지금 마지막 자료 카드 안에 합쳐짐).
+         · [커서 위치에 사진 넣기 →] → 커서가 있는 줄(자료) 바로 아래에 빈 줄 없이 한 줄(div)로 들어갑니다.
+           커서가 빈 줄에 있으면 그 빈 줄을 토큰 줄로 바꿔 써서 새 카드로 쪼개지지 않게 합니다.
+         · 예전 코드의 richEl.innerHTML += '<div><br></div>' + tokenHtml 같은 빈 줄 삽입은 없앴습니다. */
+      function localImgCaption124(raw) {
+        const s = String(raw == null ? '' : raw).replace(/[|\]\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+        return s || '사진';
+      }
+      function insertTokenLine124(token, atCursor) {
+        function topDivOf(node) {
+          let cur = node;
+          while (cur && cur !== richEl) {
+            if (cur.parentNode === richEl) return cur;
+            cur = cur.parentNode;
           }
-          insertImageAtCursorMode = false;
-          e.target.value = '';
-          saveRichDocs('사진이 첨부 및 저장되었습니다.');
-        };
-        reader.readAsDataURL(f);
+          return null;
+        }
+        function caretEndOf(el) {
+          try {
+            const r = document.createRange(); r.selectNodeContents(el); r.collapse(false);
+            const s = window.getSelection(); if (s) { s.removeAllRanges(); s.addRange(r); }
+            lastEditorRange = r.cloneRange();
+          } catch (err) {}
+        }
+        if (atCursor && lastEditorRange) {
+          let host = null;
+          try { if (richEl.contains(lastEditorRange.startContainer)) host = topDivOf(lastEditorRange.startContainer); } catch (err) {}
+          if (host && host.nodeType === 1) {
+            const blank = !(host.textContent || '').replace(/\u200b/g, '').trim() && !host.querySelector('img, picture, svg');
+            if (blank) {
+              /* 빈 줄(자료 구분선)에 커서가 있으면 그 빈 줄은 그대로 두고, 바로 위 자료 끝 줄에 토큰 줄을 붙입니다.
+                 (빈 줄을 토큰으로 바꿔 쓰면 앞뒤 자료가 한 카드로 합쳐질 수 있어서 안 됩니다) */
+              const divB = document.createElement('div');
+              divB.textContent = token;
+              host.parentNode.insertBefore(divB, host);
+              caretEndOf(divB);
+              return divB;
+            }
+            const div = document.createElement('div');
+            div.textContent = token;
+            host.parentNode.insertBefore(div, host.nextSibling);   // 커서가 있던 자료 바로 아래 줄(빈 줄 없음)
+            caretEndOf(div);
+            return div;
+          }
+        }
+        const div = document.createElement('div');
+        div.textContent = token;
+        richEl.appendChild(div);                            // 빈 줄 없이 마지막 자료 바로 다음 줄
+        caretEndOf(div);
+        return div;
+      }
+      window.__khistInsertTokenLine124 = insertTokenLine124;
+      window.__khistLocalImgCaption124 = localImgCaption124;
+
+      document.getElementById('input-insert-image').addEventListener('change', async (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) { insertImageAtCursorMode = false; return; }
+        const atCursor = !!(insertImageAtCursorMode && lastEditorRange);
+        insertImageAtCursorMode = false;
+        const cap = localImgCaption124(document.getElementById('quick-add-title').value.trim() || f.name);
+        try { e.target.value = ''; } catch (err0) {}
+        showToast('⏳ 사진을 압축해서 이 기기에 저장하는 중…');
+        let saved = null;
+        try {
+          if (window.__khistLocalImg124 && window.__khistLocalImg124.saveFile) {
+            saved = await window.__khistLocalImg124.saveFile(f);
+          }
+        } catch (err) {
+          console.warn('[124] 로컬 사진 저장 실패:', err);
+          saved = null;
+        }
+        if (saved && saved.key) {
+          insertTokenLine124(`[[IMG:${cap}|${saved.key}]]`, atCursor);
+          const kb = Math.max(1, Math.round((saved.bytes || 0) / 1024));
+          saveRichDocs(`사진이 첨부 및 저장되었습니다. (${saved.key} · ${kb}KB)`);
+          return;
+        }
+        /* IndexedDB를 쓸 수 없을 때만 예전처럼 본문에 직접 dataURL 토큰으로 넣습니다. */
+        try {
+          const dataUrl = await new Promise((res, rej) => {
+            const r = new FileReader();
+            r.onload = () => res(String(r.result || ''));
+            r.onerror = () => rej(r.error || new Error('read'));
+            r.readAsDataURL(f);
+          });
+          insertTokenLine124(`[[IMG:${cap}|${dataUrl}]]`, atCursor);
+          saveRichDocs('사진을 이 기기에 저장하지 못해 본문에 직접 넣었습니다.');
+        } catch (err2) {
+          showToast('❌ 사진을 읽지 못했습니다. 다른 사진으로 시도해 주세요.');
+        }
       });
 
       function backupAllDocsTxt() {
@@ -13948,10 +14578,15 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
           return data;
         }
         function buildJson() {
-          return JSON.stringify({
+          const localImgs = (window.__khistLocalImg124 && window.__khistLocalImg124.exportDataUrls)
+            ? window.__khistLocalImg124.exportDataUrls() : {};
+          const payload = {
             app: 'khist', version: 1, kind: 'apk_full',
             exportedAt: new Date().toISOString(), data: collectAll()
-          });
+          };
+          /* [124] 이 기기 IndexedDB에 저장된 local: 사진들을 dataURL 로 함께 백업합니다. (없으면 예전과 같은 모양) */
+          if (localImgs && Object.keys(localImgs).length) payload.localImgs = localImgs;
+          return JSON.stringify(payload);
         }
         function backupFileName() {
           const now = new Date();
@@ -14001,13 +14636,15 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
           out.hasTimeline = !!(data['khist_planC_tl_raw_v1'] && String(data['khist_planC_tl_raw_v1']).trim());
           return out;
         }
-        function summaryBits(c) {
+        function summaryBits(c, localImgs) {
           const bits = [];
           if (c.quizzes) bits.push('문제 ' + c.quizzes + '개');
           if (c.answered) bits.push('풀이 기록 ' + c.answered + '건');
           if (c.quizBm) bits.push('북마크 ' + c.quizBm + '건');
           if (c.tl) bits.push('연표 학습 ' + c.tl + '건');
           if (c.hasRaw) bits.push('본자료');
+          /* [124] 백업에 든 이 기기 사진 수 */
+          if (localImgs && Object.keys(localImgs).length) bits.push('사진 ' + Object.keys(localImgs).length + '장');
           if (!bits.length) bits.push('기록 ' + c.keys + '항목');
           return bits.join(' · ');
         }
@@ -14123,6 +14760,8 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
           showToast('⏳ 백업 파일을 만드는 중…');
           try {
             await new Promise((r) => setTimeout(r, 30));       // '만드는 중'을 먼저 그립니다
+            /* [124] IndexedDB에 저장된 local: 사진들을 최신 상태로 읽어 백업 JSON에 함께 담습니다. */
+            try { if (window.__khistLocalImg124 && window.__khistLocalImg124.refresh) await window.__khistLocalImg124.refresh(); } catch (e) {}
             const text = buildJson();
             const name = backupFileName();
             state.lastJson = text;
@@ -14228,8 +14867,18 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
           }
           if (!data || Array.isArray(data) || !Object.keys(data).length)
             throw new Error('백업에 담긴 기록을 찾지 못했습니다. 다른 파일인지 확인해 주세요.');
+          /* [124] 백업에 든 local: 사진들 — 옛 백업(localImgs 없음)은 null 로 두고 그대로 복원합니다. */
+          let localImgs = null;
+          if (payload && typeof payload === 'object' && payload.localImgs && typeof payload.localImgs === 'object' && !Array.isArray(payload.localImgs)) {
+            const clean = {};
+            Object.keys(payload.localImgs).forEach((k) => {
+              const v = payload.localImgs[k];
+              if (/^local:[^\]"'\s]+$/.test(k) && typeof v === 'string' && v.indexOf('data:image/') === 0) clean[k] = v;
+            });
+            localImgs = clean;
+          }
           const exportedAt = payload && payload.exportedAt ? String(payload.exportedAt) : '';
-          return { data: data, compressed: compressed, exportedAt: exportedAt };
+          return { data: data, compressed: compressed, exportedAt: exportedAt, localImgs: localImgs };
         }
 
         /* ── ⑦ 복원 반영 ──────────────────────────────────────────── */
@@ -14272,7 +14921,7 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
             return false;
           }
           const c = countRecords(parsed.data);
-          const bits = summaryBits(c);
+          const bits = summaryBits(c, parsed.localImgs);
           const when = (function () {
             if (!parsed.exportedAt) return '';
             const d = new Date(parsed.exportedAt);
@@ -14296,6 +14945,12 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
           }
           // local + IndexedDB 이중 저장을 맞춥니다.
           try { if (window.__khistIDB && window.__khistIDB.syncAllToIDB) window.__khistIDB.syncAllToIDB(); } catch (e) {}
+          /* [124] 백업에 든 local: 사진을 IndexedDB(khist_local_imgs_v1)에 복원 — 같은 키는 덮어씁니다. */
+          let localRestoreInfo124 = null;
+          if (parsed.localImgs && window.__khistLocalImg124 && window.__khistLocalImg124.importDataUrls) {
+            try { localRestoreInfo124 = await window.__khistLocalImg124.importDataUrls(parsed.localImgs); }
+            catch (e) { console.warn('[124] local 사진 복원 실패:', e); }
+          }
           if (parsed.data[RAW_KEY] && String(parsed.data[RAW_KEY]).trim()) {
             const nowIso = new Date().toISOString();
             try { lsSet(SAVED_AT_KEY, nowIso); } catch (e) {}
@@ -14307,7 +14962,7 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
               });
             } catch (e) {}
           }
-          state.lastRestore = { written: res.written.length, failed: res.failed, counts: c, source: sourceLabel || 'file' };
+          state.lastRestore = { written: res.written.length, failed: res.failed, counts: c, source: sourceLabel || 'file', localImgs: localRestoreInfo124 };
           state.lastAction = 'restore';
           showToast('✅ 복원 완료 — ' + bits + '. 화면을 새로 고칩니다.');
           setTimeout(() => { try { location.reload(); } catch (e) {} }, 500);
@@ -18377,8 +19032,8 @@ body.dark-mode #context-status-docs .a095-row1 > select.is-selected{ background-
 
 <script id="manual-script-70">
 (function () {
-  var MM_IMGS = {"d1_search": "images/img_220.webp?v=123", "d2_filter": "images/img_221.webp?v=123", "d3_card": "images/img_222.webp?v=123", "d4_viewer": "images/img_223.webp?v=123", "d5_to_quiz": "images/img_224.webp?v=123", "d6_mng": "images/img_225.webp?v=123", "t1_top": "images/img_226.webp?v=123", "g1_swipe": "images/img_227.webp?v=123", "t2_year": "images/img_228.webp?v=123", "t3_drawer": "images/img_229.webp?v=123", "t4_detail": "images/img_230.webp?v=123", "t5_detail_quiz": "images/img_231.webp?v=123", "t6_mng": "images/img_232.webp?v=123", "t7_clear": "images/img_233.webp?v=123", "q1_topbar": "images/img_234.webp?v=123", "q9_kw": "images/img_235.webp?v=123", "q2_filters": "images/img_236.webp?v=123", "q3_card": "images/img_237.webp?v=123", "q4_answered": "images/img_238.webp?v=123", "g3_quizbtns": "images/img_239.webp?v=123", "q6_reset": "images/img_240.webp?v=123", "q7_mng": "images/img_241.webp?v=123", "q8_bulk": "images/img_242.webp?v=123", "s1_summary": "images/img_243.webp?v=123", "s2_pie": "images/img_244.webp?v=123", "s3_weak_quiz": "images/img_245.webp?v=123", "s4_cards": "images/img_246.webp?v=123", "b1_mng": "images/img_247.webp?v=123", "b2_backup": "images/img_248.webp?v=123", "b3_restore": "images/img_249.webp?v=123", "d7_uimg": "images/img_250.webp?v=123"};
-  var MM_DATA = {"docs": [{"t": "검색해서 찾기", "img": "d1_search", "steps": ["맨 위 둥근 칸을 누르고 찾고 싶은 말을 적어요. (예: 광종)", "파란 [통합 검색] 단추를 눌러요. 폰 자판의 [검색]을 눌러도 돼요.", "몇 건을 찾았는지 [📄 표시 6건] 줄에 숫자로 알려줘요. (검색: 광종)"], "hint": "맨 위 검색칸에 적은 말은 본자료·연표·문제 세 창에 모두 걸려요. 한 창이 비어 보이면 [↺ 초기화]를 눌러요."}, {"t": "시기·영역을 골라요", "img": "d2_filter", "steps": ["맨 위 요약바 왼쪽 [시기]에서 선사시대·고조선·고대·삼국시대·남북국시대·고려시대·조선시대·개항·일제·현대 중에서 골라요. 괄호 안 숫자는 지금 조건에 그 시기에 맞는 자료 수예요.", "바로 옆 [영역]에서 정치·제도 / 대외항쟁·독립운동 / 경제·사회 / 문화·학문·종교 / 개요·왕대별·인물별 / 전체 역사 타임라인 중에서 골라요. 괄호 안 숫자는 위에서 고른 시기 안에서 계산한 자료 수예요. (시기를 바꾸면 영역 숫자도 그 시기 기준으로 다시 바뀌고, 영역을 골라도 시기 숫자는 그대로예요)", "거른 조건을 지우려면 [시기: 전부 ✕]·[영역: … ✕] 칩의 ✕를 누르거나, 요약바 오른쪽 [↺ 초기화]를 눌러요.", "[⚙ 필터 ▾]를 누르면 서랍이 펼쳐져요. 그 안 [단위]에서 한 줄씩(문장 / 줄 단위) 볼지, 문단 덩어리(주제 / 문단 블록 단위)로 볼지 골라요.", "같은 줄 오른쪽에 [북마크]·[암기 모드]·[글자 크기]가 나란히 있어요. [북마크]를 누르면 내가 저장해 둔 글만 모아 봐요."], "hint": "시기·영역 드롭다운은 맨 위 요약바에 늘 보여요 — [시기] [드롭다운] [영역] [드롭다운] … [⚙ 필터 ▾] [↺ 초기화] [? 사용법]. 고른 값은 드롭다운이 하늘색으로 바뀌어요. 시기 숫자는 영역을 골라도 그대로이고, 영역 숫자는 고른 시기 안에서만 계산해요 — 문제 창의 시기·유형과 같은 단방향 방식이에요. 시기와 영역은 함께 걸려요(예: 고려시대 + 정치·제도 = 13건). 지금 고른 항목의 괄호 안 숫자는 [📄 표시 13건]과 늘 같고, [⚙ 필터 ▾]를 펼치면 [단위]·[북마크]·[암기 모드]·[글자 크기]와 학습 현황·검색어 줄이 나와요. 시기·영역 선택은 요약바 한 곳에만 있어요(중복 0)."}, {"t": "글 한 칸 누르기", "img": "d3_card", "steps": ["이 줄은 그 글이 어느 부분인지 알려줘요. (정치·제도 537~547줄)", "내가 찾던 말은 노란색으로 칠해져요. (광종)", "☆를 누르면 이 글을 저장해 둬요. (🔊 옆의 ☆)"]}, {"t": "크게 열린 창", "img": "d4_viewer", "steps": ["맨 위에 어느 부분의 글인지 나와요. (정치·제도 537~547줄)", "[문제 탭 이동 →]을 누르면 이 글에 맞는 문제가 열려요.", "[✕]를 누르면 닫혀요. 맨 아래 [다음자료 ↓]를 누르면 옆 글로 넘어가요."]}, {"t": "본자료에서 문제로", "img": "d5_to_quiz", "steps": ["요약바의 조건 칸을 보면 어떤 검색어·시기·영역으로 찾아왔는지 알 수 있어요. (검색: 광종 · 시기: 고려시대 · 분야: 정치·제도)", "그 조건에 맞는 문제가 몇 개인지 노란 [10문제] 표시에 보여요.", "맨 위 [고려시대 (10)]처럼 시기를 바꾸면 더 넓게 볼 수 있어요."], "hint": "조건을 모두 풀려면 [↺ 초기화]를 눌러요."}, {"t": "본자료 관리 (글 고치기)", "img": "d6_mng", "steps": ["위쪽 [⚙️ 본자료 관리] 탭을 눌러요.", "오른쪽 위 [🔒 수정 잠금] 스위치를 켜야 글을 고칠 수 있어요. 끄면 읽기만 돼요.", "글을 고치다 잘못됐으면 서식 툴바 오른쪽 [↶ 실행취소]를 눌러요. 되돌린 것을 다시 하려면 바로 옆 [↷ 다시 실행]을 눌러요. (컴퓨터는 Ctrl+Z · Ctrl+Y)"], "hint": "실행취소·다시 실행은 글자 입력·삭제뿐 아니라 굵게(B)·기울임(I)·밑줄(U)·글자색·형광펜·배경없음·서식지우기·글 추가·사진 넣기까지 되돌리고 다시 복구해요. 되돌릴 이력이 없으면 버튼이 연한 회색으로 꺼져 있어요. 실행취소·다시 실행한 내용도 [수정내용 적용 및 저장]을 눌러야 저장돼요."}, {"t": "내 지도·이미지 간편 등록 (🗺️ 이미지 등록)", "img": "d7_uimg", "steps": ["본자료 탭 목록 머리줄 오른쪽 끝의 [🗺️ 이미지 등록]을 눌러요. 이미지를 등록해 두면 단추 옆에 [내 이미지 2]처럼 개수가 보여요.", "창 맨 위에서 [시대]·[영역]·[저장 폴더](🗺️ 지도 모음 / 📜 사료·유물 사진 / 📊 요약·도표 / 📌 내 암기 메모)를 골라요.", "특정 본자료 카드에 붙이고 싶으면 [특정 본자료 카드에 연결]에서 그 글을 골라요. (시대·영역에 맞는 본자료 제목만 나와요 — 카드에 연결한 이미지도 카드 안과 목록 위 바 양쪽에 함께 보여요)", "[제목](예: 고구려 최대 영토 지도)과 [검색 키워드](예: 광개토대왕, 만주, 영토)를 적어요.", "[📁 사진 고르기]로 이미지를 고르면 바로 미리보기와 함께 \"원본 598 KB → 압축 후 51 KB (WebP · 1200×825px)\"처럼 원본 용량과 압축 후 실제 용량이 보여요.", "[등록]을 누르면 끝! 목록 위 [내 등록 이미지 (2)] 바는 처음엔 접힌 상태(펼치기 ▸)로 시작하며, 머리줄을 누르면 펼쳐집니다. 펼치면 조건에 맞는 이미지가 모두 모여요 — 폴더에만 넣은 이미지와 특정 본자료 카드에 연결한 이미지까지 함께 보이고, 카드 연결 이미지는 썸네일 아래 [카드 연결] 배지로 구분돼요. 폴더 칩(전체 · 지도 모음 · 사료·유물 사진 · 요약·도표 · 내 암기 메모)으로 골라 볼 수 있고, 누르면 크게 보이고 [삭제]로 지워요."], "hint": "목록 위 [내 등록 이미지] 바는 처음엔 접힌 상태(펼치기 ▸)로 시작하며, 머리줄을 누르면 펼쳐집니다. 본자료 카드에 연결한 이미지는 그 카드 안에 [내 등록 이미지] 배지와 함께 보이고, 목록 위 [내 등록 이미지] 바에도 [카드 연결] 배지와 함께 보여요. 바에서 [삭제]하면 카드 안에서도 함께 사라져요. 시기·영역·검색어를 바꾸면 조건에 맞는 이미지만 남고(예: 삼국시대 + 검색어 광개토 → 표시 · 조선시대 → 숨김), 검색·필터는 예전처럼 그대로 빨라요. 이미지는 이 기기(브라우저)에만 저장되며 다른 사용자에게는 보이지 않아요. 가로 1200px·품질 0.8 WebP로 자동 압축되고, 앱 데이터 초기화 시 지워져요."}], "tl": [{"t": "연표 창 둘러보기", "img": "t1_top", "steps": ["[연도 범위] 왼쪽 칸에 기준 연도를 적고, [±] 옆 칸에 몇 년까지 볼지 적어요. (예: 1392 · 50)", "시대 단추 줄은 [⏳ 한국사 연표 요점 정리] 제목 바로 아래·첫 연표 줄 바로 위에 있어요. 옆으로 밀면 더 나와요. (지금은 [남…]에서 잘려 있어요)"], "hint": "[⚙ 필터 ▾]를 누르면 열리는 서랍에 학습 완료한 연표만 보기·정렬·검색 연표 저장(.txt)·창 높이 고정·⛶ 전체화면 단추가 한 카드로 모여 있어요. 필터를 접어도 시대 단추 줄은 연표 목록 바로 위에 그대로 보여요."}, {"t": "시대 단추 줄 밀기", "img": "g1_swipe", "steps": ["연표 목록 바로 위(제목 줄 바로 아래)의 시대 단추 줄을 손가락으로 왼쪽으로 밀면 [남북국시대·고려시대·조선시대…]가 더 나와요. 오른쪽으로 밀면 되돌아가요."]}, {"t": "연도로 찾기", "img": "t2_year", "steps": ["[연도 범위] 왼쪽 칸에 기준 연도를 적어요. (예: 1392 / 기원전은 - 를 앞에 붙여요)", "[±] 옆 칸에 몇 년까지 볼지 적어요. 50이면 앞뒤 50년이에요.", "[⚙ 필터 ▾] 서랍 카드 맨 아래 안내 줄에 “1342~1442년”처럼 알려 주고 그 시대 단추로 데려다줘요. (41건)"], "hint": "연도를 적고 Enter를 누르면 요약바에 [연도: 1392 ±50년] 칸이 생겨요. 그 칸의 ✕를 누르거나 [범위 초기화]를 누르면 원래대로 돌아와요."}, {"t": "연표 서랍 — 한 카드로 합쳐진 필터", "img": "t3_drawer", "steps": ["[⚙ 필터 ▾]를 누르면 요약바 아래로 서랍이 한 카드로 펼쳐져요. [학습 완료 0건]·[정렬]·[검색 연표 저장(.txt)]·[창 높이 고정]·[⛶ 전체화면]·[+ 연표 관리 탭으로]가 같은 한 줄에 나란히 있어요.", "[정렬]에서 [연대순 (과거 → 최신)]·[역연대순 (최신 → 과거)]을 바꾸고, [검색 연표 저장(.txt)]은 지금 화면의 연표를 글로 내려받아요. [창 높이 고정]·[⛶ 전체화면]으로 연표 창을 넓게 보고, [+ 연표 관리 탭으로]를 누르면 연표를 더하거나 지우는 곳으로 가요."], "hint": "서랍 카드 맨 위 [학습 완료 0건] 단추는 학습 완료한 연표만 보여 줘요. 다시 누르면 전체 연표로 돌아와요."}, {"t": "연표 한 줄 누르기", "img": "t4_detail", "steps": ["연도·시대와 사건 이름이 나와요. (기원전 700000년 · 선사시대 · 구석기 시대 시작)", "위 탭에서 핵심 요약 / 본문 연동 자료 / 관련 문제를 골라 봐요."], "hint": "오른쪽 위 [닫기 ✕]를 누르면 닫혀요. [학습 체크]를 누르면 이 연표를 학습 완료로 표시해요."}, {"t": "관련 문제 풀기", "img": "t5_detail_quiz", "steps": ["[미풀이만 보기]에 체크하면 안 푼 문제만 남아요.", "답이라고 생각하는 번호를 톡 누르면 바로 맞았는지 알려줘요.", "오른쪽 위 [닫기 ✕]를 누르면 닫혀요."]}, {"t": "연표 관리", "img": "t6_mng", "steps": ["위쪽 [🗓️ 연표 관리] 탭을 눌러요.", "[전체 삭제]는 연표를 몽땅 지워요. 함부로 누르면 안 돼요!", "아래 칸에 시대·연도·사건을 적고 [항목 저장]을 눌러요."]}, {"t": "지우기 전 확인창", "img": "t7_clear", "steps": ["무엇이 몇 건 지워지는지 먼저 알려줘요. (현재 등록된 연표: 733건)", "[전체 삭제] 빨간 단추는 정말 지울 때만 눌러요. 무서우면 [취소]를 눌러요."]}], "quiz": [{"t": "맨 위 🛠️ 보기·초기화 1줄 카드 · 요약 카드 2번 정렬(풀이 상태 알약 · 문제 출처 · 북마크 복습 · 풀이 초기화)", "img": "q1_topbar", "steps": ["맨 위 [🛠️ 보기·초기화] 카드 한 줄: [정렬 정순 ↑·역순 ↓] | [미풀이 해설 펼치기] · [검색조건 .TXT 저장] · [+ 문제 관리 탭으로] · [검색ㆍ필터 전체 초기화] · [? 사용법] — ⚙ 필터를 접어도 늘 보여요. 둘째 줄은 없어요.", "그 아래 요약 카드 윗줄: [전체 2456] · [미풀이 2210] · [풀이완료 246] · [정답 152] · [오답 94] — 하나를 누르면 그 상태의 문제만 모여요. 오른쪽 끝 [⚙ 필터 ▾]를 누르면 [📅 시기·유형·키워드] 서랍이 펼쳐지고, [↺ 필터 초기화]는 필터 조건(시기·유형·키워드·문제 출처·선 조건·유형 기준)만 되돌리고 검색어·풀이 상태·북마크 복습·정렬은 그대로 둬요.", "요약 카드 아랫줄: [문제 출처] 드롭다운 옆에 [★ 북마크 복습 (0)]과 [풀이 초기화 (0건에 대한 초기화)]가 나란히 있어요. [★ 북마크 복습]은 북마크한 문제만, [풀이 초기화]는 지금 조건의 풀이 기록만 다뤄요. [풀이 초기화] 단추는 옅은 빨간색 경고 톤이에요.", "맨 아래 줄: 지금 고른 조건 칩([적용 조건 없음])과 [전체 2,456문제], 그리고 작은 회색 안내(전체(2456제) · 푼 문제와 안 푼 문제를 모두 봅니다.)가 보여요."], "hint": "[🛠️ 보기·초기화] 카드가 맨 위에 한 줄로 늘 있고, 그 아래 요약 카드는 두 줄이에요 — 윗줄에 풀이 상태 알약과 [⚙ 필터 ▾]·[↺ 필터 초기화], 아랫줄에 [문제 출처 ▾]·[★ 북마크 복습]·[풀이 초기화]. [? 사용법]은 맨 위 한 줄 카드 오른쪽 끝([검색ㆍ필터 전체 초기화] 옆)에 있어요. [검색ㆍ필터 전체 초기화]는 검색어·문제 출처·풀이 상태·북마크 복습·시기·유형·키워드·정렬·보기 토글까지 모든 조건을 기본값으로 되돌리고, 풀이 기록과 북마크는 그대로 남겨요."}, {"t": "문제 종류 고르기 (펼친 📅 시기·유형·키워드 서랍)", "img": "q2_filters", "steps": ["📅 시기·유형·키워드 서랍 카드 제목 줄 오른쪽에 [유형 초기화]·[시기 초기화]가 있어요. 유형만·시기만 하나씩 되돌릴 때 눌러요.", "[문제 출처]에서 한능검 기출만·공무원 기출만·예상문제만 중 하나를 골라 볼 수 있어요. (지금은 전체) 요약 카드 아랫줄에 늘 보여요.", "작은 회색 줄은 지금 풀이 상태 설명이에요. [⚙ 필터 ▾]를 누르면 요약 카드 아래로 [📅 시기·유형·키워드] 서랍이 펼쳐져요.", "서랍은 두 줄이에요 — 첫째 줄 [선 조건]·[시기], 둘째 줄 [유형 기준]·[유형]. 글씨가 컨트롤 앞(왼쪽)에 나란히 있어요. (좁은 폰에서는 네 칸이 한 줄에 하나씩 차례로 쌓여요) [시기]를 먼저 골라요. 괄호 안 숫자는 그 시기에 맞는 문제 수예요. (전체 시기 2456) 유형·키워드를 골라도 시기 숫자는 그대로예요.", "[유형 기준]을 [분야별]·[출제유형별] 중에서 골라요. 아래 유형 숫자는 위에서 고른 시기 안에서 나뉘어요. (시기를 바꾸면 유형 숫자도 그 시기 기준으로 다시 바뀌어요)", "[유형]에서 분야를 골라요. 분야는 4개예요. (전체 시기: 정치·제도 1063 · 대외항쟁·독립운동 498 · 경제·사회 446 · 문화·학문·종교 449)"], "hint": "서랍은 첫째 줄 [선 조건]·[시기], 둘째 줄 [유형 기준]·[유형], 그 아래 [키워드 검색] 순서예요. 시기 숫자는 유형·키워드와 상관없이 그대로이고, 유형 숫자는 시기까지만 반영하며, 키워드 칩 숫자는 시기·유형을 모두 반영해요. [문제 출처]는 요약 카드 아랫줄에 늘 보이고, 시기·유형·키워드는 [⚙ 필터 ▾] 서랍에 있어요. 서랍 카드 제목 줄 오른쪽 [유형 초기화]·[시기 초기화]로 유형·시기만 하나씩 되돌릴 수 있어요. ★ 북마크 복습·풀이 초기화는 [문제 출처] 옆에, 풀이 상태 알약·⚙ 필터·↺ 필터 초기화는 요약 카드 윗줄에 있어요. 추천 키워드 칩에는 시험 이름(국가직·지방직·서울시)을 빼고 역사 키워드만 보여요. [↺ 필터 초기화]는 시기·유형·키워드·문제 출처·선 조건·유형 기준만 되돌리고 검색어·풀이 상태·북마크 복습·정렬은 그대로 둬요. 통합 검색어까지 모두 지우려면 맨 위 [검색ㆍ필터 전체 초기화]를 눌러요."}, {"t": "키워드로 찾기", "img": "q9_kw", "steps": ["[키워드 검색] 칸에 낱말을 적으면 그 낱말이 든 문제만 찾아요. (예: 대동법)", "아래에 나오는 키워드 단추([대동법 22])는 옆으로 밀면 더 나와요. 하나를 누르면 그 키워드 문제만 모여요."], "hint": "맨 위 통합 검색칸에 적은 말도 문제를 좁혀요. 이상하면 [검색ㆍ필터 전체 초기화]를 눌러요. (검색어와 모든 필터를 한 번에 되돌려요)"}, {"t": "문제 한 칸", "img": "q3_card", "steps": ["무슨 문제인지 알려줘요. (한능검 기출 · 선사시대 · 1번)", "답이라고 생각하는 번호를 톡 눌러요. (①~⑤)", "☆ 북마크를 누르면 나중에 다시 볼 문제로 저장해요."], "hint": "[💡 힌트]를 누르면 3단계 힌트가 나와요. [정답 보기]를 누르면 답만 바로 볼 수 있어요."}, {"t": "맞았는지 바로 알려줘요", "img": "q4_answered", "steps": ["내가 고른 답 — 틀리면 빨간 테두리와 줄이 그어져요.", "정답은 초록색으로 보여요. (정답: ④)", "아래에 설명이 나와요. [다시 풀기]를 누르면 처음부터 다시 풀 수 있어요."]}, {"t": "맨 위 🛠️ 보기·초기화 카드 — 정렬 · 미풀이 해설 · 저장 · 검색ㆍ필터 전체 초기화", "img": "g3_quizbtns", "steps": ["[정순 ↑]·[역순 ↓]으로 문제 순서를 바꿔요. (정순: 선사시대 → 현대, 역순: 현대 → 선사시대)", "[미풀이 해설 펼치기]를 누르면 안 푼 문제의 설명까지 보여요. 다시 누르면 접혀요.", "[검색조건 .TXT 저장]은 지금 화면의 문제를 글로 내려받아요.", "[검색ㆍ필터 전체 초기화]를 누르면 검색어·문제 출처·풀이 상태·북마크 복습·시기·유형·키워드·정렬·보기 토글까지 모든 조건이 기본값으로 되돌아가요. 풀이 기록과 북마크는 지우지 않아요. ([유형 초기화]·[시기 초기화]는 아래 📅 시기·유형·키워드 서랍 카드 제목 줄 오른쪽에 있고, [+ 문제 관리 탭으로]는 문제를 더하거나 지우는 곳으로 가요)"], "hint": "이 카드는 문제 탭 맨 위에 한 줄로 늘 보여요(⚙ 필터로 접히지 않아요). 오른쪽 끝 [? 사용법]을 누르면 이 설명서가 열려요. [풀이 초기화]는 그 아래 요약 카드 아랫줄([문제 출처] 줄)에 늘 보여요. [↺ 필터 초기화](요약 카드 윗줄)는 검색어·풀이 상태·북마크 복습·정렬은 그대로 두고 시기·유형·키워드·문제 출처·선 조건·유형 기준만 되돌려요."}, {"t": "풀이 초기화 (되돌릴 수 없어요)", "img": "q6_reset", "steps": ["몇 개를 지우는지 큰 글씨로 먼저 알려줘요. (현재 검색된 247건의 문제를 초기화합니다)", "[초기화]를 누르면 지워져요. 되돌릴 수 없어요! 무서우면 [취소]를 눌러요."], "hint": "[풀이 초기화] 단추는 요약 카드 아랫줄([문제 출처] 줄)에 늘 보여요. 지금 검색 조건의 풀이 기록만 지우고, 조건 밖의 기록은 그대로 남습니다."}, {"t": "문제 관리", "img": "q7_mng", "steps": ["[조회 구분]에서 어떤 문제를 볼지 골라요. (예: 1. 전체문제)", "[일괄 삭제 (2456)] — 고른 종류의 문제를 몽땅 지워요. 풀이 기록도 같이 사라져요.", "목록에서 한 문제만 [수정]하거나 [삭제]할 수 있어요."], "hint": "위쪽 [🗂️ 문제 관리] 탭에서 열려요."}, {"t": "일괄 삭제 확인창", "img": "q8_bulk", "steps": ["몇 문제가 지워지는지, 풀이 기록도 같이 지워지는지 알려줘요. (대상: 2456문제 · 이 중 풀이 기록 247건도 함께 삭제됩니다)", "[일괄 삭제] 빨간 단추를 눌러야 진짜로 지워져요. 무서우면 [취소]를 눌러요."]}], "stats": [{"t": "통계 한눈에 보기", "img": "s1_summary", "steps": ["총 오답률·복습 완료율·풀이 현황을 숫자로 보여줘요. (총 오답률 38.5% · 복습 완료율 41.1% · 풀이 현황 247 / 2456)", "원 모양 파이 4개(일자별·시기별·유형별·키워드별): 한 번 누르면 아래 순위가 그 기준으로 바뀌어요.", "취약 TOP 5: 잘 틀리는 것부터 1~5위로 보여줘요. 유형별은 4개 분야라 TOP 4예요."], "hint": "파이를 두 번 톡톡 누르면 그 항목의 상세 카드로 내려가요. 맨 위 [전체 문제] 칸에서 한능검 기출·공무원 기출·예상문제로 나눠 볼 수도 있어요."}, {"t": "파이 눌러 기준 바꾸기", "img": "s2_pie", "steps": ["누른 파이에 진한 테두리가 생겨요. (유형별 — 분야 4개 기준)", "아래 순위표도 같이 바뀌어요. (예: 유형별 → 대외항쟁·독립운동 · 정치·제도 · 경제·사회 · 문화·학문·종교)"], "hint": "다시 한 번 누르면 다른 기준으로 바꿀 수 있어요."}, {"t": "순위표에서 바로 풀기", "img": "s3_weak_quiz", "steps": ["[조건 해제]를 누르면 전체 문제로 돌아가요.", "[← 학습통계]를 누르면 통계로 돌아가요.", "통계에서 골라 온 문제만 모여 있어요. (📊 통계 조건: 대외항쟁·독립운동 오답 · 23제) 틀린 문제를 다시 풀어 볼 수 있어요."], "hint": "순위표에서 한 줄을 두 번 톡톡 누르면 바로 이 화면으로 와요."}, {"t": "통계 카드 4개", "img": "s4_cards", "steps": ["카드 4개([일자별 · 월별]·[시기별]·[유형별]·[키워드별])를 누르면 접히고 펼쳐져요. 펼치면 그래프와 [전체 N제 풀기]·[오답 N제 풀기] 단추가 나와요."], "hint": "접힌 카드에도 요약 그래프와 가장 많이 틀린 항목이 보여요. [유형별] 카드는 분야 4종(정치·대외·경제·문화) 기준이에요."}], "bk": [{"t": "백업 단추는 두 짝이에요", "img": "b1_mng", "steps": ["위쪽 [⚙️ 본자료 관리] 탭을 눌러요.", "왼쪽의 초록빛 두 단추 — [📁 본자료 .TXT 등록]·[📄 본자료 .TXT 저장]: 내가 쓴 본문 글자만 다뤄요.", "오른쪽의 파란 두 단추 — [📤 전체 백업 (.json)]·[📥 전체 복원 (.json)]: 본문·연표·문제·기록을 통째로 다뤄요."], "hint": "연표 관리와 문제 관리에도 같은 짝이 있어요. 연표는 [📄 연표 .TXT 저장]·[📁 연표 .TXT 등록], 문제는 [📄 문제 .TXT 저장]·[📁 문제 .TXT 등록]이에요."}, {"t": "전체 백업 (.json) — 창 없이 한 번", "img": "b2_backup", "steps": ["[📤 전체 백업 (.json)]을 한 번 눌러요. 따로 뜨는 창이 없어요.", "크롬에서는 곧바로 백업 파일이 내려받아져요. 아래 알림줄에 파일 이름이 나와요. (한국사_데이터백업_261225.json) 앱(.apk)에서는 공유 창이 떠요 — 드라이브·내 파일·카톡으로 보내 두세요."], "hint": "백업 파일 하나에 본자료·연표·문제·풀이 기록·북마크·연표 학습 체크·설정이 모두 들어 있어요. 공유도 막히면 백업 글자를 복사해 두었다고 알려 줘요."}, {"t": "전체 복원 (.json) — 확인 한 번", "img": "b3_restore", "steps": ["[📥 전체 복원 (.json)]을 눌러요. 파일 고르는 창이 떠서 백업 파일(.json)을 고르면, 문제 2456개·풀이 기록 247건이 어떻게 바뀌는지 딱 한 번 물어봐요. [확인]을 누르면 그대로 복원되고 화면이 새로 고쳐져요.", "무서우면 [취소]를 눌러요. 아래 알림줄처럼 ‘복원을 취소했습니다’가 뜨고 지금 기록은 그대로 남아요."], "hint": "복원은 되돌릴 수 없어요. 먼저 [📤 전체 백업 (.json)]으로 지금 기록을 저장해 두세요."}]};
+  var MM_IMGS = {"d1_search": "images/img_220.webp?v=124", "d2_filter": "images/img_221.webp?v=124", "d3_card": "images/img_222.webp?v=124", "d4_viewer": "images/img_223.webp?v=124", "d5_to_quiz": "images/img_224.webp?v=124", "d6_mng": "images/img_225.webp?v=124", "t1_top": "images/img_226.webp?v=124", "g1_swipe": "images/img_227.webp?v=124", "t2_year": "images/img_228.webp?v=124", "t3_drawer": "images/img_229.webp?v=124", "t4_detail": "images/img_230.webp?v=124", "t5_detail_quiz": "images/img_231.webp?v=124", "t6_mng": "images/img_232.webp?v=124", "t7_clear": "images/img_233.webp?v=124", "q1_topbar": "images/img_234.webp?v=124", "q9_kw": "images/img_235.webp?v=124", "q2_filters": "images/img_236.webp?v=124", "q3_card": "images/img_237.webp?v=124", "q4_answered": "images/img_238.webp?v=124", "g3_quizbtns": "images/img_239.webp?v=124", "q6_reset": "images/img_240.webp?v=124", "q7_mng": "images/img_241.webp?v=124", "q8_bulk": "images/img_242.webp?v=124", "s1_summary": "images/img_243.webp?v=124", "s2_pie": "images/img_244.webp?v=124", "s3_weak_quiz": "images/img_245.webp?v=124", "s4_cards": "images/img_246.webp?v=124", "b1_mng": "images/img_247.webp?v=124", "b2_backup": "images/img_248.webp?v=124", "b3_restore": "images/img_249.webp?v=124", "d7_uimg": "images/img_250.webp?v=124"};
+  var MM_DATA = {"docs": [{"t": "검색해서 찾기", "img": "d1_search", "steps": ["맨 위 둥근 칸을 누르고 찾고 싶은 말을 적어요. (예: 광종)", "파란 [통합 검색] 단추를 눌러요. 폰 자판의 [검색]을 눌러도 돼요.", "몇 건을 찾았는지 [📄 표시 6건] 줄에 숫자로 알려줘요. (검색: 광종)"], "hint": "맨 위 검색칸에 적은 말은 본자료·연표·문제 세 창에 모두 걸려요. 한 창이 비어 보이면 [↺ 초기화]를 눌러요."}, {"t": "시기·영역을 골라요", "img": "d2_filter", "steps": ["맨 위 요약바 왼쪽 [시기]에서 선사시대·고조선·고대·삼국시대·남북국시대·고려시대·조선시대·개항·일제·현대 중에서 골라요. 괄호 안 숫자는 지금 조건에 그 시기에 맞는 자료 수예요.", "바로 옆 [영역]에서 정치·제도 / 대외항쟁·독립운동 / 경제·사회 / 문화·학문·종교 / 개요·왕대별·인물별 / 전체 역사 타임라인 중에서 골라요. 괄호 안 숫자는 위에서 고른 시기 안에서 계산한 자료 수예요. (시기를 바꾸면 영역 숫자도 그 시기 기준으로 다시 바뀌고, 영역을 골라도 시기 숫자는 그대로예요)", "거른 조건을 지우려면 [시기: 전부 ✕]·[영역: … ✕] 칩의 ✕를 누르거나, 요약바 오른쪽 [↺ 초기화]를 눌러요.", "[⚙ 필터 ▾]를 누르면 서랍이 펼쳐져요. 그 안 [단위]에서 한 줄씩(문장 / 줄 단위) 볼지, 문단 덩어리(주제 / 문단 블록 단위)로 볼지 골라요.", "같은 줄 오른쪽에 [북마크]·[암기 모드]·[글자 크기]가 나란히 있어요. [북마크]를 누르면 내가 저장해 둔 글만 모아 봐요."], "hint": "시기·영역 드롭다운은 맨 위 요약바에 늘 보여요 — [시기] [드롭다운] [영역] [드롭다운] … [⚙ 필터 ▾] [↺ 초기화] [? 사용법]. 고른 값은 드롭다운이 하늘색으로 바뀌어요. 시기 숫자는 영역을 골라도 그대로이고, 영역 숫자는 고른 시기 안에서만 계산해요 — 문제 창의 시기·유형과 같은 단방향 방식이에요. 시기와 영역은 함께 걸려요(예: 고려시대 + 정치·제도 = 13건). 지금 고른 항목의 괄호 안 숫자는 [📄 표시 13건]과 늘 같고, [⚙ 필터 ▾]를 펼치면 [단위]·[북마크]·[암기 모드]·[글자 크기]와 학습 현황·검색어 줄이 나와요. 시기·영역 선택은 요약바 한 곳에만 있어요(중복 0)."}, {"t": "글 한 칸 누르기", "img": "d3_card", "steps": ["이 줄은 그 글이 어느 부분인지 알려줘요. (정치·제도 537~547줄)", "내가 찾던 말은 노란색으로 칠해져요. (광종)", "☆를 누르면 이 글을 저장해 둬요. (🔊 옆의 ☆)"]}, {"t": "크게 열린 창", "img": "d4_viewer", "steps": ["맨 위에 어느 부분의 글인지 나와요. (정치·제도 537~547줄)", "[문제 탭 이동 →]을 누르면 이 글에 맞는 문제가 열려요.", "[✕]를 누르면 닫혀요. 맨 아래 [다음자료 ↓]를 누르면 옆 글로 넘어가요."]}, {"t": "본자료에서 문제로", "img": "d5_to_quiz", "steps": ["요약바의 조건 칸을 보면 어떤 검색어·시기·영역으로 찾아왔는지 알 수 있어요. (검색: 광종 · 시기: 고려시대 · 분야: 정치·제도)", "그 조건에 맞는 문제가 몇 개인지 노란 [10문제] 표시에 보여요.", "맨 위 [고려시대 (10)]처럼 시기를 바꾸면 더 넓게 볼 수 있어요."], "hint": "조건을 모두 풀려면 [↺ 초기화]를 눌러요."}, {"t": "본자료 관리 (글 고치기)", "img": "d6_mng", "steps": ["위쪽 [⚙️ 본자료 관리] 탭을 눌러요.", "오른쪽 위 [🔒 수정 잠금] 스위치를 켜야 글을 고칠 수 있어요. 끄면 읽기만 돼요.", "글을 고치다 잘못됐으면 서식 툴바 오른쪽 [↶ 실행취소]를 눌러요. 되돌린 것을 다시 하려면 바로 옆 [↷ 다시 실행]을 눌러요. (컴퓨터는 Ctrl+Z · Ctrl+Y)", "사진은 [사진 첨부](또는 [커서 위치에 사진 넣기 →])로 골라요. 사진은 최대 가로 1200px WebP로 자동 압축되어 이 기기에 저장되고, 본문에는 [[IMG:제목|local:img_001.webp]] 짧은 한 줄로 들어가요."], "hint": "실행취소·다시 실행은 글자 입력·삭제뿐 아니라 굵게(B)·기울임(I)·밑줄(U)·글자색·형광펜·배경없음·서식지우기·글 추가·사진 넣기까지 되돌리고 다시 복구해요. 되돌릴 이력이 없으면 버튼이 연한 회색으로 꺼져 있어요. 💡 사진은 원하는 자료 바로 밑에 빈 줄 없이 넣으세요 (빈 줄이 있으면 새 카드로 분리됩니다). local: 사진은 이 기기(브라우저)에만 저장되며, [📤 전체 백업 (.json)]에 함께 담겨 [📥 전체 복원 (.json)]으로 다른 기기에도 그대로 살아나요. 글자를 블록 지정한 뒤 글자 크기 드롭다운·[A-]·[A+]를 바꾸면 선택한 글자만 커지고 작아져요. 선택 없이 바꾸면 편집창 전체 크기예요. 실행취소·다시 실행한 내용도 [수정내용 적용 및 저장]을 눌러야 저장돼요."}, {"t": "내 지도·이미지 간편 등록 (🗺️ 이미지 등록)", "img": "d7_uimg", "steps": ["본자료 탭 목록 머리줄 오른쪽 끝의 [🗺️ 이미지 등록]을 눌러요. 이미지를 등록해 두면 단추 옆에 [내 이미지 2]처럼 개수가 보여요.", "창 맨 위에서 [시대]·[영역]·[저장 폴더](🗺️ 지도 모음 / 📜 사료·유물 사진 / 📊 요약·도표 / 📌 내 암기 메모)를 골라요.", "특정 본자료 카드에 붙이고 싶으면 [특정 본자료 카드에 연결]에서 그 글을 골라요. (시대·영역에 맞는 본자료 제목만 나와요 — 카드에 연결한 이미지도 카드 안과 목록 위 바 양쪽에 함께 보여요)", "[제목](예: 고구려 최대 영토 지도)과 [검색 키워드](예: 광개토대왕, 만주, 영토)를 적어요.", "[📁 사진 고르기]로 이미지를 고르면 바로 미리보기와 함께 \"원본 598 KB → 압축 후 51 KB (WebP · 1200×825px)\"처럼 원본 용량과 압축 후 실제 용량이 보여요.", "[등록]을 누르면 끝! 목록 위 [내 등록 이미지 (2)] 바는 처음엔 접힌 상태(펼치기 ▸)로 시작하며, 머리줄을 누르면 펼쳐집니다. 펼치면 조건에 맞는 이미지가 모두 모여요 — 폴더에만 넣은 이미지와 특정 본자료 카드에 연결한 이미지까지 함께 보이고, 카드 연결 이미지는 썸네일 아래 [카드 연결] 배지로 구분돼요. 폴더 칩(전체 · 지도 모음 · 사료·유물 사진 · 요약·도표 · 내 암기 메모)으로 골라 볼 수 있고, 누르면 크게 보이고 [삭제]로 지워요."], "hint": "목록 위 [내 등록 이미지] 바는 처음엔 접힌 상태(펼치기 ▸)로 시작하며, 머리줄을 누르면 펼쳐집니다. 본자료 카드에 연결한 이미지는 그 카드 안에 [내 등록 이미지] 배지와 함께 보이고, 목록 위 [내 등록 이미지] 바에도 [카드 연결] 배지와 함께 보여요. 바에서 [삭제]하면 카드 안에서도 함께 사라져요. 시기·영역·검색어를 바꾸면 조건에 맞는 이미지만 남고(예: 삼국시대 + 검색어 광개토 → 표시 · 조선시대 → 숨김), 검색·필터는 예전처럼 그대로 빨라요. 이미지는 이 기기(브라우저)에만 저장되며 다른 사용자에게는 보이지 않아요. 가로 1200px·품질 0.8 WebP로 자동 압축되고, 앱 데이터 초기화 시 지워져요."}], "tl": [{"t": "연표 창 둘러보기", "img": "t1_top", "steps": ["[연도 범위] 왼쪽 칸에 기준 연도를 적고, [±] 옆 칸에 몇 년까지 볼지 적어요. (예: 1392 · 50)", "시대 단추 줄은 [⏳ 한국사 연표 요점 정리] 제목 바로 아래·첫 연표 줄 바로 위에 있어요. 옆으로 밀면 더 나와요. (지금은 [남…]에서 잘려 있어요)"], "hint": "[⚙ 필터 ▾]를 누르면 열리는 서랍에 학습 완료한 연표만 보기·정렬·검색 연표 저장(.txt)·창 높이 고정·⛶ 전체화면 단추가 한 카드로 모여 있어요. 필터를 접어도 시대 단추 줄은 연표 목록 바로 위에 그대로 보여요."}, {"t": "시대 단추 줄 밀기", "img": "g1_swipe", "steps": ["연표 목록 바로 위(제목 줄 바로 아래)의 시대 단추 줄을 손가락으로 왼쪽으로 밀면 [남북국시대·고려시대·조선시대…]가 더 나와요. 오른쪽으로 밀면 되돌아가요."]}, {"t": "연도로 찾기", "img": "t2_year", "steps": ["[연도 범위] 왼쪽 칸에 기준 연도를 적어요. (예: 1392 / 기원전은 - 를 앞에 붙여요)", "[±] 옆 칸에 몇 년까지 볼지 적어요. 50이면 앞뒤 50년이에요.", "[⚙ 필터 ▾] 서랍 카드 맨 아래 안내 줄에 “1342~1442년”처럼 알려 주고 그 시대 단추로 데려다줘요. (41건)"], "hint": "연도를 적고 Enter를 누르면 요약바에 [연도: 1392 ±50년] 칸이 생겨요. 그 칸의 ✕를 누르거나 [범위 초기화]를 누르면 원래대로 돌아와요."}, {"t": "연표 서랍 — 한 카드로 합쳐진 필터", "img": "t3_drawer", "steps": ["[⚙ 필터 ▾]를 누르면 요약바 아래로 서랍이 한 카드로 펼쳐져요. [학습 완료 0건]·[정렬]·[검색 연표 저장(.txt)]·[창 높이 고정]·[⛶ 전체화면]·[+ 연표 관리 탭으로]가 같은 한 줄에 나란히 있어요.", "[정렬]에서 [연대순 (과거 → 최신)]·[역연대순 (최신 → 과거)]을 바꾸고, [검색 연표 저장(.txt)]은 지금 화면의 연표를 글로 내려받아요. [창 높이 고정]·[⛶ 전체화면]으로 연표 창을 넓게 보고, [+ 연표 관리 탭으로]를 누르면 연표를 더하거나 지우는 곳으로 가요."], "hint": "서랍 카드 맨 위 [학습 완료 0건] 단추는 학습 완료한 연표만 보여 줘요. 다시 누르면 전체 연표로 돌아와요."}, {"t": "연표 한 줄 누르기", "img": "t4_detail", "steps": ["연도·시대와 사건 이름이 나와요. (기원전 700000년 · 선사시대 · 구석기 시대 시작)", "위 탭에서 핵심 요약 / 본문 연동 자료 / 관련 문제를 골라 봐요."], "hint": "오른쪽 위 [닫기 ✕]를 누르면 닫혀요. [학습 체크]를 누르면 이 연표를 학습 완료로 표시해요."}, {"t": "관련 문제 풀기", "img": "t5_detail_quiz", "steps": ["[미풀이만 보기]에 체크하면 안 푼 문제만 남아요.", "답이라고 생각하는 번호를 톡 누르면 바로 맞았는지 알려줘요.", "오른쪽 위 [닫기 ✕]를 누르면 닫혀요."]}, {"t": "연표 관리", "img": "t6_mng", "steps": ["위쪽 [🗓️ 연표 관리] 탭을 눌러요.", "[전체 삭제]는 연표를 몽땅 지워요. 함부로 누르면 안 돼요!", "아래 칸에 시대·연도·사건을 적고 [항목 저장]을 눌러요."]}, {"t": "지우기 전 확인창", "img": "t7_clear", "steps": ["무엇이 몇 건 지워지는지 먼저 알려줘요. (현재 등록된 연표: 733건)", "[전체 삭제] 빨간 단추는 정말 지울 때만 눌러요. 무서우면 [취소]를 눌러요."]}], "quiz": [{"t": "맨 위 🛠️ 보기·초기화 1줄 카드 · 요약 카드 2번 정렬(풀이 상태 알약 · 문제 출처 · 북마크 복습 · 풀이 초기화)", "img": "q1_topbar", "steps": ["맨 위 [🛠️ 보기·초기화] 카드 한 줄: [정렬 정순 ↑·역순 ↓] | [미풀이 해설 펼치기] · [검색조건 .TXT 저장] · [+ 문제 관리 탭으로] · [검색ㆍ필터 전체 초기화] · [? 사용법] — ⚙ 필터를 접어도 늘 보여요. 둘째 줄은 없어요.", "그 아래 요약 카드 윗줄: [전체 2456] · [미풀이 2210] · [풀이완료 246] · [정답 152] · [오답 94] — 하나를 누르면 그 상태의 문제만 모여요. 오른쪽 끝 [⚙ 필터 ▾]를 누르면 [📅 시기·유형·키워드] 서랍이 펼쳐지고, [↺ 필터 초기화]는 필터 조건(시기·유형·키워드·문제 출처·선 조건·유형 기준)만 되돌리고 검색어·풀이 상태·북마크 복습·정렬은 그대로 둬요.", "요약 카드 아랫줄: [문제 출처] 드롭다운 옆에 [★ 북마크 복습 (0)]과 [풀이 초기화 (0건에 대한 초기화)]가 나란히 있어요. [★ 북마크 복습]은 북마크한 문제만, [풀이 초기화]는 지금 조건의 풀이 기록만 다뤄요. [풀이 초기화] 단추는 옅은 빨간색 경고 톤이에요.", "맨 아래 줄: 지금 고른 조건 칩([적용 조건 없음])과 [전체 2,456문제], 그리고 작은 회색 안내(전체(2456제) · 푼 문제와 안 푼 문제를 모두 봅니다.)가 보여요."], "hint": "[🛠️ 보기·초기화] 카드가 맨 위에 한 줄로 늘 있고, 그 아래 요약 카드는 두 줄이에요 — 윗줄에 풀이 상태 알약과 [⚙ 필터 ▾]·[↺ 필터 초기화], 아랫줄에 [문제 출처 ▾]·[★ 북마크 복습]·[풀이 초기화]. [? 사용법]은 맨 위 한 줄 카드 오른쪽 끝([검색ㆍ필터 전체 초기화] 옆)에 있어요. [검색ㆍ필터 전체 초기화]는 검색어·문제 출처·풀이 상태·북마크 복습·시기·유형·키워드·정렬·보기 토글까지 모든 조건을 기본값으로 되돌리고, 풀이 기록과 북마크는 그대로 남겨요."}, {"t": "문제 종류 고르기 (펼친 📅 시기·유형·키워드 서랍)", "img": "q2_filters", "steps": ["📅 시기·유형·키워드 서랍 카드 제목 줄 오른쪽에 [유형 초기화]·[시기 초기화]가 있어요. 유형만·시기만 하나씩 되돌릴 때 눌러요.", "[문제 출처]에서 한능검 기출만·공무원 기출만·예상문제만 중 하나를 골라 볼 수 있어요. (지금은 전체) 요약 카드 아랫줄에 늘 보여요.", "작은 회색 줄은 지금 풀이 상태 설명이에요. [⚙ 필터 ▾]를 누르면 요약 카드 아래로 [📅 시기·유형·키워드] 서랍이 펼쳐져요.", "서랍은 두 줄이에요 — 첫째 줄 [선 조건]·[시기], 둘째 줄 [유형 기준]·[유형]. 글씨가 컨트롤 앞(왼쪽)에 나란히 있어요. (좁은 폰에서는 네 칸이 한 줄에 하나씩 차례로 쌓여요) [시기]를 먼저 골라요. 괄호 안 숫자는 그 시기에 맞는 문제 수예요. (전체 시기 2456) 유형·키워드를 골라도 시기 숫자는 그대로예요.", "[유형 기준]을 [분야별]·[출제유형별] 중에서 골라요. 아래 유형 숫자는 위에서 고른 시기 안에서 나뉘어요. (시기를 바꾸면 유형 숫자도 그 시기 기준으로 다시 바뀌어요)", "[유형]에서 분야를 골라요. 분야는 4개예요. (전체 시기: 정치·제도 1063 · 대외항쟁·독립운동 498 · 경제·사회 446 · 문화·학문·종교 449)"], "hint": "서랍은 첫째 줄 [선 조건]·[시기], 둘째 줄 [유형 기준]·[유형], 그 아래 [키워드 검색] 순서예요. 시기 숫자는 유형·키워드와 상관없이 그대로이고, 유형 숫자는 시기까지만 반영하며, 키워드 칩 숫자는 시기·유형을 모두 반영해요. [문제 출처]는 요약 카드 아랫줄에 늘 보이고, 시기·유형·키워드는 [⚙ 필터 ▾] 서랍에 있어요. 서랍 카드 제목 줄 오른쪽 [유형 초기화]·[시기 초기화]로 유형·시기만 하나씩 되돌릴 수 있어요. ★ 북마크 복습·풀이 초기화는 [문제 출처] 옆에, 풀이 상태 알약·⚙ 필터·↺ 필터 초기화는 요약 카드 윗줄에 있어요. 추천 키워드 칩에는 시험 이름(국가직·지방직·서울시)을 빼고 역사 키워드만 보여요. [↺ 필터 초기화]는 시기·유형·키워드·문제 출처·선 조건·유형 기준만 되돌리고 검색어·풀이 상태·북마크 복습·정렬은 그대로 둬요. 통합 검색어까지 모두 지우려면 맨 위 [검색ㆍ필터 전체 초기화]를 눌러요."}, {"t": "키워드로 찾기", "img": "q9_kw", "steps": ["[키워드 검색] 칸에 낱말을 적으면 그 낱말이 든 문제만 찾아요. (예: 대동법)", "아래에 나오는 키워드 단추([대동법 22])는 옆으로 밀면 더 나와요. 하나를 누르면 그 키워드 문제만 모여요."], "hint": "맨 위 통합 검색칸에 적은 말도 문제를 좁혀요. 이상하면 [검색ㆍ필터 전체 초기화]를 눌러요. (검색어와 모든 필터를 한 번에 되돌려요)"}, {"t": "문제 한 칸", "img": "q3_card", "steps": ["무슨 문제인지 알려줘요. (한능검 기출 · 선사시대 · 1번)", "답이라고 생각하는 번호를 톡 눌러요. (①~⑤)", "☆ 북마크를 누르면 나중에 다시 볼 문제로 저장해요."], "hint": "[💡 힌트]를 누르면 3단계 힌트가 나와요. [정답 보기]를 누르면 답만 바로 볼 수 있어요."}, {"t": "맞았는지 바로 알려줘요", "img": "q4_answered", "steps": ["내가 고른 답 — 틀리면 빨간 테두리와 줄이 그어져요.", "정답은 초록색으로 보여요. (정답: ④)", "아래에 설명이 나와요. [다시 풀기]를 누르면 처음부터 다시 풀 수 있어요."]}, {"t": "맨 위 🛠️ 보기·초기화 카드 — 정렬 · 미풀이 해설 · 저장 · 검색ㆍ필터 전체 초기화", "img": "g3_quizbtns", "steps": ["[정순 ↑]·[역순 ↓]으로 문제 순서를 바꿔요. (정순: 선사시대 → 현대, 역순: 현대 → 선사시대)", "[미풀이 해설 펼치기]를 누르면 안 푼 문제의 설명까지 보여요. 다시 누르면 접혀요.", "[검색조건 .TXT 저장]은 지금 화면의 문제를 글로 내려받아요.", "[검색ㆍ필터 전체 초기화]를 누르면 검색어·문제 출처·풀이 상태·북마크 복습·시기·유형·키워드·정렬·보기 토글까지 모든 조건이 기본값으로 되돌아가요. 풀이 기록과 북마크는 지우지 않아요. ([유형 초기화]·[시기 초기화]는 아래 📅 시기·유형·키워드 서랍 카드 제목 줄 오른쪽에 있고, [+ 문제 관리 탭으로]는 문제를 더하거나 지우는 곳으로 가요)"], "hint": "이 카드는 문제 탭 맨 위에 한 줄로 늘 보여요(⚙ 필터로 접히지 않아요). 오른쪽 끝 [? 사용법]을 누르면 이 설명서가 열려요. [풀이 초기화]는 그 아래 요약 카드 아랫줄([문제 출처] 줄)에 늘 보여요. [↺ 필터 초기화](요약 카드 윗줄)는 검색어·풀이 상태·북마크 복습·정렬은 그대로 두고 시기·유형·키워드·문제 출처·선 조건·유형 기준만 되돌려요."}, {"t": "풀이 초기화 (되돌릴 수 없어요)", "img": "q6_reset", "steps": ["몇 개를 지우는지 큰 글씨로 먼저 알려줘요. (현재 검색된 247건의 문제를 초기화합니다)", "[초기화]를 누르면 지워져요. 되돌릴 수 없어요! 무서우면 [취소]를 눌러요."], "hint": "[풀이 초기화] 단추는 요약 카드 아랫줄([문제 출처] 줄)에 늘 보여요. 지금 검색 조건의 풀이 기록만 지우고, 조건 밖의 기록은 그대로 남습니다."}, {"t": "문제 관리", "img": "q7_mng", "steps": ["[조회 구분]에서 어떤 문제를 볼지 골라요. (예: 1. 전체문제)", "[일괄 삭제 (2456)] — 고른 종류의 문제를 몽땅 지워요. 풀이 기록도 같이 사라져요.", "목록에서 한 문제만 [수정]하거나 [삭제]할 수 있어요."], "hint": "위쪽 [🗂️ 문제 관리] 탭에서 열려요."}, {"t": "일괄 삭제 확인창", "img": "q8_bulk", "steps": ["몇 문제가 지워지는지, 풀이 기록도 같이 지워지는지 알려줘요. (대상: 2456문제 · 이 중 풀이 기록 247건도 함께 삭제됩니다)", "[일괄 삭제] 빨간 단추를 눌러야 진짜로 지워져요. 무서우면 [취소]를 눌러요."]}], "stats": [{"t": "통계 한눈에 보기", "img": "s1_summary", "steps": ["총 오답률·복습 완료율·풀이 현황을 숫자로 보여줘요. (총 오답률 38.5% · 복습 완료율 41.1% · 풀이 현황 247 / 2456)", "원 모양 파이 4개(일자별·시기별·유형별·키워드별): 한 번 누르면 아래 순위가 그 기준으로 바뀌어요.", "취약 TOP 5: 잘 틀리는 것부터 1~5위로 보여줘요. 유형별은 4개 분야라 TOP 4예요."], "hint": "파이를 두 번 톡톡 누르면 그 항목의 상세 카드로 내려가요. 맨 위 [전체 문제] 칸에서 한능검 기출·공무원 기출·예상문제로 나눠 볼 수도 있어요."}, {"t": "파이 눌러 기준 바꾸기", "img": "s2_pie", "steps": ["누른 파이에 진한 테두리가 생겨요. (유형별 — 분야 4개 기준)", "아래 순위표도 같이 바뀌어요. (예: 유형별 → 대외항쟁·독립운동 · 정치·제도 · 경제·사회 · 문화·학문·종교)"], "hint": "다시 한 번 누르면 다른 기준으로 바꿀 수 있어요."}, {"t": "순위표에서 바로 풀기", "img": "s3_weak_quiz", "steps": ["[조건 해제]를 누르면 전체 문제로 돌아가요.", "[← 학습통계]를 누르면 통계로 돌아가요.", "통계에서 골라 온 문제만 모여 있어요. (📊 통계 조건: 대외항쟁·독립운동 오답 · 23제) 틀린 문제를 다시 풀어 볼 수 있어요."], "hint": "순위표에서 한 줄을 두 번 톡톡 누르면 바로 이 화면으로 와요."}, {"t": "통계 카드 4개", "img": "s4_cards", "steps": ["카드 4개([일자별 · 월별]·[시기별]·[유형별]·[키워드별])를 누르면 접히고 펼쳐져요. 펼치면 그래프와 [전체 N제 풀기]·[오답 N제 풀기] 단추가 나와요."], "hint": "접힌 카드에도 요약 그래프와 가장 많이 틀린 항목이 보여요. [유형별] 카드는 분야 4종(정치·대외·경제·문화) 기준이에요."}], "bk": [{"t": "백업 단추는 두 짝이에요", "img": "b1_mng", "steps": ["위쪽 [⚙️ 본자료 관리] 탭을 눌러요.", "왼쪽의 초록빛 두 단추 — [📁 본자료 .TXT 등록]·[📄 본자료 .TXT 저장]: 내가 쓴 본문 글자만 다뤄요.", "오른쪽의 파란 두 단추 — [📤 전체 백업 (.json)]·[📥 전체 복원 (.json)]: 본문·연표·문제·기록을 통째로 다뤄요."], "hint": "연표 관리와 문제 관리에도 같은 짝이 있어요. 연표는 [📄 연표 .TXT 저장]·[📁 연표 .TXT 등록], 문제는 [📄 문제 .TXT 저장]·[📁 문제 .TXT 등록]이에요."}, {"t": "전체 백업 (.json) — 창 없이 한 번", "img": "b2_backup", "steps": ["[📤 전체 백업 (.json)]을 한 번 눌러요. 따로 뜨는 창이 없어요.", "크롬에서는 곧바로 백업 파일이 내려받아져요. 아래 알림줄에 파일 이름이 나와요. (한국사_데이터백업_261225.json) 앱(.apk)에서는 공유 창이 떠요 — 드라이브·내 파일·카톡으로 보내 두세요."], "hint": "백업 파일 하나에 본자료·연표·문제·풀이 기록·북마크·연표 학습 체크·설정이 모두 들어 있어요. 공유도 막히면 백업 글자를 복사해 두었다고 알려 줘요. 이 기기에 [사진 첨부]로 넣은 사진(local:img_…)도 함께 백업돼요."}, {"t": "전체 복원 (.json) — 확인 한 번", "img": "b3_restore", "steps": ["[📥 전체 복원 (.json)]을 눌러요. 파일 고르는 창이 떠서 백업 파일(.json)을 고르면, 문제 2456개·풀이 기록 247건이 어떻게 바뀌는지 딱 한 번 물어봐요. [확인]을 누르면 그대로 복원되고 화면이 새로 고쳐져요.", "무서우면 [취소]를 눌러요. 아래 알림줄처럼 ‘복원을 취소했습니다’가 뜨고 지금 기록은 그대로 남아요."], "hint": "복원은 되돌릴 수 없어요. 먼저 [📤 전체 백업 (.json)]으로 지금 기록을 저장해 두세요."}]};
   var MM_TABS = [["docs", "📖 본자료"], ["tl", "⏳ 연표"], ["quiz", "📝 문제"], ["stats", "📊 통계"], ["bk", "💾 백업·관리"]];
   var MM_TIPS = [["↔️", "옆으로 밀기", "버튼 줄이 잘려 보이면 그 줄을 손가락으로 옆으로 밀어요."], ["↕️", "위아래로 내리기", "화면을 위로 쓸어 올리면 아래 내용이 더 나와요."], ["👆👆", "두 번 톡톡", "목록 한 줄을 두 번 톡톡 누르면 그 문제만 바로 풀려요."], ["↗️", "넓게 보기", "[전체화면]·[창 높이 고정] 단추로 화면을 넓게 쓰거나 창 길이를 고정해요."], ["⚙️", "조건은 접이식 필터에", "095부터 시기·문제 출처·키워드 같은 조건은 [⚙ 필터 ▾]를 누르면 펼쳐지는 서랍 안에 모여 있어요. 적용 중인 조건 수는 단추에 숫자로 보여요."]];
   var NUM = ['①', '②', '③', '④', '⑤', '⑥'];
